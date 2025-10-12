@@ -1,9 +1,6 @@
-
-
-
 import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord } from './types';
 
-export const mockStudents: Student[] = [
+export let mockStudents: Student[] = [
   { 
     id: 'S001', 
     name: 'Alice Johnson',
@@ -86,7 +83,7 @@ export const mockStudents: Student[] = [
   },
 ];
 
-export const mockTeachers: Teacher[] = [
+export let mockTeachers: Teacher[] = [
   { 
     id: 'T01', 
     name: 'Mr. John Smith',
@@ -121,7 +118,7 @@ export const mockTeachers: Teacher[] = [
   },
 ];
 
-export const mockAdmins: Admin[] = [
+export let mockAdmins: Admin[] = [
   { id: 'A01', name: 'Principal Davis', avatar: 'https://picsum.photos/seed/a1/100/100', email: 'principal.davis@example.com' },
 ];
 

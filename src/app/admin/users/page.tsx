@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal, PlusCircle, Search, FileDown } from 'lucide-react';
-import { mockTeachers as defaultTeachers, mockAdmins } from '@/lib/mock-data';
+import { mockTeachers as defaultTeachers, mockAdmins as defaultAdmins } from '@/lib/mock-data';
 import Image from 'next/image';
 import {
   DropdownMenu,
@@ -33,16 +33,20 @@ import { StudentManagement } from './student-management';
 import { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import type { Teacher } from '@/lib/types';
+import type { Teacher, Admin } from '@/lib/types';
 import { AddTeacherDialog, AddTeacherFormValues } from './add-teacher-dialog';
+import { AddAdminDialog, AddAdminFormValues } from './add-admin-dialog';
 import Link from 'next/link';
 
 export default function ManageUsersPage() {
   const [teachers, setTeachers] = useState<Teacher[]>(defaultTeachers);
+  const [admins, setAdmins] = useState<Admin[]>(defaultAdmins);
   const [teacherSearch, setTeacherSearch] = useState('');
   const { toast } = useToast();
   const [isTeacherFormOpen, setIsTeacherFormOpen] = useState(false);
   const [teacherToEdit, setTeacherToEdit] = useState<Teacher | null>(null);
+  const [isAdminFormOpen, setIsAdminFormOpen] = useState(false);
+  const [adminToEdit, setAdminToEdit] = useState<Admin | null>(null);
 
   const filteredTeachers = teachers.filter((teacher) =>
     teacher.name.toLowerCase().includes(teacherSearch.toLowerCase())
@@ -57,10 +61,10 @@ export default function ManageUsersPage() {
     console.log(`Exporting teachers as ${format}:`, filteredTeachers);
   };
 
-  const handleResetPassword = (teacherName: string) => {
+  const handleResetPassword = (userName: string) => {
     toast({
       title: 'Password Reset Triggered',
-      description: `A password reset link has been sent to ${teacherName}.`,
+      description: `A password reset link has been sent to ${userName}.`,
     });
   };
 
@@ -122,6 +126,50 @@ export default function ManageUsersPage() {
       });
     }
     setTeacherToEdit(null);
+  };
+
+  const handleOpenAddAdminDialog = () => {
+    setAdminToEdit(null);
+    setIsAdminFormOpen(true);
+  };
+
+  const handleOpenEditAdminDialog = (admin: Admin) => {
+    setAdminToEdit(admin);
+    setIsAdminFormOpen(true);
+  };
+
+  const handleDeleteAdmin = (adminId: string) => {
+    setAdmins((prev) => prev.filter((a) => a.id !== adminId));
+    toast({
+      title: 'Admin Deleted',
+      description: 'The administrator has been removed.',
+    });
+  };
+
+  const handleAdminFormSubmit = (formData: AddAdminFormValues) => {
+    if (adminToEdit) {
+      // Edit existing admin
+      setAdmins((prev) =>
+        prev.map((a) => (a.id === adminToEdit.id ? { ...a, ...formData } : a))
+      );
+      toast({
+        title: 'Admin Updated',
+        description: 'Administrator details have been saved.',
+      });
+    } else {
+      // Add new admin
+      const newAdmin: Admin = {
+        id: `A${Math.random().toString(36).substring(2, 7)}`,
+        avatar: `https://picsum.photos/seed/${Math.random()}/100/100`,
+        ...formData,
+      };
+      setAdmins((prev) => [...prev, newAdmin]);
+      toast({
+        title: 'Admin Added',
+        description: 'The new administrator has been added.',
+      });
+    }
+    setAdminToEdit(null);
   };
 
   return (
@@ -284,10 +332,18 @@ export default function ManageUsersPage() {
            <TabsContent value="admins">
             <Card>
               <CardHeader>
-                <CardTitle>Administrators</CardTitle>
-                <CardDescription>
-                  List of users with administrative access.
-                </CardDescription>
+                 <div className="flex items-center justify-between">
+                    <div>
+                        <CardTitle>Administrators</CardTitle>
+                        <CardDescription>
+                            Manage users with administrative access.
+                        </CardDescription>
+                    </div>
+                    <Button onClick={handleOpenAddAdminDialog}>
+                        <PlusCircle className="mr-2" />
+                        Add Admin
+                    </Button>
+                 </div>
               </CardHeader>
               <CardContent>
                 <Table>
@@ -298,10 +354,13 @@ export default function ManageUsersPage() {
                       </TableHead>
                       <TableHead>Name</TableHead>
                       <TableHead>Email</TableHead>
+                      <TableHead>
+                        <span className="sr-only">Actions</span>
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {mockAdmins.map((admin) => (
+                    {admins.map((admin) => (
                       <TableRow key={admin.id}>
                         <TableCell className="hidden sm:table-cell">
                           <Image
@@ -315,6 +374,40 @@ export default function ManageUsersPage() {
                         </TableCell>
                         <TableCell className="font-medium">{admin.name}</TableCell>
                         <TableCell>{admin.email}</TableCell>
+                        <TableCell className="text-right">
+                           <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                aria-haspopup="true"
+                                size="icon"
+                                variant="ghost"
+                              >
+                                <MoreHorizontal className="h-4 w-4" />
+                                <span className="sr-only">Toggle menu</span>
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                              <DropdownMenuItem
+                                onClick={() => handleOpenEditAdminDialog(admin)}
+                              >
+                                Edit
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                className="text-destructive focus:text-destructive-foreground"
+                                onClick={() => handleDeleteAdmin(admin.id)}
+                              >
+                                Delete
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem
+                                onClick={() => handleResetPassword(admin.name)}
+                              >
+                                Reset Password
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -329,6 +422,12 @@ export default function ManageUsersPage() {
         onOpenChange={setIsTeacherFormOpen}
         onSubmit={handleTeacherFormSubmit}
         teacher={teacherToEdit}
+      />
+      <AddAdminDialog
+        isOpen={isAdminFormOpen}
+        onOpenChange={setIsAdminFormOpen}
+        onSubmit={handleAdminFormSubmit}
+        admin={adminToEdit}
       />
     </>
   );
