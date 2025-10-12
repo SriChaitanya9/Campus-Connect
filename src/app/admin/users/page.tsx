@@ -291,7 +291,7 @@ export default function ManageUsersPage() {
     <>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h1 className="font-headline text-3xl font-bold">Manage Users</h1>
+          <h1 className="font-headline text-3xl font-bold">User Management</h1>
         </div>
 
         <Tabs defaultValue="students">
