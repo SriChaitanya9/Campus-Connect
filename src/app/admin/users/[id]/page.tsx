@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
@@ -100,21 +101,24 @@ export default function StudentProfilePage() {
       });
     }
   }, [student]);
-
-  const updateStudentInMasterList = (updatedStudent: Student) => {
-      const studentIndex = defaultStudents.findIndex(s => s.id === updatedStudent.id);
-      if(studentIndex !== -1) {
-          defaultStudents[studentIndex] = updatedStudent;
-      }
-  };
   
   const handleSaveFeeChanges = (updatedFees: Student['fees']) => {
       if (!student) return;
 
+      // 1. Create the fully updated student object
       const updatedStudent: Student = { ...student, fees: updatedFees };
+      
+      // 2. Update the master student list in mock-data.ts
+      const studentIndex = defaultStudents.findIndex(s => s.id === updatedStudent.id);
+      if(studentIndex !== -1) {
+          defaultStudents[studentIndex] = updatedStudent;
+      }
+      
+      // 3. Update the local state for this page to re-render
       setStudent(updatedStudent);
-      updateStudentInMasterList(updatedStudent);
-
+      
+      // 4. (Implicit) The useEffect watching `student` will now re-run and recalculate the feeRecord
+      
       toast({
           title: 'Fee Structure Saved',
           description: `The fee structure for ${student.name} has been updated.`
@@ -127,7 +131,11 @@ export default function StudentProfilePage() {
     const updatedStudent = { ...student, avatar: newAvatarUrl };
     
     setStudent(updatedStudent);
-    updateStudentInMasterList(updatedStudent);
+
+    const studentIndex = defaultStudents.findIndex(s => s.id === student.id);
+    if(studentIndex !== -1) {
+        defaultStudents[studentIndex] = updatedStudent;
+    }
   };
   
   const handleFeeOptionChange = (feeType: 'hostel' | 'bus', checked: boolean) => {
@@ -142,7 +150,7 @@ export default function StudentProfilePage() {
   const handleFeeAmountChange = (feeType: 'tuition' | 'hostel' | 'bus', value: string) => {
       if (!student) return;
       
-      // Update the string state for the UI
+      // Update the local string state for the UI immediately
       setEditableFees(prev => ({ ...prev, [feeType]: value }));
 
       // Prepare the numeric value for saving
@@ -154,7 +162,7 @@ export default function StudentProfilePage() {
       handleSaveFeeChanges(updatedFeesForSave);
   };
 
-  if (!student || !editableFees) {
+  if (!student) {
     return (
       <div className="flex h-full items-center justify-center">
         <p>Student not found.</p>
@@ -299,5 +307,3 @@ export default function StudentProfilePage() {
     </div>
   );
 }
-
-    

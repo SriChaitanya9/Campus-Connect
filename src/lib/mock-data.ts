@@ -1,3 +1,4 @@
+
 import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord, Staff, FeeRecord, Payment, FeeHead } from './types';
 
 export let mockStudents: Student[] = [
@@ -260,32 +261,52 @@ export function getFeeRecordForStudent(student: Student): FeeRecord {
     const feeBreakdown: FeeHead[] = [];
     const studentFees = student.fees;
 
-    // All students have tuition
-    feeBreakdown.push({ name: 'Tuition', total: studentFees.tuition, paid: 0, balance: 0 });
-
-    if (student.fees.isHostelOpted) {
-        feeBreakdown.push({ name: 'Hostel Fee', total: studentFees.hostel, paid: 0, balance: 0 });
-    }
-    if (student.fees.isBusOpted) {
-        feeBreakdown.push({ name: 'Bus Fee', total: studentFees.bus, paid: 0, balance: 0 });
-    }
-
-    // Process payments
+    // Collate payments by fee head for easier processing
+    const paymentsByHead: { [key in FeeHead['name']]?: number } = {};
     const paymentHistory = student.payments || [];
     paymentHistory.forEach(payment => {
-        const feeHead = feeBreakdown.find(f => f.name === payment.for);
-        if (feeHead) {
-            feeHead.paid += payment.amount;
-        }
+        paymentsByHead[payment.for] = (paymentsByHead[payment.for] || 0) + payment.amount;
     });
 
-    feeBreakdown.forEach(head => {
-        head.balance = Math.max(0, head.total - head.paid);
+    // --- Define applicable fees and calculate individual balances ---
+    
+    // Tuition is always applicable
+    const tuitionPaid = paymentsByHead['Tuition'] || 0;
+    feeBreakdown.push({ 
+        name: 'Tuition', 
+        total: studentFees.tuition, 
+        paid: tuitionPaid, 
+        balance: Math.max(0, studentFees.tuition - tuitionPaid) 
     });
 
+    // Hostel fee is conditional
+    if (student.fees.isHostelOpted) {
+        const hostelPaid = paymentsByHead['Hostel Fee'] || 0;
+        feeBreakdown.push({ 
+            name: 'Hostel Fee', 
+            total: studentFees.hostel, 
+            paid: hostelPaid, 
+            balance: Math.max(0, studentFees.hostel - hostelPaid)
+        });
+    }
+
+    // Bus fee is conditional
+    if (student.fees.isBusOpted) {
+        const busPaid = paymentsByHead['Bus Fee'] || 0;
+        feeBreakdown.push({ 
+            name: 'Bus Fee', 
+            total: studentFees.bus, 
+            paid: busPaid, 
+            balance: Math.max(0, studentFees.bus - busPaid) 
+        });
+    }
+
+    // --- Calculate totals ---
     const totalFees = feeBreakdown.reduce((acc, head) => acc + head.total, 0);
-    const totalPaid = feeBreakdown.reduce((acc, head) => acc + head.paid, 0);
+    const totalBalance = feeBreakdown.reduce((acc, head) => acc + head.balance, 0);
+    const totalPaid = totalFees - totalBalance;
 
+    // --- Determine Due Date ---
     let dueDate = new Date();
     if (student.id === 'S003') { // Make Charlie Brown overdue
         dueDate.setDate(dueDate.getDate() - 30);
@@ -293,13 +314,11 @@ export function getFeeRecordForStudent(student: Student): FeeRecord {
         dueDate.setMonth(dueDate.getMonth() + 2);
     }
 
-    const outstandingBalance = totalFees - totalPaid;
-
     return {
         studentId: student.id,
         totalFees,
         totalPaid,
-        totalBalance: Math.max(0, outstandingBalance),
+        totalBalance,
         feeBreakdown,
         status: 'Pending', // This will be recalculated dynamically in the component
         dueDate: dueDate.toISOString().split('T')[0],
