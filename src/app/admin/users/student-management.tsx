@@ -255,8 +255,8 @@ export function StudentManagement() {
             <Accordion type="single" collapsible className="w-full">
               {sortedClasses.map((classInfo) => (
                 <AccordionItem value={classInfo.name} key={classInfo.name}>
-                  <div className="flex items-center w-full">
-                    <AccordionTrigger className="flex-1 text-xl font-medium hover:no-underline">
+                  <div className="flex items-center w-full pr-2">
+                    <AccordionTrigger className="text-xl font-medium hover:no-underline flex-1">
                       <div className="flex items-center gap-3">
                         <Users className="h-6 w-6" />
                         <span>{classInfo.name}</span>
@@ -265,7 +265,7 @@ export function StudentManagement() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="mr-4"
+                      className="ml-auto"
                       onClick={(e) => {
                         e.stopPropagation();
                         handleExport('class', {
