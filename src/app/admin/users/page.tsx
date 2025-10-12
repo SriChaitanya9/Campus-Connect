@@ -174,6 +174,7 @@ export default function ManageUsersPage() {
                       </TableHead>
                       <TableHead>Name</TableHead>
                       <TableHead>Subjects</TableHead>
+                      <TableHead>Assigned Classes</TableHead>
                       <TableHead className="hidden md:table-cell">
                         Email
                       </TableHead>
@@ -203,6 +204,15 @@ export default function ManageUsersPage() {
                             {teacher.subjects.map((subject) => (
                               <Badge key={subject} variant="secondary">
                                 {subject}
+                              </Badge>
+                            ))}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                           <div className="flex flex-wrap gap-1">
+                            {teacher.assignedClasses.map((ac) => (
+                              <Badge key={`${ac.className}-${ac.section}`} variant="outline">
+                                {ac.className} - {ac.section}
                               </Badge>
                             ))}
                           </div>
