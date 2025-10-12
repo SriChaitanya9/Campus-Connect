@@ -306,11 +306,9 @@ export function StudentManagement() {
                         );
                         return (
                           <AccordionItem value={section} key={section}>
-                             <div className="flex items-center pr-2">
+                             <div className="flex w-full items-center">
                               <AccordionTrigger className="flex-1 text-lg hover:no-underline">
-                                <div className="w-full flex justify-between items-center pr-2">
-                                  <span className="text-left">Section {section} ({sectionStudents.length} students)</span>
-                                </div>
+                                <div className="text-left">Section {section} ({sectionStudents.length} students)</div>
                               </AccordionTrigger>
                                <div className="flex items-center gap-2 pl-2">
                                   <Button
