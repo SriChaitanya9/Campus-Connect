@@ -44,6 +44,7 @@ import Link from 'next/link';
 import { Checkbox } from '@/components/ui/checkbox';
 import { BulkChangeSectionDialog } from './bulk-change-section-dialog';
 import { AddClassDialog, AddClassFormValues } from './add-class-dialog';
+import { AddSectionDialog, AddSectionFormValues } from './add-section-dialog';
 
 export function StudentManagement() {
   const [students, setStudents] = useState<Student[]>(defaultStudents);
@@ -51,6 +52,8 @@ export function StudentManagement() {
   const [studentSearch, setStudentSearch] = useState('');
   const [isStudentFormOpen, setIsStudentFormOpen] = useState(false);
   const [isAddClassDialogOpen, setIsAddClassDialogOpen] = useState(false);
+  const [isAddSectionDialogOpen, setIsAddSectionDialogOpen] = useState(false);
+  const [classToAddTo, setClassToAddTo] = useState<string | null>(null);
   const [isChangeSectionDialogOpen, setIsChangeSectionDialogOpen] = useState(false);
   const [isBulkChangeSectionDialogOpen, setIsBulkChangeSectionDialogOpen] = useState(false);
   const [selectedClassSection, setSelectedClassSection] = useState<{
@@ -149,7 +152,53 @@ export function StudentManagement() {
         description: `${newClass.name} with sections ${newClass.sections.join(', ')} has been created.`
     });
   };
+
+  const handleOpenAddSectionDialog = (className: string) => {
+    setClassToAddTo(className);
+    setIsAddSectionDialogOpen(true);
+  };
   
+  const handleAddSectionSubmit = (data: AddSectionFormValues) => {
+    if (!classToAddTo) return;
+
+    const newSections = data.sections.split(',').map(s => s.trim()).filter(s => s);
+    
+    setMockClasses(prevClasses => {
+        return prevClasses.map(c => {
+            if (c.name === classToAddTo) {
+                const existingSections = new Set(c.sections);
+                const uniqueNewSections = newSections.filter(ns => !existingSections.has(ns));
+                
+                if (uniqueNewSections.length < newSections.length) {
+                     toast({
+                        variant: 'destructive',
+                        title: 'Duplicate Section',
+                        description: `One or more sections already exist in ${classToAddTo}.`,
+                    });
+                }
+                
+                if(uniqueNewSections.length > 0) {
+                    toast({
+                        title: 'Sections Added',
+                        description: `Added sections: ${uniqueNewSections.join(', ')} to ${classToAddTo}.`
+                    });
+                }
+                
+                const updatedSections = [...c.sections, ...uniqueNewSections].sort();
+                
+                // Also update the default export
+                const defaultClassIndex = defaultClasses.findIndex(dc => dc.name === classToAddTo);
+                if (defaultClassIndex !== -1) {
+                    defaultClasses[defaultClassIndex].sections = updatedSections;
+                }
+
+                return { ...c, sections: updatedSections };
+            }
+            return c;
+        });
+    });
+  };
+
   const handleDeleteStudent = (studentId: string) => {
     const updatedStudents = students.filter(s => s.id !== studentId);
     setStudents(updatedStudents);
@@ -478,23 +527,35 @@ export function StudentManagement() {
                         <span>{classInfo.name}</span>
                       </div>
                     </AccordionTrigger>
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                className="ml-auto"
-                                onClick={(e) => e.stopPropagation()}
-                            >
-                                <FileDown className="mr-2 h-4 w-4" />
-                                Export Class
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent onClick={(e) => e.stopPropagation()}>
-                            <DropdownMenuItem onClick={() => handleExport('csv', getStudentsByClass(classInfo.name))}>Export as CSV</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleExport('pdf', getStudentsByClass(classInfo.name))}>Export as PDF</DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                    <div className="flex items-center gap-2 pl-2 ml-auto">
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                handleOpenAddSectionDialog(classInfo.name);
+                            }}
+                        >
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            Add Section
+                        </Button>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={(e) => e.stopPropagation()}
+                                >
+                                    <FileDown className="mr-2 h-4 w-4" />
+                                    Export Class
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent onClick={(e) => e.stopPropagation()}>
+                                <DropdownMenuItem onClick={() => handleExport('csv', getStudentsByClass(classInfo.name))}>Export as CSV</DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleExport('pdf', getStudentsByClass(classInfo.name))}>Export as PDF</DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </div>
                   </div>
                   <AccordionContent className="pl-4">
                     <Accordion type="single" collapsible className="w-full">
@@ -584,6 +645,12 @@ export function StudentManagement() {
         isOpen={isAddClassDialogOpen}
         onOpenChange={setIsAddClassDialogOpen}
         onSubmit={handleAddClassSubmit}
+      />
+      <AddSectionDialog
+        isOpen={isAddSectionDialogOpen}
+        onOpenChange={setIsAddSectionDialogOpen}
+        onSubmit={handleAddSectionSubmit}
+        className={classToAddTo}
       />
       <AddStudentDialog
         isOpen={isStudentFormOpen}
