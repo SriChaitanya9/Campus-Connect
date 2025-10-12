@@ -1,12 +1,23 @@
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, LogIn } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { ArrowRight, Bot, Lock, Mail } from 'lucide-react';
 
 export function LandingPage() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
-      <div className="mb-12 text-center">
+    <div className="flex min-h-screen flex-col items-center justify-center p-4 overflow-hidden">
+      {/* Background shapes */}
+      <div className="absolute top-0 left-0 w-72 h-72 bg-primary/30 rounded-full mix-blend-screen filter blur-3xl animate-blob opacity-70"></div>
+      <div className="absolute bottom-0 right-0 w-72 h-72 bg-accent/30 rounded-full mix-blend-screen filter blur-3xl animate-blob animation-delay-2000 opacity-70"></div>
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-secondary/20 rounded-full mix-blend-screen filter blur-3xl animate-blob animation-delay-4000 opacity-50"></div>
+
+
+      <div className="mb-12 text-center z-10">
+        <div className="inline-flex items-center justify-center mb-4">
+            <Bot className="h-16 w-16 text-primary" />
+        </div>
         <h1 className="font-headline text-5xl font-bold tracking-tight md:text-6xl">
           Welcome to CampusConnect Pro
         </h1>
@@ -15,17 +26,30 @@ export function LandingPage() {
         </p>
       </div>
 
-      <div className="w-full max-w-sm">
-        <Card className="flex transform flex-col transition-transform duration-300 hover:scale-105 hover:shadow-2xl">
+      <Card className="w-full max-w-sm glass-card z-10">
           <CardHeader className="items-center text-center">
-            <LogIn className="h-12 w-12 text-primary" />
             <CardTitle className="font-headline text-2xl">Login</CardTitle>
             <CardDescription>
               Access your dashboard to get started.
             </CardDescription>
           </CardHeader>
-          <CardContent className="mt-auto flex">
-            {/* This would typically lead to a unified login page */}
+          <CardContent className="flex flex-col gap-4">
+            <div className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <div className="relative">
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input id="email" type="email" placeholder="user@example.com" className="pl-10" />
+                </div>
+            </div>
+             <div className="space-y-2">
+                <Label htmlFor="password">Password</Label>
+                <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input id="password" type="password" placeholder="••••••••" className="pl-10" />
+                </div>
+            </div>
+            
+            {/* This would typically lead to a unified login page that handles roles */}
             <Link href="/student/dashboard" passHref className="w-full">
               <Button className="w-full h-12 text-lg">
                 Login <ArrowRight className="ml-2" />
@@ -33,9 +57,8 @@ export function LandingPage() {
             </Link>
           </CardContent>
         </Card>
-      </div>
 
-      <footer className="mt-20 text-center text-sm text-muted-foreground">
+      <footer className="mt-20 text-center text-sm text-muted-foreground z-10">
         <p>&copy; {new Date().getFullYear()} CampusConnect Pro. All rights reserved.</p>
       </footer>
     </div>
