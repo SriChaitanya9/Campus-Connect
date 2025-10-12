@@ -37,6 +37,7 @@ import type { Teacher, Admin } from '@/lib/types';
 import { AddTeacherDialog, AddTeacherFormValues } from './add-teacher-dialog';
 import { AddAdminDialog, AddAdminFormValues } from './add-admin-dialog';
 import Link from 'next/link';
+import { PromoteTeacherDialog } from './promote-teacher-dialog';
 
 export default function ManageUsersPage() {
   const [teachers, setTeachers] = useState<Teacher[]>(defaultTeachers);
@@ -47,6 +48,9 @@ export default function ManageUsersPage() {
   const [teacherToEdit, setTeacherToEdit] = useState<Teacher | null>(null);
   const [isAdminFormOpen, setIsAdminFormOpen] = useState(false);
   const [adminToEdit, setAdminToEdit] = useState<Admin | null>(null);
+  const [isPromoteDialogOpen, setIsPromoteDialogOpen] = useState(false);
+  const [teacherToPromote, setTeacherToPromote] = useState<Teacher | null>(null);
+
 
   const filteredTeachers = teachers.filter((teacher) =>
     teacher.name.toLowerCase().includes(teacherSearch.toLowerCase())
@@ -170,6 +174,39 @@ export default function ManageUsersPage() {
       });
     }
     setAdminToEdit(null);
+  };
+
+  const handleOpenPromoteDialog = (teacher: Teacher) => {
+    setTeacherToPromote(teacher);
+    setIsPromoteDialogOpen(true);
+  };
+
+  const handleConfirmPromotion = () => {
+    if (!teacherToPromote) return;
+
+    // Check if the teacher is already an admin
+    if (admins.some(admin => admin.email === teacherToPromote.email)) {
+      toast({
+        variant: 'destructive',
+        title: 'Already an Admin',
+        description: `${teacherToPromote.name} is already an administrator.`,
+      });
+      setIsPromoteDialogOpen(false);
+      return;
+    }
+
+    const newAdmin: Admin = {
+      id: teacherToPromote.id,
+      name: teacherToPromote.name,
+      avatar: teacherToPromote.avatar,
+      email: teacherToPromote.email,
+    };
+    setAdmins(prevAdmins => [...prevAdmins, newAdmin]);
+    toast({
+      title: 'Promotion Successful',
+      description: `${teacherToPromote.name} has been promoted to an administrator.`,
+    });
+    setIsPromoteDialogOpen(false);
   };
 
   return (
@@ -309,6 +346,9 @@ export default function ManageUsersPage() {
                                 Delete
                               </DropdownMenuItem>
                               <DropdownMenuSeparator />
+                               <DropdownMenuItem onClick={() => handleOpenPromoteDialog(teacher)}>
+                                Make Admin
+                              </DropdownMenuItem>
                               <DropdownMenuItem
                                 onClick={() => handleResetPassword(teacher.name)}
                               >
@@ -429,6 +469,16 @@ export default function ManageUsersPage() {
         onSubmit={handleAdminFormSubmit}
         admin={adminToEdit}
       />
+      {teacherToPromote && (
+        <PromoteTeacherDialog
+          isOpen={isPromoteDialogOpen}
+          onOpenChange={setIsPromoteDialogOpen}
+          onConfirm={handleConfirmPromotion}
+          teacherName={teacherToPromote.name}
+        />
+      )}
     </>
   );
 }
+
+    
