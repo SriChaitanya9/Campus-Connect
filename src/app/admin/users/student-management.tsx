@@ -38,6 +38,7 @@ import Image from 'next/image';
 import type { Student } from '@/lib/types';
 import { AddStudentDialog } from './add-student-dialog';
 import { ChangeSectionDialog } from './change-section-dialog';
+import { useToast } from '@/hooks/use-toast';
 
 export function StudentManagement() {
   const [students, setStudents] = useState<Student[]>(mockStudents);
@@ -49,6 +50,7 @@ export function StudentManagement() {
     section: string;
   } | null>(null);
   const [studentToMove, setStudentToMove] = useState<Student | null>(null);
+  const { toast } = useToast();
 
   const handleOpenAddStudentDialog = (className: string, section: string) => {
     setSelectedClassSection({ className, section });
@@ -90,6 +92,28 @@ export function StudentManagement() {
     setStudentToMove(null);
   };
 
+  const handleExport = (
+    level: 'all' | 'class' | 'section',
+    data?: { className?: string; section?: string; students?: Student[] }
+  ) => {
+    let description = '';
+    switch (level) {
+      case 'all':
+        description = 'A CSV file with all students is being generated.';
+        console.log('Exporting all students:', students);
+        break;
+      case 'class':
+        description = `A CSV file for ${data?.className} is being generated.`;
+        console.log(`Exporting students for ${data?.className}:`, data?.students);
+        break;
+      case 'section':
+        description = `A CSV file for ${data?.className}, Section ${data?.section} is being generated.`;
+        console.log(`Exporting students for ${data?.className}, Section ${data?.section}:`, data?.students);
+        break;
+    }
+    toast({ title: 'Exporting Students', description });
+  };
+
   const getStudentsByClassAndSection = (
     className: string,
     section: string
@@ -99,6 +123,11 @@ export function StudentManagement() {
       (s) => s.class === classNumber && s.section === section
     );
   };
+  
+  const getStudentsByClass = (className: string) => {
+    const classNumber = className.split(' ')[1];
+    return students.filter(s => s.class === classNumber);
+  }
 
   const sortedClasses = [...mockClasses].sort((a, b) => {
     const classA = parseInt(a.name.split(' ')[1]);
@@ -192,7 +221,7 @@ export function StudentManagement() {
                 onChange={(e) => setStudentSearch(e.target.value)}
               />
             </div>
-            <Button variant="outline">
+            <Button variant="outline" onClick={() => handleExport('all')}>
               <FileDown className="mr-2" />
               Export All
             </Button>
@@ -224,10 +253,25 @@ export function StudentManagement() {
             <Accordion type="single" collapsible className="w-full">
               {sortedClasses.map((classInfo) => (
                 <AccordionItem value={classInfo.name} key={classInfo.name}>
-                  <AccordionTrigger className="text-xl font-medium">
-                    <div className="flex items-center gap-3">
+                  <AccordionTrigger className="text-xl font-medium hover:no-underline">
+                    <div className="flex items-center gap-3 w-full">
                       <Users className="h-6 w-6" />
-                      {classInfo.name}
+                      <span className="flex-1 text-left">{classInfo.name}</span>
+                       <Button
+                        variant="ghost"
+                        size="sm"
+                        className="mr-4"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleExport('class', {
+                            className: classInfo.name,
+                            students: getStudentsByClass(classInfo.name),
+                          });
+                        }}
+                       >
+                        <FileDown className="mr-2 h-4 w-4" />
+                        Export Class
+                      </Button>
                     </div>
                   </AccordionTrigger>
                   <AccordionContent className="pl-4">
@@ -239,24 +283,42 @@ export function StudentManagement() {
                         );
                         return (
                           <AccordionItem value={section} key={section}>
-                            <AccordionTrigger className="text-lg">
-                              Section {section} ({sectionStudents.length} students)
+                            <AccordionTrigger className="text-lg hover:no-underline">
+                              <div className="w-full flex justify-between items-center pr-2">
+                                <span className="text-left">Section {section} ({sectionStudents.length} students)</span>
+                                <div className="flex items-center gap-2">
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleExport('section', {
+                                        className: classInfo.name,
+                                        section,
+                                        students: sectionStudents,
+                                      });
+                                    }}
+                                  >
+                                    <FileDown className="mr-2 h-4 w-4" />
+                                    Export
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleOpenAddStudentDialog(
+                                        classInfo.name,
+                                        section
+                                      );
+                                    }}
+                                  >
+                                    <PlusCircle className="mr-2 h-4 w-4" />
+                                    Add Student
+                                  </Button>
+                                </div>
+                              </div>
                             </AccordionTrigger>
                             <AccordionContent>
-                              <div className="flex justify-end mb-4">
-                                <Button
-                                  size="sm"
-                                  onClick={() =>
-                                    handleOpenAddStudentDialog(
-                                      classInfo.name,
-                                      section
-                                    )
-                                  }
-                                >
-                                  <PlusCircle className="mr-2 h-4 w-4" />
-                                  Add Student to Section {section}
-                                </Button>
-                              </div>
                               <Table>
                                 <TableHeader>
                                   <TableRow>

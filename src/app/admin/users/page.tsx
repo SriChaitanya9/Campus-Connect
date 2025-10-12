@@ -31,13 +31,24 @@ import { Badge } from '@/components/ui/badge';
 import { StudentManagement } from './student-management';
 import { useState } from 'react';
 import { Input } from '@/components/ui/input';
+import { useToast } from '@/hooks/use-toast';
 
 export default function ManageUsersPage() {
   const [teacherSearch, setTeacherSearch] = useState('');
+  const { toast } = useToast();
 
   const filteredTeachers = mockTeachers.filter((teacher) =>
     teacher.name.toLowerCase().includes(teacherSearch.toLowerCase())
   );
+
+  const handleExportTeachers = () => {
+    toast({
+      title: 'Exporting Teachers',
+      description: 'A CSV file with all teachers is being generated.',
+    });
+    // In a real app, you would trigger a download here.
+    console.log('Exporting teachers:', filteredTeachers);
+  };
 
   return (
     <div className="space-y-6">
@@ -72,7 +83,7 @@ export default function ManageUsersPage() {
                     onChange={(e) => setTeacherSearch(e.target.value)}
                   />
                 </div>
-                <Button variant="outline">
+                <Button variant="outline" onClick={handleExportTeachers}>
                   <FileDown className="mr-2" />
                   Export
                 </Button>
