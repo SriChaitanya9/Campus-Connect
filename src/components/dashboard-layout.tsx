@@ -35,15 +35,19 @@ interface DashboardLayoutProps {
 
 export function DashboardLayout({ navLinks, children }: DashboardLayoutProps) {
   const pathname = usePathname();
+  const role = pathname.split('/')[1];
+  const homePath = `/${role}/dashboard`;
 
   return (
     <SidebarProvider defaultOpen={false}>
       <Sidebar>
         <SidebarHeader>
-          <Button variant="ghost" className="h-auto justify-start p-2 text-base font-bold font-headline">
-            <Bot className="mr-2 h-6 w-6" />
-            <span>CampusConnect</span>
-          </Button>
+          <Link href={homePath}>
+            <Button variant="ghost" className="h-auto justify-start p-2 text-base font-bold font-headline w-full">
+              <Bot className="mr-2 h-6 w-6" />
+              <span>CampusConnect</span>
+            </Button>
+          </Link>
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
@@ -69,7 +73,7 @@ export function DashboardLayout({ navLinks, children }: DashboardLayoutProps) {
       </Sidebar>
       <SidebarInset>
         <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6 sm:pb-4">
-          <SidebarTrigger className="md:hidden" />
+          <SidebarTrigger />
           <div className="ml-auto flex items-center gap-2">
             <UserNav />
           </div>
