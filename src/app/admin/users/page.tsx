@@ -50,6 +50,13 @@ export default function ManageUsersPage() {
     console.log('Exporting teachers:', filteredTeachers);
   };
 
+  const handleResetPassword = (teacherName: string) => {
+    toast({
+      title: 'Password Reset Triggered',
+      description: `A password reset link has been sent to ${teacherName}.`,
+    });
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -151,7 +158,7 @@ export default function ManageUsersPage() {
                             <DropdownMenuItem>Edit</DropdownMenuItem>
                             <DropdownMenuItem className="text-destructive focus:text-destructive-foreground">Delete</DropdownMenuItem>
                             <DropdownMenuSeparator />
-                            <DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleResetPassword(teacher.name)}>
                               Reset Password
                             </DropdownMenuItem>
                           </DropdownMenuContent>

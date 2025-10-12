@@ -131,6 +131,13 @@ export function StudentManagement() {
     toast({ title: 'Exporting Students', description });
   };
 
+  const handleResetPassword = (studentName: string) => {
+    toast({
+      title: 'Password Reset Triggered',
+      description: `A password reset link has been sent to ${studentName}.`,
+    });
+  };
+
   const getStudentsByClassAndSection = (
     className: string,
     section: string
@@ -217,7 +224,7 @@ export function StudentManagement() {
               Delete
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
+            <DropdownMenuItem onClick={() => handleResetPassword(`${student.firstName} ${student.lastName}`)}>
               Reset Password
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -408,7 +415,7 @@ export function StudentManagement() {
                                               Delete
                                             </DropdownMenuItem>
                                             <DropdownMenuSeparator />
-                                            <DropdownMenuItem>
+                                            <DropdownMenuItem onClick={() => handleResetPassword(`${student.firstName} ${student.lastName}`)}>
                                               Reset Password
                                             </DropdownMenuItem>
                                           </DropdownMenuContent>
