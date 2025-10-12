@@ -81,6 +81,12 @@ export function StudentManagement() {
     );
   };
 
+  const sortedClasses = [...mockClasses].sort((a, b) => {
+    const classA = parseInt(a.name.split(' ')[1]);
+    const classB = parseInt(b.name.split(' ')[1]);
+    return classB - classA;
+  });
+
   return (
     <>
       <Card>
@@ -92,7 +98,7 @@ export function StudentManagement() {
         </CardHeader>
         <CardContent>
           <Accordion type="single" collapsible className="w-full">
-            {mockClasses.map((classInfo) => (
+            {sortedClasses.map((classInfo) => (
               <AccordionItem value={classInfo.name} key={classInfo.name}>
                 <AccordionTrigger className="text-xl font-medium">
                   <div className="flex items-center gap-3">
