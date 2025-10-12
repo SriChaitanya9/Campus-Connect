@@ -36,18 +36,26 @@ import { mockClasses, mockStudents } from '@/lib/mock-data';
 import Image from 'next/image';
 import type { Student } from '@/lib/types';
 import { AddStudentDialog } from './add-student-dialog';
+import { ChangeSectionDialog } from './change-section-dialog';
 
 export function StudentManagement() {
   const [students, setStudents] = useState<Student[]>(mockStudents);
   const [isAddStudentDialogOpen, setIsAddStudentDialogOpen] = useState(false);
+  const [isChangeSectionDialogOpen, setIsChangeSectionDialogOpen] = useState(false);
   const [selectedClassSection, setSelectedClassSection] = useState<{
     className: string;
     section: string;
   } | null>(null);
+  const [studentToMove, setStudentToMove] = useState<Student | null>(null);
 
   const handleOpenAddStudentDialog = (className: string, section: string) => {
     setSelectedClassSection({ className, section });
     setIsAddStudentDialogOpen(true);
+  };
+
+  const handleOpenChangeSectionDialog = (student: Student) => {
+    setStudentToMove(student);
+    setIsChangeSectionDialogOpen(true);
   };
 
   const handleAddStudent = (newStudentData: {
@@ -69,6 +77,14 @@ export function StudentManagement() {
   
   const handleDeleteStudent = (studentId: string) => {
     setStudents((prevStudents) => prevStudents.filter(s => s.id !== studentId));
+  };
+
+  const handleSectionChange = (studentId: string, newClass: string, newSection: string) => {
+    setStudents(prevStudents => prevStudents.map(s => 
+      s.id === studentId 
+        ? { ...s, class: newClass.split(' ')[1], section: newSection } 
+        : s
+    ));
   };
 
   const getStudentsByClassAndSection = (
@@ -188,7 +204,7 @@ export function StudentManagement() {
                                           <DropdownMenuItem>
                                             Edit
                                           </DropdownMenuItem>
-                                          <DropdownMenuItem>
+                                          <DropdownMenuItem onClick={() => handleOpenChangeSectionDialog(student)}>
                                             Change Section
                                           </DropdownMenuItem>
                                           <DropdownMenuItem
@@ -230,6 +246,15 @@ export function StudentManagement() {
         onAddStudent={handleAddStudent}
         classSection={selectedClassSection}
       />
+       {studentToMove && (
+        <ChangeSectionDialog
+          isOpen={isChangeSectionDialogOpen}
+          onOpenChange={setIsChangeSectionDialogOpen}
+          onSectionChange={handleSectionChange}
+          student={studentToMove}
+          classes={mockClasses}
+        />
+      )}
     </>
   );
 }
