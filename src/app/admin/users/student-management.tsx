@@ -146,25 +146,27 @@ export function StudentManagement() {
   };
 
   const handleExport = (
+    format: 'csv' | 'pdf',
     level: 'all' | 'class' | 'section',
     data?: { className?: string; section?: string; students?: Student[] }
   ) => {
     let description = '';
+    const formatUpper = format.toUpperCase();
     switch (level) {
       case 'all':
-        description = 'A CSV file with all students is being generated.';
+        description = `A ${formatUpper} file with all students is being generated.`;
         console.log('Exporting all students:', students);
         break;
       case 'class':
-        description = `A CSV file for ${data?.className} is being generated.`;
+        description = `A ${formatUpper} file for ${data?.className} is being generated.`;
         console.log(`Exporting students for ${data?.className}:`, data?.students);
         break;
       case 'section':
-        description = `A CSV file for ${data?.className}, Section ${data?.section} is being generated.`;
+        description = `A ${formatUpper} file for ${data?.className}, Section ${data?.section} is being generated.`;
         console.log(`Exporting students for ${data?.className}, Section ${data?.section}:`, data?.students);
         break;
     }
-    toast({ title: 'Exporting Students', description });
+    toast({ title: `Exporting Students as ${formatUpper}`, description });
   };
 
   const handleResetPassword = (studentName: string) => {
@@ -300,10 +302,18 @@ export function StudentManagement() {
                 onChange={(e) => setStudentSearch(e.target.value)}
               />
             </div>
-            <Button variant="outline" onClick={() => handleExport('all')}>
-              <FileDown className="mr-2" />
-              Export All
-            </Button>
+             <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="outline">
+                    <FileDown className="mr-2" />
+                    Export All
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                    <DropdownMenuItem onClick={() => handleExport('csv', 'all')}>Export as CSV</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleExport('pdf', 'all')}>Export as PDF</DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
           </div>
 
           {studentSearch ? (
@@ -339,21 +349,23 @@ export function StudentManagement() {
                         <span>{classInfo.name}</span>
                       </div>
                     </AccordionTrigger>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="ml-auto"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleExport('class', {
-                          className: classInfo.name,
-                          students: getStudentsByClass(classInfo.name),
-                        });
-                      }}
-                    >
-                      <FileDown className="mr-2 h-4 w-4" />
-                      Export Class
-                    </Button>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                className="ml-auto"
+                                onClick={(e) => e.stopPropagation()}
+                            >
+                                <FileDown className="mr-2 h-4 w-4" />
+                                Export Class
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent onClick={(e) => e.stopPropagation()}>
+                            <DropdownMenuItem onClick={() => handleExport('csv', 'class', { className: classInfo.name, students: getStudentsByClass(classInfo.name) })}>Export as CSV</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleExport('pdf', 'class', { className: classInfo.name, students: getStudentsByClass(classInfo.name) })}>Export as PDF</DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                   <AccordionContent className="pl-4">
                     <Accordion type="single" collapsible className="w-full">
@@ -369,21 +381,22 @@ export function StudentManagement() {
                                 <div className="text-left">Section {section} ({sectionStudents.length} students)</div>
                               </AccordionTrigger>
                                <div className="flex items-center gap-2 pl-2 ml-auto">
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      handleExport('section', {
-                                        className: classInfo.name,
-                                        section,
-                                        students: sectionStudents,
-                                      });
-                                    }}
-                                  >
-                                    <FileDown className="mr-2 h-4 w-4" />
-                                    Export
-                                  </Button>
+                                  <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={(e) => e.stopPropagation()}
+                                        >
+                                            <FileDown className="mr-2 h-4 w-4" />
+                                            Export
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent onClick={(e) => e.stopPropagation()}>
+                                        <DropdownMenuItem onClick={() => handleExport('csv', 'section', { className: classInfo.name, section, students: sectionStudents })}>Export as CSV</DropdownMenuItem>
+                                        <DropdownMenuItem onClick={() => handleExport('pdf', 'section', { className: classInfo.name, section, students: sectionStudents })}>Export as PDF</DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                  </DropdownMenu>
                                   <Button
                                     size="sm"
                                     onClick={(e) => {
