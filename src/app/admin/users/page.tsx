@@ -39,6 +39,10 @@ import { AddAdminDialog, AddAdminFormValues } from './add-admin-dialog';
 import Link from 'next/link';
 import { PromoteTeacherDialog } from './promote-teacher-dialog';
 
+// Simulate a logged-in user. In a real app, this would come from an auth context.
+const MOCK_LOGGED_IN_USER_EMAIL = 'principal.davis@example.com';
+const MASTER_ADMIN_EMAIL = 'principal.davis@example.com';
+
 export default function ManageUsersPage() {
   const [teachers, setTeachers] = useState<Teacher[]>(defaultTeachers);
   const [admins, setAdmins] = useState<Admin[]>(defaultAdmins);
@@ -51,6 +55,7 @@ export default function ManageUsersPage() {
   const [isPromoteDialogOpen, setIsPromoteDialogOpen] = useState(false);
   const [teacherToPromote, setTeacherToPromote] = useState<Teacher | null>(null);
 
+  const isMasterAdmin = MOCK_LOGGED_IN_USER_EMAIL === MASTER_ADMIN_EMAIL;
 
   const filteredTeachers = teachers.filter((teacher) =>
     teacher.name.toLowerCase().includes(teacherSearch.toLowerCase())
@@ -143,10 +148,41 @@ export default function ManageUsersPage() {
   };
 
   const handleDeleteAdmin = (adminId: string) => {
+    // Prevent master admin from being deleted
+    const adminToDelete = admins.find(a => a.id === adminId);
+    if (adminToDelete?.email === MASTER_ADMIN_EMAIL) {
+      toast({
+        variant: 'destructive',
+        title: 'Action Not Allowed',
+        description: 'The master administrator cannot be removed.',
+      });
+      return;
+    }
+
     setAdmins((prev) => prev.filter((a) => a.id !== adminId));
     toast({
-      title: 'Admin Deleted',
+      title: 'Admin Removed',
       description: 'The administrator has been removed.',
+    });
+  };
+
+  const handleDemoteAdmin = (adminId: string) => {
+    const adminToDemote = admins.find(a => a.id === adminId);
+    if (!adminToDemote) return;
+
+    if (adminToDemote.email === MASTER_ADMIN_EMAIL) {
+       toast({
+        variant: 'destructive',
+        title: 'Action Not Allowed',
+        description: 'The master administrator cannot be demoted.',
+      });
+      return;
+    }
+    
+    setAdmins((prev) => prev.filter((a) => a.id !== adminId));
+    toast({
+      title: 'Admin Demoted',
+      description: `${adminToDemote.name} has been returned to teacher role.`,
     });
   };
 
@@ -346,9 +382,11 @@ export default function ManageUsersPage() {
                                 Delete
                               </DropdownMenuItem>
                               <DropdownMenuSeparator />
-                               <DropdownMenuItem onClick={() => handleOpenPromoteDialog(teacher)}>
-                                Make Admin
-                              </DropdownMenuItem>
+                              {isMasterAdmin && (
+                                <DropdownMenuItem onClick={() => handleOpenPromoteDialog(teacher)}>
+                                 Make Admin
+                               </DropdownMenuItem>
+                              )}
                               <DropdownMenuItem
                                 onClick={() => handleResetPassword(teacher.name)}
                               >
@@ -376,13 +414,15 @@ export default function ManageUsersPage() {
                     <div>
                         <CardTitle>Administrators</CardTitle>
                         <CardDescription>
-                            Manage users with administrative access.
+                            Manage users with administrative access. The Master Admin can add or remove other admins.
                         </CardDescription>
                     </div>
-                    <Button onClick={handleOpenAddAdminDialog}>
-                        <PlusCircle className="mr-2" />
-                        Add Admin
-                    </Button>
+                    {isMasterAdmin && (
+                      <Button onClick={handleOpenAddAdminDialog}>
+                          <PlusCircle className="mr-2" />
+                          Add Admin
+                      </Button>
+                    )}
                  </div>
               </CardHeader>
               <CardContent>
@@ -412,41 +452,50 @@ export default function ManageUsersPage() {
                             data-ai-hint="person portrait"
                           />
                         </TableCell>
-                        <TableCell className="font-medium">{admin.name}</TableCell>
+                        <TableCell className="font-medium">{admin.name} {admin.email === MASTER_ADMIN_EMAIL && <Badge className="ml-2">Master</Badge>}</TableCell>
                         <TableCell>{admin.email}</TableCell>
                         <TableCell className="text-right">
-                           <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button
-                                aria-haspopup="true"
-                                size="icon"
-                                variant="ghost"
-                              >
-                                <MoreHorizontal className="h-4 w-4" />
-                                <span className="sr-only">Toggle menu</span>
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                              <DropdownMenuItem
-                                onClick={() => handleOpenEditAdminDialog(admin)}
-                              >
-                                Edit
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                className="text-destructive focus:text-destructive-foreground"
-                                onClick={() => handleDeleteAdmin(admin.id)}
-                              >
-                                Delete
-                              </DropdownMenuItem>
-                              <DropdownMenuSeparator />
-                              <DropdownMenuItem
-                                onClick={() => handleResetPassword(admin.name)}
-                              >
-                                Reset Password
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
+                          {isMasterAdmin && admin.email !== MASTER_ADMIN_EMAIL ? (
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button
+                                  aria-haspopup="true"
+                                  size="icon"
+                                  variant="ghost"
+                                >
+                                  <MoreHorizontal className="h-4 w-4" />
+                                  <span className="sr-only">Toggle menu</span>
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                <DropdownMenuItem
+                                  onClick={() => handleOpenEditAdminDialog(admin)}
+                                >
+                                  Edit
+                                </DropdownMenuItem>
+                                {teachers.some(t => t.id === admin.id) && (
+                                  <DropdownMenuItem onClick={() => handleDemoteAdmin(admin.id)}>
+                                    Demote to Teacher
+                                  </DropdownMenuItem>
+                                )}
+                                <DropdownMenuItem
+                                  className="text-destructive focus:text-destructive-foreground"
+                                  onClick={() => handleDeleteAdmin(admin.id)}
+                                >
+                                  Remove Admin
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                  onClick={() => handleResetPassword(admin.name)}
+                                >
+                                  Reset Password
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          ) : (
+                            <span className="text-xs text-muted-foreground italic">No actions available</span>
+                          )}
                         </TableCell>
                       </TableRow>
                     ))}
@@ -480,5 +529,3 @@ export default function ManageUsersPage() {
     </>
   );
 }
-
-    
