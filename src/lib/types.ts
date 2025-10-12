@@ -1,10 +1,29 @@
+
 export type Student = {
   id: string;
-  name: string;
+  rollNumber: string;
+  firstName: string;
+  middleName?: string;
+  lastName: string;
+  email: string;
+  avatar: string;
+  dateOfBirth: string;
+  gender: 'Male' | 'Female' | 'Other';
   class: string;
   section: string;
-  avatar: string;
-  email: string;
+  
+  // Parent & Contact Info
+  fatherName: string;
+  fatherOccupation: string;
+  motherName: string;
+  motherOccupation: string;
+  parentContact: string;
+  address: string;
+
+  // Optional details
+  caste?: string;
+  subCaste?: string;
+  bloodGroup?: string;
 };
 
 export type Teacher = {

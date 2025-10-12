@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -36,7 +37,7 @@ import { MoreHorizontal, PlusCircle, Users, Search, FileDown } from 'lucide-reac
 import { mockClasses, mockStudents } from '@/lib/mock-data';
 import Image from 'next/image';
 import type { Student } from '@/lib/types';
-import { AddStudentDialog } from './add-student-dialog';
+import { AddStudentDialog, AddStudentFormValues } from './add-student-dialog';
 import { ChangeSectionDialog } from './change-section-dialog';
 import { useToast } from '@/hooks/use-toast';
 
@@ -62,10 +63,7 @@ export function StudentManagement() {
     setIsChangeSectionDialogOpen(true);
   };
 
-  const handleAddStudent = (newStudentData: {
-    name: string;
-    email: string;
-  }) => {
+  const handleAddStudent = (newStudentData: AddStudentFormValues) => {
     if (!selectedClassSection) return;
 
     const newStudent: Student = {
@@ -139,7 +137,12 @@ export function StudentManagement() {
 
   const filteredStudents = useMemo(() => {
     if (!studentSearch) return [];
-    return students.filter(s => s.name.toLowerCase().includes(studentSearch.toLowerCase()));
+    const searchLower = studentSearch.toLowerCase();
+    return students.filter(s => 
+      s.firstName.toLowerCase().includes(searchLower) ||
+      s.lastName.toLowerCase().includes(searchLower) ||
+      s.email.toLowerCase().includes(searchLower)
+    );
   }, [studentSearch, students]);
 
   const renderStudentRow = (student: Student) => (
@@ -155,7 +158,7 @@ export function StudentManagement() {
         />
       </TableCell>
       <TableCell className="font-medium">
-        {student.name}
+        {student.firstName} {student.lastName}
       </TableCell>
        <TableCell className="hidden md:table-cell">
         Class {student.class} - {student.section}
@@ -255,8 +258,8 @@ export function StudentManagement() {
             <Accordion type="single" collapsible className="w-full">
               {sortedClasses.map((classInfo) => (
                 <AccordionItem value={classInfo.name} key={classInfo.name}>
-                  <div className="flex items-center w-full pr-2">
-                    <AccordionTrigger className="text-xl font-medium hover:no-underline flex-1">
+                  <div className="flex w-full items-center pr-2">
+                    <AccordionTrigger className="flex-1 text-xl font-medium hover:no-underline">
                       <div className="flex items-center gap-3">
                         <Users className="h-6 w-6" />
                         <span>{classInfo.name}</span>
@@ -346,7 +349,7 @@ export function StudentManagement() {
                                         />
                                       </TableCell>
                                       <TableCell className="font-medium">
-                                        {student.name}
+                                        {student.firstName} {student.lastName}
                                       </TableCell>
                                       <TableCell className="hidden md:table-cell">
                                         {student.email}
