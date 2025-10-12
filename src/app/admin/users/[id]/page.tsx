@@ -1,9 +1,8 @@
 
-
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
-import { mockStudents } from '@/lib/mock-data';
+import { mockStudents, mockFeeRecords } from '@/lib/mock-data';
 import {
   Card,
   CardContent,
@@ -15,8 +14,10 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
-import { Printer, ArrowLeft, Camera } from 'lucide-react';
+import { Printer, ArrowLeft, Camera, ArrowRight } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import { cn } from '@/lib/utils';
+import Link from 'next/link';
 
 const DetailItem = ({ label, value }: { label: string; value?: string | null }) => (
   <div className="grid grid-cols-2 items-center">
@@ -25,11 +26,21 @@ const DetailItem = ({ label, value }: { label: string; value?: string | null }) 
   </div>
 );
 
+const FeeDetailItem = ({ label, value }: { label: string; value: string | number }) => (
+    <div className="flex justify-between items-baseline text-sm">
+        <p className="text-muted-foreground">{label}</p>
+        <p className="font-mono font-semibold">₹{typeof value === 'number' ? value.toLocaleString() : value}</p>
+    </div>
+);
+
+
 export default function StudentProfilePage() {
   const { id } = useParams();
   const router = useRouter();
   // We use local state to manage the student data, allowing for avatar updates.
   const [student, setStudent] = useState(() => mockStudents.find((s) => s.id === id));
+  const feeRecord = mockFeeRecords.find((record) => record.studentId === id);
+
 
   useEffect(() => {
     // If the student data is updated elsewhere, this ensures the component reflects it.
@@ -137,15 +148,50 @@ export default function StudentProfilePage() {
             
             <Separator />
 
-             {/* Placeholder for future sections */}
             <div className="grid gap-8 md:grid-cols-2">
                 <Card className="bg-background/50">
                     <CardHeader>
-                        <CardTitle>Fee Details</CardTitle>
-                        <CardDescription>Upcoming and past payment records.</CardDescription>
+                        <div className="flex justify-between items-start">
+                            <div>
+                                <CardTitle>Fee Details</CardTitle>
+                                <CardDescription>Financial status and payment records.</CardDescription>
+                            </div>
+                             {feeRecord && (
+                                <Badge
+                                    variant={
+                                        feeRecord.status === 'Paid' ? 'default' :
+                                        feeRecord.status === 'Overdue' ? 'destructive' :
+                                        'secondary'
+                                    }
+                                    className={cn('text-sm', feeRecord.status === 'Paid' && 'bg-green-600/80')}
+                                >
+                                    {feeRecord.status}
+                                </Badge>
+                             )}
+                        </div>
                     </CardHeader>
-                    <CardContent>
-                        <p className="text-sm text-muted-foreground">Fee details will be displayed here.</p>
+                    <CardContent className="space-y-4">
+                        {feeRecord ? (
+                            <>
+                                <div className="space-y-2 rounded-lg border p-3">
+                                    {feeRecord.feeBreakdown.map(head => (
+                                        <FeeDetailItem key={head.name} label={`${head.name} Balance`} value={head.balance} />
+                                    ))}
+                                    <Separator className="my-2" />
+                                    <div className="flex justify-between items-baseline text-base font-semibold">
+                                        <p>Outstanding Total</p>
+                                        <p className="font-mono">₹{feeRecord.totalBalance.toLocaleString()}</p>
+                                    </div>
+                                </div>
+                                 <Button className="w-full" asChild>
+                                    <Link href="/admin/fees/collection">
+                                        Go to Fee Collection <ArrowRight className="ml-2" />
+                                    </Link>
+                                </Button>
+                            </>
+                        ) : (
+                             <p className="text-sm text-muted-foreground">No fee records found for this student.</p>
+                        )}
                     </CardContent>
                 </Card>
                 <Card className="bg-background/50">
