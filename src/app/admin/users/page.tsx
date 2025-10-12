@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal, PlusCircle, Search, FileDown } from 'lucide-react';
-import { mockTeachers as defaultTeachers } from '@/lib/mock-data';
+import { mockTeachers as defaultTeachers, mockAdmins } from '@/lib/mock-data';
 import Image from 'next/image';
 import {
   DropdownMenu,
@@ -135,6 +135,7 @@ export default function ManageUsersPage() {
           <TabsList>
             <TabsTrigger value="students">Students</TabsTrigger>
             <TabsTrigger value="teachers">Teachers</TabsTrigger>
+            <TabsTrigger value="admins">Admins</TabsTrigger>
           </TabsList>
           <TabsContent value="students">
             <StudentManagement />
@@ -277,6 +278,47 @@ export default function ManageUsersPage() {
                     No teachers found.
                   </div>
                 )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+           <TabsContent value="admins">
+            <Card>
+              <CardHeader>
+                <CardTitle>Administrators</CardTitle>
+                <CardDescription>
+                  List of users with administrative access.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="hidden w-[100px] sm:table-cell">
+                        Image
+                      </TableHead>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Email</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {mockAdmins.map((admin) => (
+                      <TableRow key={admin.id}>
+                        <TableCell className="hidden sm:table-cell">
+                          <Image
+                            alt="Admin avatar"
+                            className="aspect-square rounded-md object-cover"
+                            height="64"
+                            src={admin.avatar}
+                            width="64"
+                            data-ai-hint="person portrait"
+                          />
+                        </TableCell>
+                        <TableCell className="font-medium">{admin.name}</TableCell>
+                        <TableCell>{admin.email}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
               </CardContent>
             </Card>
           </TabsContent>
