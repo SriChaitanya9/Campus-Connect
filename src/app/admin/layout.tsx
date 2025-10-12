@@ -1,10 +1,20 @@
 'use client';
 import { DashboardLayout } from '@/components/dashboard-layout';
-import { LayoutDashboard, Users, Archive } from 'lucide-react';
+import {
+  LayoutDashboard,
+  Users,
+  Archive,
+  Book,
+  Megaphone,
+  BarChart3,
+} from 'lucide-react';
 
 const adminNavLinks = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/admin/users', label: 'Manage Users', icon: Users },
+  { href: '/admin/academics', label: 'Academics', icon: Book },
+  { href: '/admin/users', label: 'Users', icon: Users },
+  { href: '/admin/communication', label: 'Communication', icon: Megaphone },
+  { href: '/admin/reports', label: 'Reports', icon: BarChart3 },
   { href: '/admin/archive', label: 'Archive', icon: Archive },
 ];
 

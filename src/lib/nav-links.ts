@@ -1,12 +1,15 @@
 import {
   Archive,
+  BookOpen,
   BookOpenCheck,
   ClipboardCheck,
   FileText,
   LayoutDashboard,
+  Megaphone,
   PenSquare,
   School,
   Users,
+  BarChart3,
 } from 'lucide-react';
 
 export const studentNavLinks = [
@@ -19,10 +22,4 @@ export const teacherNavLinks = [
   { href: '/teacher/attendance', label: 'Attendance', icon: ClipboardCheck },
   { href: '/teacher/notices', label: 'Notices', icon: FileText },
   { href: '/teacher/quizzes', label: 'Quizzes', icon: PenSquare },
-];
-
-export const adminNavLinks = [
-  { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/admin/users', label: 'Manage Users', icon: Users },
-  { href: '/admin/archive', label: 'Archive', icon: Archive },
 ];

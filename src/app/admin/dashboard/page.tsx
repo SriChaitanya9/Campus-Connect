@@ -7,39 +7,87 @@ import {
   CardDescription,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Users, Archive, FileText } from 'lucide-react';
-import { mockStudents, mockTeachers } from '@/lib/mock-data';
+import {
+  ArrowRight,
+  Users,
+  CalendarCheck,
+  CalendarPlus,
+  BarChart3,
+  Megaphone,
+  BookOpen,
+} from 'lucide-react';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import {
+  Bar,
+  BarChart,
+  ResponsiveContainer,
+  XAxis,
+  YAxis,
+  Tooltip,
+} from 'recharts';
+import { mockStudents, mockTeachers, mockNotices } from '@/lib/mock-data';
 
 const stats = [
   {
     title: 'Total Students',
     value: mockStudents.length,
     icon: <Users className="h-6 w-6 text-primary" />,
+    description: 'Currently enrolled',
   },
   {
     title: 'Total Teachers',
     value: mockTeachers.length,
     icon: <Users className="h-6 w-6 text-primary" />,
+    description: 'On staff',
   },
   {
-    title: 'Classes',
-    value: 4,
-    icon: <FileText className="h-6 w-6 text-primary" />,
+    title: "Today's Attendance",
+    value: '94%',
+    icon: <CalendarCheck className="h-6 w-6 text-green-500" />,
+    description: 'Across all classes',
+  },
+  {
+    title: 'Upcoming Events',
+    value: 3,
+    icon: <CalendarPlus className="h-6 w-6 text-yellow-500" />,
+    description: 'In the next 30 days',
   },
 ];
 
 const quickLinks = [
-  { title: 'Manage Users', href: '/admin/users', icon: <Users /> },
-  { title: 'View Archives', href: '/admin/archive', icon: <Archive /> },
-  { title: 'Broadcast Announcement', href: '#', icon: <FileText /> },
+  { title: 'Manage Timetable', href: '#', icon: <BookOpen /> },
+  { title: 'Send Announcement', href: '/admin/communication', icon: <Megaphone /> },
+  { title: 'View Reports', href: '/admin/reports', icon: <BarChart3 /> },
 ];
+
+const studentPerformance = [
+    { name: 'Grade 6', performance: 82 },
+    { name: 'Grade 7', performance: 88 },
+    { name: 'Grade 8', performance: 76 },
+    { name: 'Grade 9', performance: 91 },
+    { name: 'Grade 10', performance: 85 },
+]
 
 export default function AdminDashboardPage() {
   return (
-    <div className="space-y-6">
-      <h1 className="font-headline text-3xl font-bold">Admin Dashboard</h1>
+    <div className="space-y-8">
+      <div className="flex items-center justify-between">
+        <h1 className="font-headline text-3xl font-bold">Admin Dashboard</h1>
+        <Button>
+          <Megaphone className="mr-2" />
+          Broadcast Emergency Alert
+        </Button>
+      </div>
 
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat) => (
           <Card key={stat.title}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -48,28 +96,99 @@ export default function AdminDashboardPage() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{stat.value}</div>
+              <p className="text-xs text-muted-foreground">{stat.description}</p>
             </CardContent>
           </Card>
         ))}
       </div>
 
-      <Card>
+      <div className="grid gap-6 lg:grid-cols-5">
+        <Card className="lg:col-span-3">
+          <CardHeader>
+            <CardTitle className="font-headline">Overall Student Performance</CardTitle>
+            <CardDescription>
+              Average performance across different grades.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+             <ResponsiveContainer width="100%" height={300}>
+              <BarChart data={studentPerformance}>
+                <XAxis
+                  dataKey="name"
+                  stroke="hsl(var(--muted-foreground))"
+                  fontSize={12}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <YAxis
+                  stroke="hsl(var(--muted-foreground))"
+                  fontSize={12}
+                  tickLine={false}
+                  axisLine={false}
+                  tickFormatter={(value) => `${value}%`}
+                />
+                <Tooltip
+                  cursor={{ fill: 'hsl(var(--accent))', opacity: 0.1 }}
+                  contentStyle={{
+                    background: 'hsl(var(--background))',
+                    borderColor: 'hsl(var(--border))',
+                  }}
+                />
+                <Bar dataKey="performance" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+        <div className="lg:col-span-2 space-y-6">
+            <Card>
+                <CardHeader>
+                <CardTitle className="font-headline">Quick Actions</CardTitle>
+                </CardHeader>
+                <CardContent className="grid grid-cols-1 gap-4">
+                {quickLinks.map((link) => (
+                    <Link href={link.href} key={link.title} passHref>
+                    <Button variant="outline" className="w-full justify-start h-12 text-base">
+                        {link.icon}
+                        <span>{link.title}</span>
+                        <ArrowRight className="ml-auto" />
+                    </Button>
+                    </Link>
+                ))}
+                </CardContent>
+            </Card>
+        </div>
+      </div>
+
+       <Card>
         <CardHeader>
-          <CardTitle className="font-headline">Quick Actions</CardTitle>
-          <CardDescription>
-            Perform common administrative tasks quickly.
-          </CardDescription>
+          <CardTitle>Recent Announcements</CardTitle>
+          <CardDescription>Latest communications sent to staff and students.</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
-          {quickLinks.map((link) => (
-            <Link href={link.href} key={link.title} passHref>
-              <Button variant="outline" className="w-full justify-start h-12 text-base">
-                {link.icon}
-                <span>{link.title}</span>
-                <ArrowRight className="ml-auto" />
-              </Button>
-            </Link>
-          ))}
+        <CardContent>
+           <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Title</TableHead>
+                <TableHead>Author</TableHead>
+                <TableHead>Date</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {mockNotices.slice(0,3).map((notice) => (
+                <TableRow key={notice.id}>
+                  <TableCell className="font-medium">{notice.title}</TableCell>
+                  <TableCell>
+                    <Badge variant="outline">{notice.author}</Badge>
+                  </TableCell>
+                  <TableCell>{notice.date}</TableCell>
+                  <TableCell className="text-right">
+                    <Button variant="ghost" size="sm">View</Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
     </div>
