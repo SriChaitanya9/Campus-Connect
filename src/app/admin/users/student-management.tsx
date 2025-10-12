@@ -72,6 +72,7 @@ export function StudentManagement() {
   }, [studentSearch, students]);
 
   useEffect(() => {
+    // Clear selection when search term changes to avoid confusion
     setSelectedStudentIds([]);
   }, [studentSearch]);
 
@@ -405,11 +406,11 @@ export function StudentManagement() {
                       <Checkbox
                         checked={activeStudents.length > 0 && selectedStudentIds.length === activeStudents.length}
                         onCheckedChange={() => {
-                          const allSelected = selectedStudentIds.length === activeStudents.length;
+                          const allSelected = activeStudents.length > 0 && selectedStudentIds.length === activeStudents.length;
                           if (allSelected) {
-                            setSelectedStudentIds([]);
+                            setSelectedStudentIds(prev => prev.filter(id => !activeStudents.some(s => s.id === id)));
                           } else {
-                            setSelectedStudentIds(activeStudents.map(s => s.id));
+                            setSelectedStudentIds(prev => [...new Set([...prev, ...activeStudents.map(s => s.id)])]);
                           }
                         }}
                       />
@@ -468,7 +469,7 @@ export function StudentManagement() {
                           section
                         );
                         const allInSectionSelected = sectionStudents.length > 0 && sectionStudents.every(s => selectedStudentIds.includes(s.id));
-                        const someInSectionSelected = sectionStudents.some(s => selectedStudentIds.includes(s.id));
+                        
                         return (
                           <AccordionItem value={section} key={section}>
                              <div className="flex w-full items-center">
