@@ -44,18 +44,26 @@ import { useToast } from '@/hooks/use-toast';
 export function StudentManagement() {
   const [students, setStudents] = useState<Student[]>(mockStudents);
   const [studentSearch, setStudentSearch] = useState('');
-  const [isAddStudentDialogOpen, setIsAddStudentDialogOpen] = useState(false);
+  const [isStudentFormOpen, setIsStudentFormOpen] = useState(false);
   const [isChangeSectionDialogOpen, setIsChangeSectionDialogOpen] = useState(false);
   const [selectedClassSection, setSelectedClassSection] = useState<{
     className: string;
     section: string;
   } | null>(null);
   const [studentToMove, setStudentToMove] = useState<Student | null>(null);
+  const [studentToEdit, setStudentToEdit] = useState<Student | null>(null);
   const { toast } = useToast();
 
   const handleOpenAddStudentDialog = (className: string, section: string) => {
+    setStudentToEdit(null);
     setSelectedClassSection({ className, section });
-    setIsAddStudentDialogOpen(true);
+    setIsStudentFormOpen(true);
+  };
+  
+  const handleOpenEditStudentDialog = (student: Student) => {
+    setSelectedClassSection({className: `Class ${student.class}`, section: student.section});
+    setStudentToEdit(student);
+    setIsStudentFormOpen(true);
   };
 
   const handleOpenChangeSectionDialog = (student: Student) => {
@@ -63,18 +71,25 @@ export function StudentManagement() {
     setIsChangeSectionDialogOpen(true);
   };
 
-  const handleAddStudent = (newStudentData: AddStudentFormValues) => {
-    if (!selectedClassSection) return;
-
-    const newStudent: Student = {
-      id: `S${Math.random().toString(36).substring(2, 7)}`,
-      ...newStudentData,
-      class: selectedClassSection.className.split(' ')[1],
-      section: selectedClassSection.section,
-      avatar: `https://picsum.photos/seed/${Math.random()}/100/100`,
-    };
-
-    setStudents((prevStudents) => [...prevStudents, newStudent]);
+  const handleFormSubmit = (formData: AddStudentFormValues) => {
+    if (studentToEdit) {
+      // Edit existing student
+      setStudents(prev => prev.map(s => s.id === studentToEdit.id ? { ...s, ...formData } : s));
+      toast({ title: 'Student Updated', description: 'Student details have been saved.' });
+    } else {
+      // Add new student
+      if (!selectedClassSection) return;
+      const newStudent: Student = {
+        id: `S${Math.random().toString(36).substring(2, 7)}`,
+        ...formData,
+        class: selectedClassSection.className.split(' ')[1],
+        section: selectedClassSection.section,
+        avatar: `https://picsum.photos/seed/${Math.random()}/100/100`,
+      };
+      setStudents((prevStudents) => [...prevStudents, newStudent]);
+      toast({ title: 'Student Added', description: 'The new student has been added to the roster.' });
+    }
+    setStudentToEdit(null);
   };
   
   const handleDeleteStudent = (studentId: string) => {
@@ -184,7 +199,7 @@ export function StudentManagement() {
             <DropdownMenuLabel>
               Actions
             </DropdownMenuLabel>
-            <DropdownMenuItem>
+            <DropdownMenuItem onClick={() => handleOpenEditStudentDialog(student)}>
               Edit
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => handleOpenChangeSectionDialog(student)}>
@@ -372,7 +387,7 @@ export function StudentManagement() {
                                             <DropdownMenuLabel>
                                               Actions
                                             </DropdownMenuLabel>
-                                            <DropdownMenuItem>
+                                            <DropdownMenuItem onClick={() => handleOpenEditStudentDialog(student)}>
                                               Edit
                                             </DropdownMenuItem>
                                             <DropdownMenuItem onClick={() => handleOpenChangeSectionDialog(student)}>
@@ -413,10 +428,11 @@ export function StudentManagement() {
         </CardContent>
       </Card>
       <AddStudentDialog
-        isOpen={isAddStudentDialogOpen}
-        onOpenChange={setIsAddStudentDialogOpen}
-        onAddStudent={handleAddStudent}
+        isOpen={isStudentFormOpen}
+        onOpenChange={setIsStudentFormOpen}
+        onSubmit={handleFormSubmit}
         classSection={selectedClassSection}
+        student={studentToEdit}
       />
        {studentToMove && (
         <ChangeSectionDialog

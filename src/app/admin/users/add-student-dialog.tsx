@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -66,8 +66,9 @@ export type AddStudentFormValues = z.infer<typeof addStudentSchema>;
 interface AddStudentDialogProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
-  onAddStudent: (data: AddStudentFormValues) => void;
+  onSubmit: (data: AddStudentFormValues) => void;
   classSection: { className: string; section: string } | null;
+  student?: Student | null;
 }
 
 const steps = [
@@ -79,35 +80,47 @@ const steps = [
 export function AddStudentDialog({
   isOpen,
   onOpenChange,
-  onAddStudent,
+  onSubmit,
   classSection,
+  student
 }: AddStudentDialogProps) {
   const [currentStep, setCurrentStep] = useState(0);
 
   const form = useForm<AddStudentFormValues>({
     resolver: zodResolver(addStudentSchema),
-    defaultValues: {
-      firstName: '',
-      middleName: '',
-      lastName: '',
-      dateOfBirth: '',
-      gender: 'Male',
-      bloodGroup: '',
-      fatherName: '',
-      fatherOccupation: '',
-      motherName: '',
-      motherOccupation: '',
-      parentContact: '',
-      address: '',
-      email: '',
-      rollNumber: '',
-      caste: '',
-      subCaste: '',
-    },
   });
+  
+  useEffect(() => {
+    if (student) {
+      form.reset({
+        ...student,
+        dateOfBirth: student.dateOfBirth ? new Date(student.dateOfBirth).toISOString().split('T')[0] : ''
+      });
+    } else {
+      form.reset({
+        firstName: '',
+        middleName: '',
+        lastName: '',
+        dateOfBirth: '',
+        gender: 'Male',
+        bloodGroup: '',
+        fatherName: '',
+        fatherOccupation: '',
+        motherName: '',
+        motherOccupation: '',
+        parentContact: '',
+        address: '',
+        email: '',
+        rollNumber: '',
+        caste: '',
+        subCaste: '',
+      });
+    }
+  }, [student, form, isOpen]);
 
-  const onSubmit = (data: AddStudentFormValues) => {
-    onAddStudent(data);
+
+  const handleSubmit = (data: AddStudentFormValues) => {
+    onSubmit(data);
     form.reset();
     setCurrentStep(0);
     onOpenChange(false);
@@ -130,20 +143,23 @@ export function AddStudentDialog({
     }
   };
 
+  const title = student ? 'Edit Student Details' : 'Add New Student';
+  const description = student ? `Editing details for ${student.firstName}` : 
+    (classSection ? `Adding student to ${classSection.className}, Section ${classSection.section}` : '');
+  const submitButtonText = student ? 'Save Changes' : 'Add Student';
+
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Add New Student</DialogTitle>
-          <DialogDescription>
-            {classSection ? `Adding student to ${classSection.className}, Section ${classSection.section}` : ''}
-          </DialogDescription>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
         <Progress value={((currentStep + 1) / steps.length) * 100} className="w-full" />
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
             {/* Personal Details */}
             <div className={currentStep === 0 ? 'block' : 'hidden'}>
               <h3 className="text-lg font-medium mb-4">Personal Details</h3>
@@ -187,7 +203,7 @@ export function AddStudentDialog({
                 {currentStep < steps.length - 1 ? (
                     <Button type="button" onClick={handleNext}>Next</Button>
                 ) : (
-                    <Button type="submit">Add Student</Button>
+                    <Button type="submit">{submitButtonText}</Button>
                 )}
             </DialogFooter>
           </form>
