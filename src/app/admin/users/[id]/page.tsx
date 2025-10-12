@@ -1,7 +1,8 @@
 
+
 'use client';
 
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { mockStudents } from '@/lib/mock-data';
 import {
   Card,
@@ -14,7 +15,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
-import { Printer } from 'lucide-react';
+import { Printer, ArrowLeft } from 'lucide-react';
 
 const DetailItem = ({ label, value }: { label: string; value?: string | null }) => (
   <div className="grid grid-cols-2 items-center">
@@ -25,6 +26,7 @@ const DetailItem = ({ label, value }: { label: string; value?: string | null }) 
 
 export default function StudentProfilePage() {
   const { id } = useParams();
+  const router = useRouter();
   const student = mockStudents.find((s) => s.id === id);
 
   if (!student) {
@@ -39,10 +41,16 @@ export default function StudentProfilePage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="font-headline text-3xl font-bold">Student Profile</h1>
-        <Button onClick={() => window.print()}>
-          <Printer className="mr-2" />
-          Print Profile
-        </Button>
+        <div className="flex items-center gap-2">
+            <Button variant="outline" onClick={() => router.back()}>
+                <ArrowLeft className="mr-2" />
+                Back
+            </Button>
+            <Button onClick={() => window.print()}>
+                <Printer className="mr-2" />
+                Print Profile
+            </Button>
+        </div>
       </div>
       
       <Card>
