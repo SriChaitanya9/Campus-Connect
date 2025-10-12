@@ -166,26 +166,6 @@ export default function ManageUsersPage() {
     });
   };
 
-  const handleDemoteAdmin = (adminId: string) => {
-    const adminToDemote = admins.find(a => a.id === adminId);
-    if (!adminToDemote) return;
-
-    if (adminToDemote.email === MASTER_ADMIN_EMAIL) {
-       toast({
-        variant: 'destructive',
-        title: 'Action Not Allowed',
-        description: 'The master administrator cannot be demoted.',
-      });
-      return;
-    }
-    
-    setAdmins((prev) => prev.filter((a) => a.id !== adminId));
-    toast({
-      title: 'Admin Demoted',
-      description: `${adminToDemote.name} has been returned to teacher role.`,
-    });
-  };
-
   const handleAdminFormSubmit = (formData: AddAdminFormValues) => {
     if (adminToEdit) {
       // Edit existing admin
@@ -385,7 +365,7 @@ export default function ManageUsersPage() {
                               {isMasterAdmin && (
                                 <DropdownMenuItem onClick={() => handleOpenPromoteDialog(teacher)}>
                                  Make Admin
-                               </DropdownMenuItem>
+                                </DropdownMenuItem>
                               )}
                               <DropdownMenuItem
                                 onClick={() => handleResetPassword(teacher.name)}
@@ -474,11 +454,6 @@ export default function ManageUsersPage() {
                                 >
                                   Edit
                                 </DropdownMenuItem>
-                                {teachers.some(t => t.id === admin.id) && (
-                                  <DropdownMenuItem onClick={() => handleDemoteAdmin(admin.id)}>
-                                    Demote to Teacher
-                                  </DropdownMenuItem>
-                                )}
                                 <DropdownMenuItem
                                   className="text-destructive focus:text-destructive-foreground"
                                   onClick={() => handleDeleteAdmin(admin.id)}
