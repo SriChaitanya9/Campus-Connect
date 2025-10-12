@@ -78,7 +78,10 @@ export function StudentManagement() {
       // Edit existing student
       const updatedStudents = students.map(s => s.id === studentToEdit.id ? { ...s, name: `${formData.firstName} ${formData.lastName}`, ...formData } : s);
       setStudents(updatedStudents);
-      Object.assign(defaultStudents, updatedStudents);
+      const studentIndex = defaultStudents.findIndex(s => s.id === studentToEdit.id);
+      if(studentIndex !== -1) {
+          Object.assign(defaultStudents[studentIndex], { ...studentToEdit, name: `${formData.firstName} ${formData.lastName}`, ...formData });
+      }
       toast({ title: 'Student Updated', description: 'Student details have been saved.' });
     } else {
       // Add new student
