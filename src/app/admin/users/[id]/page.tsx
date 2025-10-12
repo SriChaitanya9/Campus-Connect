@@ -93,7 +93,7 @@ export default function StudentProfilePage() {
       
       <Card className="print:shadow-none print:border-none print:rounded-none print:m-0 print:p-0">
         <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center">
-          <div className="relative group print:hidden">
+          <div className="relative group">
             <Avatar className="h-24 w-24 border-2 border-primary">
                 <AvatarImage src={student.avatar} alt={student.name} data-ai-hint="person portrait" />
                 <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
@@ -101,7 +101,7 @@ export default function StudentProfilePage() {
             <Button 
                 variant="outline"
                 size="icon"
-                className="absolute bottom-0 right-0 h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 transition-opacity bg-background/70 hover:bg-background"
+                className="absolute bottom-0 right-0 h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 transition-opacity bg-background/70 hover:bg-background print:hidden"
                 onClick={handlePhotoChange}
             >
                 <Camera className="h-4 w-4" />
