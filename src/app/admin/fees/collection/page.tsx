@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -263,53 +264,58 @@ export default function FeeCollectionPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {sortedAndFilteredStudentsWithFees.map(({ student, feeRecord }) => (
-                  <TableRow key={student.id}>
-                    <TableCell>{student.rollNumber}</TableCell>
-                    <TableCell className="font-medium">{student.name}</TableCell>
-                    <TableCell>Class {student.class} - {student.section}</TableCell>
-                    <TableCell>₹{feeRecord.totalFees.toLocaleString()}</TableCell>
-                    <TableCell>₹{feeRecord.paid.toLocaleString()}</TableCell>
-                    <TableCell>₹{feeRecord.balance.toLocaleString()}</TableCell>
-                    <TableCell>{new Date(feeRecord.dueDate).toLocaleDateString()}</TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={
-                          feeRecord.status === 'Paid' ? 'default' :
-                          feeRecord.status === 'Overdue' ? 'destructive' :
-                          'secondary'
-                        }
-                        className={cn(feeRecord.status === 'Paid' && 'bg-green-600/80')}
-                      >
-                        {feeRecord.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex gap-2 justify-end">
-                        <Button variant="ghost" size="icon" onClick={() => handleOpenHistoryDialog(student)}>
-                          <History className="h-4 w-4" />
-                          <span className="sr-only">View Payment History</span>
-                        </Button>
-                        {feeRecord.status === 'Paid' ? (
-                          <Button variant="outline" size="sm" asChild>
-                            <Link href={`/admin/fees/receipt?studentName=${encodeURIComponent(student.name)}&studentClass=${encodeURIComponent(`Class ${student.class} - ${student.section}`)}&amount=${feeRecord.paymentHistory.at(-1)?.amount}&date=${encodeURIComponent(new Date(feeRecord.paymentHistory.at(-1)?.date ?? '').toLocaleDateString())}&id=${feeRecord.paymentHistory.at(-1)?.id}`} target="_blank">
-                              <Printer className="mr-2 h-4 w-4" />
-                              Print
-                            </Link>
+              {sortedAndFilteredStudentsWithFees.map(({ student, feeRecord }) => {
+                  const lastPayment = feeRecord.paymentHistory.at(-1);
+                  const receiptUrl = lastPayment ? `/admin/fees/receipt?studentName=${encodeURIComponent(student.name)}&studentClass=${encodeURIComponent(`Class ${student.class} - ${student.section}`)}&amount=${lastPayment.amount}&date=${encodeURIComponent(lastPayment.date)}&id=${lastPayment.id}` : '';
+
+                  return (
+                    <TableRow key={student.id}>
+                      <TableCell>{student.rollNumber}</TableCell>
+                      <TableCell className="font-medium">{student.name}</TableCell>
+                      <TableCell>Class {student.class} - {student.section}</TableCell>
+                      <TableCell>₹{feeRecord.totalFees.toLocaleString()}</TableCell>
+                      <TableCell>₹{feeRecord.paid.toLocaleString()}</TableCell>
+                      <TableCell>₹{feeRecord.balance.toLocaleString()}</TableCell>
+                      <TableCell>{new Date(feeRecord.dueDate).toLocaleDateString()}</TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={
+                            feeRecord.status === 'Paid' ? 'default' :
+                            feeRecord.status === 'Overdue' ? 'destructive' :
+                            'secondary'
+                          }
+                          className={cn(feeRecord.status === 'Paid' && 'bg-green-600/80')}
+                        >
+                          {feeRecord.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex gap-2 justify-end">
+                          <Button variant="ghost" size="icon" onClick={() => handleOpenHistoryDialog(student)}>
+                            <History className="h-4 w-4" />
+                            <span className="sr-only">View Payment History</span>
                           </Button>
-                        ) : (
-                          <Button 
-                            variant="outline" 
-                            size="sm"
-                            onClick={() => handleOpenPaymentDialog(student)}
-                          >
-                            Record Payment
-                          </Button>
-                        )}
-                      </div>
-                    </TableCell>
-                  </TableRow>
-              ))}
+                          {feeRecord.status === 'Paid' ? (
+                            <Button variant="outline" size="sm" asChild>
+                              <Link href={receiptUrl} target="_blank">
+                                <Printer className="mr-2 h-4 w-4" />
+                                Print
+                              </Link>
+                            </Button>
+                          ) : (
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => handleOpenPaymentDialog(student)}
+                            >
+                              Record Payment
+                            </Button>
+                          )}
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  )
+              })}
             </TableBody>
           </Table>
           {sortedAndFilteredStudentsWithFees.length === 0 && (
@@ -340,3 +346,5 @@ export default function FeeCollectionPage() {
     </>
   );
 }
+
+    
