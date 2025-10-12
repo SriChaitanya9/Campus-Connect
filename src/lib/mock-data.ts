@@ -1,10 +1,10 @@
 import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord } from './types';
 
 export const mockStudents: Student[] = [
-  { id: 'S001', name: 'Alice Johnson', class: '10-A', avatar: 'https://picsum.photos/seed/s1/100/100', email: 'alice.j@example.com' },
-  { id: 'S002', name: 'Bob Williams', class: '10-A', avatar: 'https://picsum.photos/seed/s2/100/100', email: 'bob.w@example.com' },
-  { id: 'S003', name: 'Charlie Brown', class: '10-B', avatar: 'https://picsum.photos/seed/s3/100/100', email: 'charlie.b@example.com' },
-  { id: 'S004', name: 'Diana Miller', class: '9-A', avatar: 'https://picsum.photos/seed/s4/100/100', email: 'diana.m@example.com' },
+  { id: 'S001', name: 'Alice Johnson', class: '10', section: 'A', avatar: 'https://picsum.photos/seed/s1/100/100', email: 'alice.j@example.com' },
+  { id: 'S002', name: 'Bob Williams', class: '10', section: 'A', avatar: 'https://picsum.photos/seed/s2/100/100', email: 'bob.w@example.com' },
+  { id: 'S003', name: 'Charlie Brown', class: '10', section: 'B', avatar: 'https://picsum.photos/seed/s3/100/100', email: 'charlie.b@example.com' },
+  { id: 'S004', name: 'Diana Miller', class: '9', section: 'A', avatar: 'https://picsum.photos/seed/s4/100/100', email: 'diana.m@example.com' },
 ];
 
 export const mockTeachers: Teacher[] = [
@@ -66,4 +66,8 @@ export const mockQuizzes: Quiz[] = [
   },
 ];
 
-export const mockClasses = ['10-A', '10-B', '9-A', '9-B'];
+export const mockClasses = [
+    { name: 'Class 9', sections: ['A', 'B'] },
+    { name: 'Class 10', sections: ['A', 'B', 'C'] },
+    { name: 'Class 8', sections: ['A'] },
+];

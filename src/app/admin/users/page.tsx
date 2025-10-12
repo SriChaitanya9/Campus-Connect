@@ -1,3 +1,4 @@
+'use client';
 import {
   Card,
   CardContent,
@@ -16,7 +17,7 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal, PlusCircle } from 'lucide-react';
-import { mockStudents, mockTeachers } from '@/lib/mock-data';
+import { mockTeachers } from '@/lib/mock-data';
 import Image from 'next/image';
 import {
   DropdownMenu,
@@ -27,124 +28,28 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/accordion';
+import { StudentManagement } from './student-management';
 
 export default function ManageUsersPage() {
-  // Group students by class
-  const studentsByClass = mockStudents.reduce((acc, student) => {
-    (acc[student.class] = acc[student.class] || []).push(student);
-    return acc;
-  }, {} as Record<string, typeof mockStudents>);
-
-
   return (
     <div className="space-y-6">
-      <h1 className="font-headline text-3xl font-bold">Manage Users</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="font-headline text-3xl font-bold">Manage Users</h1>
+        <Button size="sm" className="gap-1">
+          <PlusCircle className="h-3.5 w-3.5" />
+          <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+            Add User
+          </span>
+        </Button>
+      </div>
+
       <Tabs defaultValue="students">
-        <div className="flex items-center">
-          <TabsList>
-            <TabsTrigger value="students">Students</TabsTrigger>
-            <TabsTrigger value="teachers">Teachers</TabsTrigger>
-          </TabsList>
-          <div className="ml-auto flex items-center gap-2">
-            <Button size="sm" className="gap-1">
-              <PlusCircle className="h-3.5 w-3.5" />
-              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-                Add User
-              </span>
-            </Button>
-          </div>
-        </div>
+        <TabsList>
+          <TabsTrigger value="students">Students</TabsTrigger>
+          <TabsTrigger value="teachers">Teachers</TabsTrigger>
+        </TabsList>
         <TabsContent value="students">
-          <Card>
-            <CardHeader>
-              <CardTitle>Students</CardTitle>
-              <CardDescription>
-                Manage student accounts and information, grouped by class.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Accordion type="single" collapsible className="w-full">
-                {Object.entries(studentsByClass).map(([className, students]) => (
-                  <AccordionItem value={className} key={className}>
-                    <AccordionTrigger className="text-lg font-medium">
-                      Class {className} ({students.length} students)
-                    </AccordionTrigger>
-                    <AccordionContent>
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead className="hidden w-[100px] sm:table-cell">
-                              <span className="sr-only">Image</span>
-                            </TableHead>
-                            <TableHead>Name</TableHead>
-                            <TableHead className="hidden md:table-cell">
-                              Email
-                            </TableHead>
-                            <TableHead>
-                              <span className="sr-only">Actions</span>
-                            </TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {students.map((student) => (
-                            <TableRow key={student.id}>
-                              <TableCell className="hidden sm:table-cell">
-                                <Image
-                                  alt="Student avatar"
-                                  className="aspect-square rounded-md object-cover"
-                                  height="64"
-                                  src={student.avatar}
-                                  width="64"
-                                  data-ai-hint="person portrait"
-                                />
-                              </TableCell>
-                              <TableCell className="font-medium">
-                                {student.name}
-                              </TableCell>
-                              <TableCell className="hidden md:table-cell">
-                                {student.email}
-                              </TableCell>
-                              <TableCell>
-                                <DropdownMenu>
-                                  <DropdownMenuTrigger asChild>
-                                    <Button
-                                      aria-haspopup="true"
-                                      size="icon"
-                                      variant="ghost"
-                                    >
-                                      <MoreHorizontal className="h-4 w-4" />
-                                      <span className="sr-only">
-                                        Toggle menu
-                                      </span>
-                                    </Button>
-                                  </DropdownMenuTrigger>
-                                  <DropdownMenuContent align="end">
-                                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                    <DropdownMenuItem>Edit</DropdownMenuItem>
-                                    <DropdownMenuItem>Delete</DropdownMenuItem>
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuItem>
-                                      Reset Password
-                                    </DropdownMenuItem>
-                                  </DropdownMenuContent>
-                                </DropdownMenu>
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </AccordionContent>
-                  </AccordionItem>
-                ))}
-              </Accordion>
-            </CardContent>
-          </Card>
+          <StudentManagement />
         </TabsContent>
         <TabsContent value="teachers">
           <Card>
@@ -213,9 +118,12 @@ export default function ManageUsersPage() {
                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
                             <DropdownMenuItem>Edit</DropdownMenuItem>
                             <DropdownMenuItem>Delete</DropdownMenuItem>
-                             <DropdownMenuSeparator />
+                            <DropdownMenuSeparator />
                             <DropdownMenuItem>
                               Reset Password
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                              Change Section
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>

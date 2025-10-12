@@ -2,6 +2,7 @@ export type Student = {
   id: string;
   name: string;
   class: string;
+  section: string;
   avatar: string;
   email: string;
 };
