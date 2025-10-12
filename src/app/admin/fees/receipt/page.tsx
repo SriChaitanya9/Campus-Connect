@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useSearchParams } from 'next/navigation';
@@ -5,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Bot, Printer } from 'lucide-react';
-import { Suspense } from 'react';
+import { Suspense, useState, useEffect } from 'react';
 
 const DetailItem = ({ label, value }: { label: string; value?: string | null }) => (
   <div className="flex justify-between items-baseline">
@@ -16,6 +17,7 @@ const DetailItem = ({ label, value }: { label: string; value?: string | null }) 
 
 function ReceiptContent() {
     const searchParams = useSearchParams();
+    const [formattedDate, setFormattedDate] = useState<string | null>(null);
 
     const studentName = searchParams.get('studentName');
     const studentClass = searchParams.get('studentClass');
@@ -24,7 +26,14 @@ function ReceiptContent() {
     const paymentId = searchParams.get('id');
     const paymentFor = searchParams.get('for');
 
-    const formattedDate = transactionDate ? new Date(transactionDate).toLocaleDateString() : 'N/A';
+    useEffect(() => {
+        if (transactionDate) {
+            setFormattedDate(new Date(transactionDate).toLocaleDateString());
+        } else {
+            setFormattedDate('N/A');
+        }
+    }, [transactionDate]);
+
 
     return (
          <div className="flex min-h-screen flex-col items-center justify-center bg-muted p-4 sm:p-8 print:bg-white print:p-0">
@@ -39,7 +48,7 @@ function ReceiptContent() {
                     </div>
                      <div className="hidden print:block text-right">
                         <p className="font-semibold">Receipt #{paymentId}</p>
-                        <p className="text-sm text-muted-foreground">Date: {formattedDate}</p>
+                        <p className="text-sm text-muted-foreground">Date: {formattedDate || '...'}</p>
                     </div>
                 </CardHeader>
                 <CardContent className="space-y-6">
@@ -49,7 +58,7 @@ function ReceiptContent() {
                         <div className="space-y-2">
                             <DetailItem label="Student Name" value={studentName} />
                             <DetailItem label="Class" value={studentClass} />
-                            <DetailItem label="Date of Payment" value={formattedDate} />
+                            <DetailItem label="Date of Payment" value={formattedDate || '...'} />
                         </div>
                     </div>
                     <Separator />
