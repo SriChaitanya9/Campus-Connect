@@ -50,7 +50,7 @@ export function LandingPage() {
             </div>
             
             {/* This would typically lead to a unified login page that handles roles */}
-            <Link href="/student/dashboard" passHref className="w-full">
+            <Link href="/admin/dashboard" passHref className="w-full">
               <Button className="w-full h-12 text-lg">
                 Login <ArrowRight className="ml-2" />
               </Button>
