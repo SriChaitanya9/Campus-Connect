@@ -19,7 +19,7 @@ export function LandingPage() {
             <Bot className="h-16 w-16 text-primary" />
         </div>
         <h1 className="font-headline text-5xl font-bold tracking-tight md:text-6xl">
-          Welcome to CampusConnect Pro
+          Welcome to CampusConnect
         </h1>
         <p className="mt-4 text-lg text-muted-foreground">
           Your all-in-one solution for modern school management.
@@ -59,7 +59,7 @@ export function LandingPage() {
         </Card>
 
       <footer className="mt-20 text-center text-sm text-muted-foreground z-10">
-        <p>&copy; {new Date().getFullYear()} CampusConnect Pro. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} CampusConnect. All rights reserved.</p>
       </footer>
     </div>
   );

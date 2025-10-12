@@ -42,7 +42,7 @@ export function DashboardLayout({ navLinks, children }: DashboardLayoutProps) {
         <SidebarHeader>
           <Button variant="ghost" className="h-auto justify-start p-2 text-base font-bold font-headline">
             <Bot className="mr-2 h-6 w-6" />
-            <span>CampusConnect Pro</span>
+            <span>CampusConnect</span>
           </Button>
         </SidebarHeader>
         <SidebarContent>
