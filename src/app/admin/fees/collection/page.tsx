@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -223,7 +224,7 @@ export default function FeeCollectionPage() {
                     <TableCell className="text-right">
                        {feeRecord.status === 'Paid' ? (
                         <Button variant="outline" size="sm" asChild>
-                          <Link href={`/admin/fees/receipt?studentName=${encodeURIComponent(student.name)}&studentClass=${encodeURIComponent(`Class ${student.class} - ${student.section}`)}&amount=${feeRecord.paid}&date=${encodeURIComponent(new Date().toLocaleDateString())}&id=${`TRX${student.id.slice(-4)}`}`} target="_blank">
+                          <Link href={`/admin/fees/receipt?studentName=${encodeURIComponent(student.name)}&studentClass=${encodeURIComponent(`Class ${student.class} - ${student.section}`)}&amount=${feeRecord.paid}&date=${encodeURIComponent(new Date(feeRecord.dueDate).toLocaleDateString())}&id=${`TRX${student.id.slice(-4)}`}`} target="_blank">
                             <Printer className="mr-2 h-4 w-4" />
                             Print
                           </Link>
@@ -262,5 +263,3 @@ export default function FeeCollectionPage() {
     </>
   );
 }
-
-    
