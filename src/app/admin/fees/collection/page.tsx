@@ -39,6 +39,17 @@ import { useToast } from '@/hooks/use-toast';
 
 type FeeStatus = 'Paid' | 'Pending' | 'Overdue';
 
+const getFeeStatus = (record: FeeRecord): FeeStatus => {
+  if (record.balance <= 0) {
+    return 'Paid';
+  }
+  if (new Date(record.dueDate) < new Date()) {
+    return 'Overdue';
+  }
+  return 'Pending';
+};
+
+
 export default function FeeCollectionPage() {
   const [feeRecords, setFeeRecords] = useState(defaultFeeRecords);
   const [searchQuery, setSearchQuery] = useState('');
@@ -53,9 +64,15 @@ export default function FeeCollectionPage() {
   
   const filteredStudentsWithFees = useMemo(() => {
     return mockStudents
-      .map(student => ({ student, feeRecord: getFeeRecord(student.id) }))
-      .filter((item): item is { student: Student, feeRecord: FeeRecord } => 
-        item.feeRecord !== undefined
+      .map(student => {
+        const feeRecord = getFeeRecord(student.id);
+        if (!feeRecord) return null;
+        
+        const status = getFeeStatus(feeRecord);
+        return { student, feeRecord: { ...feeRecord, status } };
+      })
+      .filter((item): item is { student: Student, feeRecord: FeeRecord & { status: FeeStatus } } => 
+        item !== null
       )
       .filter(({ student, feeRecord }) => {
         const searchMatch = student.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -67,7 +84,7 @@ export default function FeeCollectionPage() {
 
   const handleOpenPaymentDialog = (student: Student) => {
     const feeRecord = getFeeRecord(student.id);
-    if(feeRecord && feeRecord.status !== 'Paid') {
+    if(feeRecord && feeRecord.balance > 0) {
       setSelectedStudent({ student, feeRecord });
       setIsPaymentDialogOpen(true);
     }
@@ -83,7 +100,6 @@ export default function FeeCollectionPage() {
             ...record,
             paid: newPaid,
             balance: newBalance,
-            status: newBalance <= 0 ? 'Paid' : 'Pending',
           };
         }
         return record;
@@ -165,6 +181,7 @@ export default function FeeCollectionPage() {
                 <TableHead>Total Fees</TableHead>
                 <TableHead>Amount Paid</TableHead>
                 <TableHead>Balance</TableHead>
+                <TableHead>Due Date</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -178,6 +195,7 @@ export default function FeeCollectionPage() {
                     <TableCell>₹{feeRecord.totalFees.toLocaleString()}</TableCell>
                     <TableCell>₹{feeRecord.paid.toLocaleString()}</TableCell>
                     <TableCell>₹{feeRecord.balance.toLocaleString()}</TableCell>
+                    <TableCell>{new Date(feeRecord.dueDate).toLocaleDateString()}</TableCell>
                     <TableCell>
                       <Badge
                         variant={

@@ -1,5 +1,3 @@
-
-
 import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord, Staff, FeeRecord } from './types';
 
 export let mockStudents: Student[] = [
@@ -222,16 +220,18 @@ export const mockClasses = [
 export let mockFeeRecords: FeeRecord[] = mockStudents.map((student, index) => {
     const totalFees = 50000;
     let paid = 0;
-    let status: 'Paid' | 'Pending' | 'Overdue' = 'Pending';
-    if(index % 3 === 0) {
+    let dueDate = new Date();
+    
+    // Set some due dates in the past and future
+    if (index % 3 === 0) { // Paid
         paid = totalFees;
-        status = 'Paid';
-    } else if (index % 3 === 1) {
+        dueDate.setMonth(dueDate.getMonth() + 1); // Due in the future, but paid
+    } else if (index % 3 === 1) { // Pending
         paid = totalFees / 2;
-        status = 'Pending';
-    } else {
+        dueDate.setMonth(dueDate.getMonth() + 2); // Due in the future
+    } else { // Overdue
         paid = 20000;
-        status = 'Overdue'
+        dueDate.setMonth(dueDate.getMonth() - 1); // Due in the past
     }
 
     return {
@@ -239,7 +239,7 @@ export let mockFeeRecords: FeeRecord[] = mockStudents.map((student, index) => {
         totalFees,
         paid,
         balance: totalFees - paid,
-        status,
-        dueDate: '2024-11-30'
+        status: 'Pending', // This will be recalculated dynamically in the component
+        dueDate: dueDate.toISOString().split('T')[0],
     }
 });
