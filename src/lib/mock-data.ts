@@ -280,7 +280,7 @@ export function getFeeRecordForStudent(student: Student): FeeRecord {
     });
 
     feeBreakdown.forEach(head => {
-        head.balance = head.total - head.paid;
+        head.balance = Math.max(0, head.total - head.paid);
     });
 
     const totalFees = feeBreakdown.reduce((acc, head) => acc + head.total, 0);
@@ -293,11 +293,13 @@ export function getFeeRecordForStudent(student: Student): FeeRecord {
         dueDate.setMonth(dueDate.getMonth() + 2);
     }
 
+    const outstandingBalance = totalFees - totalPaid;
+
     return {
         studentId: student.id,
         totalFees,
         totalPaid,
-        totalBalance: totalFees - totalPaid,
+        totalBalance: Math.max(0, outstandingBalance),
         feeBreakdown,
         status: 'Pending', // This will be recalculated dynamically in the component
         dueDate: dueDate.toISOString().split('T')[0],
