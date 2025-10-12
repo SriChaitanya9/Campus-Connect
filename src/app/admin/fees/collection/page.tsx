@@ -166,6 +166,53 @@ export default function FeeCollectionPage() {
     );
   };
   
+    const handlePaymentReverted = (studentId: string, payment: Payment) => {
+    setFeeRecords(prevRecords =>
+      prevRecords.map(record => {
+        if (record.studentId === studentId) {
+          const newPaid = record.paid - payment.amount;
+          const newBalance = record.balance + payment.amount;
+          const updatedRecord = {
+            ...record,
+            paid: newPaid,
+            balance: newBalance,
+            paymentHistory: record.paymentHistory.filter(p => p.id !== payment.id),
+          };
+          return {
+            ...updatedRecord,
+            status: getFeeStatus(updatedRecord),
+          };
+        }
+        return record;
+      })
+    );
+
+    // Also update selected student if it's the one being changed
+    if (selectedStudent?.student.id === studentId) {
+        const feeRecord = feeRecords.find(r => r.studentId === studentId);
+        if (feeRecord) {
+            const updatedFeeRecord = {
+                ...feeRecord,
+                paid: feeRecord.paid - payment.amount,
+                balance: feeRecord.balance + payment.amount,
+                paymentHistory: feeRecord.paymentHistory.filter(p => p.id !== payment.id)
+            };
+            setSelectedStudent({
+                student: selectedStudent.student,
+                feeRecord: {
+                    ...updatedFeeRecord,
+                    status: getFeeStatus(updatedFeeRecord)
+                }
+            })
+        }
+    }
+
+    toast({
+      title: 'Payment Reverted',
+      description: `Transaction ${payment.id} has been reverted.`,
+    });
+  };
+
   const handleExport = (format: 'csv' | 'pdf') => {
     toast({
       title: `Exporting as ${format.toUpperCase()}`,
@@ -341,10 +388,9 @@ export default function FeeCollectionPage() {
           onOpenChange={setIsHistoryDialogOpen}
           student={selectedStudent.student}
           feeRecord={selectedStudent.feeRecord}
+          onPaymentReverted={handlePaymentReverted}
         />
       )}
     </>
   );
 }
-
-    

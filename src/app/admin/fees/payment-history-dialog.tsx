@@ -1,6 +1,7 @@
 
 'use client';
 
+import { useState } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -9,9 +10,19 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { useToast } from '@/hooks/use-toast';
-import type { Student, FeeRecord } from '@/lib/types';
+import type { Student, FeeRecord, Payment } from '@/lib/types';
 import {
   Table,
   TableBody,
@@ -22,13 +33,14 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
-import { Printer } from 'lucide-react';
+import { Printer, Undo2 } from 'lucide-react';
 
 interface PaymentHistoryDialogProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   student: Student | null;
   feeRecord: FeeRecord | null;
+  onPaymentReverted: (studentId: string, payment: Payment) => void;
 }
 
 export function PaymentHistoryDialog({
@@ -36,9 +48,14 @@ export function PaymentHistoryDialog({
   onOpenChange,
   student,
   feeRecord,
+  onPaymentReverted,
 }: PaymentHistoryDialogProps) {
   
   if (!student || !feeRecord) return null;
+
+  const handleRevert = (payment: Payment) => {
+    onPaymentReverted(student.id, payment);
+  };
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -46,7 +63,7 @@ export function PaymentHistoryDialog({
         <DialogHeader>
           <DialogTitle>Payment History for {student.name}</DialogTitle>
           <DialogDescription>
-            A detailed record of all payments made.
+            A detailed record of all payments made. You can print receipts or revert incorrect transactions.
           </DialogDescription>
         </DialogHeader>
         <div className="py-4">
@@ -71,12 +88,35 @@ export function PaymentHistoryDialog({
                             <TableCell><Badge variant="outline">{payment.method}</Badge></TableCell>
                             <TableCell className="text-right font-medium">₹{payment.amount.toLocaleString()}</TableCell>
                             <TableCell className="text-right">
+                               <div className="flex gap-2 justify-end">
+                                <AlertDialog>
+                                  <AlertDialogTrigger asChild>
+                                    <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive-foreground hover:bg-destructive/90">
+                                      <Undo2 className="h-4 w-4" />
+                                      <span className="sr-only">Revert Transaction</span>
+                                    </Button>
+                                  </AlertDialogTrigger>
+                                  <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                      <AlertDialogTitle>Are you sure you want to revert this transaction?</AlertDialogTitle>
+                                      <AlertDialogDescription>
+                                        This will permanently delete the payment of <span className="font-semibold text-foreground">₹{payment.amount.toLocaleString()}</span> made on {new Date(payment.date).toLocaleDateString()}. This action cannot be undone.
+                                      </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                      <AlertDialogAction onClick={() => handleRevert(payment)}>Confirm Revert</AlertDialogAction>
+                                    </AlertDialogFooter>
+                                  </AlertDialogContent>
+                                </AlertDialog>
+
                                 <Button variant="outline" size="sm" asChild>
                                   <Link href={receiptUrl} target="_blank">
                                     <Printer className="mr-2 h-4 w-4" />
                                     Print
                                   </Link>
                                 </Button>
+                               </div>
                             </TableCell>
                         </TableRow>
                        )
@@ -98,3 +138,4 @@ export function PaymentHistoryDialog({
     </Dialog>
   );
 }
+
