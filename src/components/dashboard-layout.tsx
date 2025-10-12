@@ -40,7 +40,7 @@ export function DashboardLayout({ navLinks, children }: DashboardLayoutProps) {
 
   return (
     <SidebarProvider defaultOpen={false}>
-      <Sidebar>
+      <Sidebar collapsible="offcanvas">
         <SidebarHeader>
           <Link href={homePath}>
             <Button variant="ghost" className="h-auto justify-start p-2 text-base font-bold font-headline w-full">
