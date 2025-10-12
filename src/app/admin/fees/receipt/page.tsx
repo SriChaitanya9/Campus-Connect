@@ -48,7 +48,7 @@ function ReceiptContent() {
                     </div>
                      <div className="hidden print:block text-right">
                         <p className="font-semibold">Receipt #{paymentId}</p>
-                        <p className="text-sm text-muted-foreground">Date: {formattedDate || '...'}</p>
+                        <p className="text-sm text-muted-foreground">Date: {formattedDate}</p>
                     </div>
                 </CardHeader>
                 <CardContent className="space-y-6">
@@ -58,7 +58,7 @@ function ReceiptContent() {
                         <div className="space-y-2">
                             <DetailItem label="Student Name" value={studentName} />
                             <DetailItem label="Class" value={studentClass} />
-                            <DetailItem label="Date of Payment" value={formattedDate || '...'} />
+                            <DetailItem label="Date of Payment" value={formattedDate} />
                         </div>
                     </div>
                     <Separator />

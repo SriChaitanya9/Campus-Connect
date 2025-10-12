@@ -360,8 +360,8 @@ export default function FeeCollectionPage() {
             </TableHeader>
             <TableBody>
               {sortedAndFilteredStudentsWithFees.map(({ student, feeRecord }) => {
-                  const lastPayment = feeRecord.paymentHistory.length > 0 ? feeRecord.paymentHistory[feeRecord.paymentHistory.length - 1] : null;
-                  const receiptUrl = lastPayment ? `/admin/fees/receipt?studentName=${encodeURIComponent(student.name)}&studentClass=${encodeURIComponent(`Class ${student.class} - ${student.section}`)}&amount=${lastPayment.amount}&date=${encodeURIComponent(lastPayment.date)}&id=${lastPayment.id}&for=${encodeURIComponent(lastPayment.for)}` : '';
+                  const lastPayment = feeRecord.paymentHistory[feeRecord.paymentHistory.length - 1];
+                  const receiptUrl = lastPayment ? `/admin/fees/receipt?studentName=${encodeURIComponent(student.name)}&studentClass=${encodeURIComponent(`Class ${student.class} - ${student.section}`)}&amount=${lastPayment.amount}&date=${lastPayment.date}&id=${lastPayment.id}&for=${encodeURIComponent(lastPayment.for)}` : '';
                   const findBalance = (name: FeeHead['name']) => feeRecord.feeBreakdown.find(f => f.name === name)?.balance ?? '-';
 
                   return (

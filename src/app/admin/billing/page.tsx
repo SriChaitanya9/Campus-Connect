@@ -15,6 +15,7 @@ import { Separator } from '@/components/ui/separator';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
 
 const planDetails = {
   name: 'Standard Plan',
@@ -38,10 +39,21 @@ const MOCK_LOGGED_IN_USER_EMAIL = 'principal.davis@example.com';
 const MASTER_ADMIN_EMAIL = 'principal.davis@example.com';
 
 export default function BillingPage() {
-  const [isHostelFeeEnabled, setIsHostelFeeEnabled] = useState(false);
+  const [isHostelFeeEnabled, setIsHostelFeeEnabled] = useState(true);
   const [isBusFeeEnabled, setIsBusFeeEnabled] = useState(false);
+  const { toast } = useToast();
 
   const isMasterAdmin = MOCK_LOGGED_IN_USER_EMAIL === MASTER_ADMIN_EMAIL;
+
+  const handleSaveSettings = () => {
+    // In a real app, this would save to a database.
+    // For now, we just show a confirmation.
+    toast({
+        title: "Settings Saved",
+        description: "Your fee structure settings have been updated.",
+    });
+    console.log({ isHostelFeeEnabled, isBusFeeEnabled });
+  };
 
   return (
     <div className="space-y-6">
@@ -142,7 +154,7 @@ export default function BillingPage() {
                   </div>
                 </CardContent>
                 <CardFooter>
-                    <Button className="w-full">Save Fee Settings</Button>
+                    <Button className="w-full" onClick={handleSaveSettings}>Save Fee Settings</Button>
                 </CardFooter>
               </Card>
             )}
