@@ -29,6 +29,9 @@ export type Student = {
   fees: {
     isHostelOpted: boolean;
     isBusOpted: boolean;
+    tuition: number;
+    hostel: number;
+    bus: number;
   },
 
   // Payments made by the student

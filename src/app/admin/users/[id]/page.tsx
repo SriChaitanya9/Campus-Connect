@@ -1,26 +1,27 @@
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
-import { mockStudents as defaultStudents, generateFeeRecords, getFeeRecordForStudent } from '@/lib/mock-data';
+import { mockStudents as defaultStudents, getFeeRecordForStudent } from '@/lib/mock-data';
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
   CardDescription,
+  CardFooter,
 } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
-import { Printer, ArrowLeft, Camera, ArrowRight, Wallet, Bus, BedDouble } from 'lucide-react';
+import { Printer, ArrowLeft, Camera, Wallet, Bus, BedDouble, Save, IndianRupee } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
-import Link from 'next/link';
 import type { Student, FeeRecord } from '@/lib/types';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
+import { Input } from '@/components/ui/input';
 
 
 const DetailItem = ({ label, value }: { label: string; value?: string | null }) => (
@@ -30,10 +31,20 @@ const DetailItem = ({ label, value }: { label: string; value?: string | null }) 
   </div>
 );
 
-const FeeDetailItem = ({ label, value }: { label: string; value: string | number }) => (
-    <div className="flex justify-between items-baseline text-sm">
-        <p className="text-muted-foreground">{label}</p>
-        <p className="font-mono font-semibold">₹{typeof value === 'number' ? value.toLocaleString() : value}</p>
+const FeeEditableItem = ({ label, value, onChange, isModuleEnabled, isOptedIn }: { label: string; value: number; onChange: (value: number) => void; isModuleEnabled: boolean; isOptedIn?: boolean }) => (
+    <div className={cn("flex justify-between items-center", (!isModuleEnabled || isOptedIn === false) && "opacity-50")}>
+        <Label htmlFor={`fee-${label.toLowerCase()}`} className="text-muted-foreground">{label}</Label>
+        <div className="relative">
+            <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+                id={`fee-${label.toLowerCase()}`}
+                type="number"
+                value={value}
+                onChange={(e) => onChange(Number(e.target.value))}
+                className="w-32 pl-8 font-mono"
+                disabled={!isModuleEnabled || isOptedIn === false}
+            />
+        </div>
     </div>
 );
 
@@ -43,7 +54,10 @@ export default function StudentProfilePage() {
   const router = useRouter();
   const { toast } = useToast();
 
+  // The student state from the mock data list
   const [student, setStudent] = useState<Student | undefined>(() => defaultStudents.find((s) => s.id === id));
+  // A local copy of the student's fees for editing, to avoid changing the main state until saved
+  const [editableFees, setEditableFees] = useState(student?.fees);
   const [feeRecord, setFeeRecord] = useState<FeeRecord | undefined>(undefined);
   
   const [isHostelFeeEnabled, setIsHostelFeeEnabled] = useState(true);
@@ -64,6 +78,7 @@ export default function StudentProfilePage() {
     if (student) {
       const record = getFeeRecordForStudent(student);
       setFeeRecord(record);
+      setEditableFees(student.fees); // Sync editable fees when student data changes
     }
   }, [student]);
 
@@ -84,35 +99,44 @@ export default function StudentProfilePage() {
   };
   
   const handleFeeOptionChange = (feeType: 'hostel' | 'bus', checked: boolean) => {
-    if (!student) return;
+    if (!student || !editableFees) return;
 
-    const updatedStudent: Student = {
-        ...student,
-        fees: {
-            ...student.fees,
-            [feeType === 'hostel' ? 'isHostelOpted' : 'isBusOpted']: checked,
-        }
+    const updatedEditableFees = {
+        ...editableFees,
+        [feeType === 'hostel' ? 'isHostelOpted' : 'isBusOpted']: checked,
     };
-    
-    setStudent(updatedStudent);
-    updateStudentInMasterList(updatedStudent);
+    setEditableFees(updatedEditableFees);
+  }
 
-    toast({
-        title: 'Fee Structure Updated',
-        description: `${student.name}'s ${feeType} fee status has been changed.`
-    });
+  const handleFeeAmountChange = (feeType: 'tuition' | 'hostel' | 'bus', value: number) => {
+      if (!editableFees) return;
+      setEditableFees({
+          ...editableFees,
+          [feeType]: value,
+      });
+  };
+
+  const handleSaveFeeChanges = () => {
+      if (!student || !editableFees) return;
+
+      const updatedStudent: Student = { ...student, fees: editableFees };
+      setStudent(updatedStudent);
+      updateStudentInMasterList(updatedStudent);
+
+      toast({
+          title: 'Fee Structure Saved',
+          description: `The fee structure for ${student.name} has been updated.`
+      });
   }
 
 
-  if (!student) {
+  if (!student || !editableFees) {
     return (
       <div className="flex h-full items-center justify-center">
         <p>Student not found.</p>
       </div>
     );
   }
-
-  const feeStatus = feeRecord ? (feeRecord.totalBalance <= 0 ? 'Paid' : feeRecord.status) : 'N/A';
 
   return (
     <div className="space-y-6">
@@ -188,91 +212,96 @@ export default function StudentProfilePage() {
             
             <Separator />
 
-            <div className="grid gap-8 md:grid-cols-2">
+            <div className="grid gap-8 md:grid-cols-1">
                 <Card className="bg-background/50">
                     <CardHeader>
                         <div className="flex justify-between items-start">
                             <div className="flex items-center gap-2">
                                <Wallet className="h-6 w-6 text-primary"/>
                                <div>
-                                <CardTitle>Fee Details</CardTitle>
-                                <CardDescription>Financial status and payment records.</CardDescription>
+                                <CardTitle>Fee Structure &amp; Settings</CardTitle>
+                                <CardDescription>Set optional fees and customize amounts for this student.</CardDescription>
                                </div>
                             </div>
                              {feeRecord && (
                                 <Badge
                                     variant={
-                                        feeStatus === 'Paid' ? 'default' :
-                                        feeStatus === 'Overdue' ? 'destructive' :
+                                        feeRecord.totalBalance <= 0 ? 'default' :
+                                        feeRecord.status === 'Overdue' ? 'destructive' :
                                         'secondary'
                                     }
-                                    className={cn('text-sm', feeStatus === 'Paid' && 'bg-green-600/80')}
+                                    className={cn('text-sm', feeRecord.totalBalance <= 0 && 'bg-green-600/80')}
                                 >
-                                    {feeStatus}
+                                    {feeRecord.totalBalance <= 0 ? 'Paid' : feeRecord.status}
                                 </Badge>
                              )}
                         </div>
                     </CardHeader>
-                    <CardContent className="space-y-4">
-                        {feeRecord ? (
-                            <>
-                                <div className="space-y-2 rounded-lg border p-3">
-                                    {feeRecord.feeBreakdown.map(head => (
-                                        <FeeDetailItem key={head.name} label={`${head.name} Balance`} value={head.balance} />
-                                    ))}
-                                    <Separator className="my-2" />
-                                    <div className="flex justify-between items-baseline text-base font-semibold">
-                                        <p>Outstanding Total</p>
-                                        <p className="font-mono">₹{feeRecord.totalBalance.toLocaleString()}</p>
+                    <CardContent className="space-y-6">
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                             <div className="space-y-4 rounded-lg border p-4">
+                                <h4 className="font-medium">Fee Amounts</h4>
+                                 <FeeEditableItem label="Tuition Fee" value={editableFees.tuition} onChange={(v) => handleFeeAmountChange('tuition', v)} isModuleEnabled={true} />
+                                 <FeeEditableItem label="Hostel Fee" value={editableFees.hostel} onChange={(v) => handleFeeAmountChange('hostel', v)} isModuleEnabled={isHostelFeeEnabled} isOptedIn={editableFees.isHostelOpted} />
+                                 <FeeEditableItem label="Bus Fee" value={editableFees.bus} onChange={(v) => handleFeeAmountChange('bus', v)} isModuleEnabled={isBusFeeEnabled} isOptedIn={editableFees.isBusOpted} />
+                             </div>
+                             <div className="space-y-4">
+                                <div className="flex items-center justify-between rounded-lg border p-3">
+                                    <div className="flex items-center gap-2">
+                                        <BedDouble className={cn("h-5 w-5", editableFees.isHostelOpted ? 'text-primary' : 'text-muted-foreground')} />
+                                        <Label htmlFor="hostel-fee-switch" className="font-medium">
+                                        Hostel Fee Opt-In
+                                        </Label>
                                     </div>
+                                    <Switch
+                                        id="hostel-fee-switch"
+                                        checked={editableFees.isHostelOpted}
+                                        onCheckedChange={(checked) => handleFeeOptionChange('hostel', checked)}
+                                        disabled={!isHostelFeeEnabled}
+                                    />
                                 </div>
-                                 <Button className="w-full print:hidden" asChild>
-                                    <Link href="/admin/fees/collection">
-                                        Go to Fee Collection <ArrowRight className="ml-2" />
-                                    </Link>
-                                </Button>
-                            </>
-                        ) : (
-                             <p className="text-sm text-muted-foreground">No fee records found for this student.</p>
+                                <div className="flex items-center justify-between rounded-lg border p-3">
+                                    <div className="flex items-center gap-2">
+                                        <Bus className={cn("h-5 w-5", editableFees.isBusOpted ? 'text-primary' : 'text-muted-foreground')} />
+                                        <Label htmlFor="bus-fee-switch" className="font-medium">
+                                        Bus Fee Opt-In
+                                        </Label>
+                                    </div>
+                                    <Switch
+                                        id="bus-fee-switch"
+                                        checked={editableFees.isBusOpted}
+                                        onCheckedChange={(checked) => handleFeeOptionChange('bus', checked)}
+                                        disabled={!isBusFeeEnabled}
+                                    />
+                                </div>
+                                {!isHostelFeeEnabled && !isBusFeeEnabled && <p className="text-xs text-muted-foreground text-center">Master fee modules are disabled in Billing settings.</p>}
+                            </div>
+                        </div>
+
+                        {feeRecord && (
+                            <div className="space-y-2 rounded-lg border p-4">
+                               <h4 className="font-medium mb-2">Calculated Balance</h4>
+                                {feeRecord.feeBreakdown.map(head => (
+                                    <div key={head.name} className="flex justify-between items-baseline text-sm">
+                                        <p className="text-muted-foreground">{head.name} Balance</p>
+                                        <p className="font-mono font-semibold">₹{head.balance.toLocaleString()}</p>
+                                    </div>
+                                ))}
+                                <Separator className="my-2" />
+                                <div className="flex justify-between items-baseline text-base font-semibold">
+                                    <p>Outstanding Total</p>
+                                    <p className="font-mono">₹{feeRecord.totalBalance.toLocaleString()}</p>
+                                </div>
+                            </div>
                         )}
+
                     </CardContent>
-                </Card>
-                <Card className="bg-background/50">
-                    <CardHeader>
-                        <CardTitle>Fee Structure Settings</CardTitle>
-                        <CardDescription>Enable or disable optional fees for this student.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="flex items-center justify-between rounded-lg border p-3">
-                            <div className="flex items-center gap-2">
-                                <BedDouble className={cn("h-5 w-5", student.fees.isHostelOpted ? 'text-primary' : 'text-muted-foreground')} />
-                                <Label htmlFor="hostel-fee-switch" className="font-medium">
-                                Hostel Fee Opt-In
-                                </Label>
-                            </div>
-                            <Switch
-                                id="hostel-fee-switch"
-                                checked={student.fees.isHostelOpted}
-                                onCheckedChange={(checked) => handleFeeOptionChange('hostel', checked)}
-                                disabled={!isHostelFeeEnabled}
-                            />
-                        </div>
-                        <div className="flex items-center justify-between rounded-lg border p-3">
-                            <div className="flex items-center gap-2">
-                                <Bus className={cn("h-5 w-5", student.fees.isBusOpted ? 'text-primary' : 'text-muted-foreground')} />
-                                <Label htmlFor="bus-fee-switch" className="font-medium">
-                                Bus Fee Opt-In
-                                </Label>
-                            </div>
-                            <Switch
-                                id="bus-fee-switch"
-                                checked={student.fees.isBusOpted}
-                                onCheckedChange={(checked) => handleFeeOptionChange('bus', checked)}
-                                disabled={!isBusFeeEnabled}
-                            />
-                        </div>
-                        {!isHostelFeeEnabled && !isBusFeeEnabled && <p className="text-xs text-muted-foreground text-center">Master fee modules are disabled in Billing settings.</p>}
-                    </CardContent>
+                    <CardFooter className="border-t px-6 py-4 print:hidden">
+                        <Button onClick={handleSaveFeeChanges}>
+                            <Save className="mr-2" />
+                            Save Fee Changes
+                        </Button>
+                    </CardFooter>
                 </Card>
             </div>
 

@@ -22,7 +22,10 @@ export let mockStudents: Student[] = [
     bloodGroup: 'O+',
     fees: {
       isHostelOpted: true,
-      isBusOpted: false
+      isBusOpted: false,
+      tuition: 40000,
+      hostel: 15000,
+      bus: 5000,
     },
     payments: [
       { id: 'TRXS001T', amount: 20000, date: new Date(new Date().setMonth(new Date().getMonth() - 1)).toISOString(), method: 'Online', for: 'Tuition' }
@@ -49,7 +52,10 @@ export let mockStudents: Student[] = [
     bloodGroup: 'A+',
     fees: {
       isHostelOpted: false,
-      isBusOpted: true
+      isBusOpted: true,
+      tuition: 40000,
+      hostel: 15000,
+      bus: 5000,
     },
     payments: [
       { id: 'TRXS002T', amount: 40000, date: new Date(new Date().setMonth(new Date().getMonth() - 2)).toISOString(), method: 'Card', for: 'Tuition' },
@@ -77,7 +83,10 @@ export let mockStudents: Student[] = [
     bloodGroup: 'B+',
     fees: {
       isHostelOpted: true,
-      isBusOpted: true
+      isBusOpted: true,
+      tuition: 38000, // Example of custom fee
+      hostel: 15000,
+      bus: 5000,
     },
     payments: []
   },
@@ -102,7 +111,10 @@ export let mockStudents: Student[] = [
     bloodGroup: 'AB+',
     fees: {
       isHostelOpted: false,
-      isBusOpted: false
+      isBusOpted: false,
+      tuition: 40000,
+      hostel: 15000,
+      bus: 5000,
     },
     payments: [
         { id: 'TRXS004T', amount: 40000, date: new Date(new Date().setMonth(new Date().getMonth() - 1)).toISOString(), method: 'Cash', for: 'Tuition' }
@@ -244,23 +256,18 @@ export let mockClasses = [
   { name: 'Class 10', sections: ['A', 'B', 'C'] },
 ];
 
-const FEE_STRUCTURE = {
-    'Tuition': 40000,
-    'Hostel Fee': 15000,
-    'Bus Fee': 5000,
-};
-
 export function getFeeRecordForStudent(student: Student): FeeRecord {
     const feeBreakdown: FeeHead[] = [];
+    const studentFees = student.fees;
 
     // All students have tuition
-    feeBreakdown.push({ name: 'Tuition', total: FEE_STRUCTURE['Tuition'], paid: 0, balance: 0 });
+    feeBreakdown.push({ name: 'Tuition', total: studentFees.tuition, paid: 0, balance: 0 });
 
     if (student.fees.isHostelOpted) {
-        feeBreakdown.push({ name: 'Hostel Fee', total: FEE_STRUCTURE['Hostel Fee'], paid: 0, balance: 0 });
+        feeBreakdown.push({ name: 'Hostel Fee', total: studentFees.hostel, paid: 0, balance: 0 });
     }
     if (student.fees.isBusOpted) {
-        feeBreakdown.push({ name: 'Bus Fee', total: FEE_STRUCTURE['Bus Fee'], paid: 0, balance: 0 });
+        feeBreakdown.push({ name: 'Bus Fee', total: studentFees.bus, paid: 0, balance: 0 });
     }
 
     // Process payments
