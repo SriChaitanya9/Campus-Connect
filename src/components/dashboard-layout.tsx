@@ -37,7 +37,7 @@ export function DashboardLayout({ navLinks, children }: DashboardLayoutProps) {
   const pathname = usePathname();
 
   return (
-    <SidebarProvider>
+    <SidebarProvider defaultOpen={false}>
       <Sidebar>
         <SidebarHeader>
           <Button variant="ghost" className="h-auto justify-start p-2 text-base font-bold font-headline">
