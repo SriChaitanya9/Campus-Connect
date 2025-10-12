@@ -69,7 +69,11 @@ export default function StudentProfilePage() {
 
   const [student, setStudent] = useState<Student | undefined>(() => defaultStudents.find((s) => s.id === id));
   const [feeRecord, setFeeRecord] = useState<FeeRecord | undefined>(undefined);
-  const [editableFees, setEditableFees] = useState<{[key: string]: string}>({});
+  const [editableFees, setEditableFees] = useState({
+    tuition: '',
+    hostel: '',
+    bus: ''
+  });
   
   const [isHostelFeeEnabled, setIsHostelFeeEnabled] = useState(true);
   const [isBusFeeEnabled, setIsBusFeeEnabled] = useState(false);
