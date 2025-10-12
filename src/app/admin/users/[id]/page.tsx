@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
@@ -31,19 +32,31 @@ const DetailItem = ({ label, value }: { label: string; value?: string | null }) 
   </div>
 );
 
-const FeeEditableItem = ({ label, value, onChange, isModuleEnabled, isOptedIn }: { label: string; value: number; onChange: (value: number) => void; isModuleEnabled: boolean; isOptedIn?: boolean }) => (
-    <div className={cn("flex justify-between items-center", (!isModuleEnabled || isOptedIn === false) && "opacity-50")}>
-        <Label htmlFor={`fee-${label.toLowerCase()}`} className="text-muted-foreground">{label}</Label>
-        <div className="relative">
-            <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-                id={`fee-${label.toLowerCase()}`}
-                type="number"
-                value={value}
-                onChange={(e) => onChange(Number(e.target.value))}
-                className="w-32 pl-8 font-mono"
-                disabled={!isModuleEnabled || isOptedIn === false}
-            />
+const FeeEditableItem = ({ label, value, onChange, isModuleEnabled, isOptedIn, onOptInChange, icon }: { label: string; value: number; onChange: (value: number) => void; isModuleEnabled: boolean; isOptedIn?: boolean; onOptInChange?: (checked: boolean) => void; icon: React.ReactNode }) => (
+    <div className={cn("flex items-center justify-between rounded-lg border p-3", !isModuleEnabled && "opacity-50")}>
+        <div className="flex items-center gap-3">
+             <div className="text-muted-foreground">{icon}</div>
+             <Label htmlFor={`fee-${label.toLowerCase()}`} className="font-medium">{label}</Label>
+        </div>
+        <div className="flex items-center gap-4">
+            <div className="relative">
+                <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                    id={`fee-${label.toLowerCase()}`}
+                    type="number"
+                    value={value}
+                    onChange={(e) => onChange(Number(e.target.value))}
+                    className="w-32 pl-8 font-mono"
+                    disabled={!isModuleEnabled || (onOptInChange !== undefined && isOptedIn === false)}
+                />
+            </div>
+            {onOptInChange && (
+                <Switch
+                    checked={isOptedIn}
+                    onCheckedChange={onOptInChange}
+                    disabled={!isModuleEnabled}
+                />
+            )}
         </div>
     </div>
 );
@@ -238,44 +251,14 @@ export default function StudentProfilePage() {
                         </div>
                     </CardHeader>
                     <CardContent className="space-y-6">
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                             <div className="space-y-4 rounded-lg border p-4">
-                                <h4 className="font-medium">Fee Amounts</h4>
-                                 <FeeEditableItem label="Tuition Fee" value={editableFees.tuition} onChange={(v) => handleFeeAmountChange('tuition', v)} isModuleEnabled={true} />
-                                 <FeeEditableItem label="Hostel Fee" value={editableFees.hostel} onChange={(v) => handleFeeAmountChange('hostel', v)} isModuleEnabled={isHostelFeeEnabled} isOptedIn={editableFees.isHostelOpted} />
-                                 <FeeEditableItem label="Bus Fee" value={editableFees.bus} onChange={(v) => handleFeeAmountChange('bus', v)} isModuleEnabled={isBusFeeEnabled} isOptedIn={editableFees.isBusOpted} />
-                             </div>
-                             <div className="space-y-4">
-                                <div className="flex items-center justify-between rounded-lg border p-3">
-                                    <div className="flex items-center gap-2">
-                                        <BedDouble className={cn("h-5 w-5", editableFees.isHostelOpted ? 'text-primary' : 'text-muted-foreground')} />
-                                        <Label htmlFor="hostel-fee-switch" className="font-medium">
-                                        Hostel Fee Opt-In
-                                        </Label>
-                                    </div>
-                                    <Switch
-                                        id="hostel-fee-switch"
-                                        checked={editableFees.isHostelOpted}
-                                        onCheckedChange={(checked) => handleFeeOptionChange('hostel', checked)}
-                                        disabled={!isHostelFeeEnabled}
-                                    />
-                                </div>
-                                <div className="flex items-center justify-between rounded-lg border p-3">
-                                    <div className="flex items-center gap-2">
-                                        <Bus className={cn("h-5 w-5", editableFees.isBusOpted ? 'text-primary' : 'text-muted-foreground')} />
-                                        <Label htmlFor="bus-fee-switch" className="font-medium">
-                                        Bus Fee Opt-In
-                                        </Label>
-                                    </div>
-                                    <Switch
-                                        id="bus-fee-switch"
-                                        checked={editableFees.isBusOpted}
-                                        onCheckedChange={(checked) => handleFeeOptionChange('bus', checked)}
-                                        disabled={!isBusFeeEnabled}
-                                    />
-                                </div>
-                                {!isHostelFeeEnabled && !isBusFeeEnabled && <p className="text-xs text-muted-foreground text-center">Master fee modules are disabled in Billing settings.</p>}
+                        <div className="space-y-4">
+                            <h4 className="font-medium">Fee Amounts & Opt-Ins</h4>
+                            <div className="space-y-2">
+                                <FeeEditableItem label="Tuition Fee" value={editableFees.tuition} onChange={(v) => handleFeeAmountChange('tuition', v)} isModuleEnabled={true} icon={<IndianRupee />} />
+                                <FeeEditableItem label="Hostel Fee" value={editableFees.hostel} onChange={(v) => handleFeeAmountChange('hostel', v)} isModuleEnabled={isHostelFeeEnabled} isOptedIn={editableFees.isHostelOpted} onOptInChange={(c) => handleFeeOptionChange('hostel', c)} icon={<BedDouble />} />
+                                <FeeEditableItem label="Bus Fee" value={editableFees.bus} onChange={(v) => handleFeeAmountChange('bus', v)} isModuleEnabled={isBusFeeEnabled} isOptedIn={editableFees.isBusOpted} onOptInChange={(c) => handleFeeOptionChange('bus', c)} icon={<Bus />} />
                             </div>
+                            {!isHostelFeeEnabled && !isBusFeeEnabled && <p className="text-xs text-muted-foreground text-center pt-2">Master fee modules for Hostel and Bus are disabled in Billing settings.</p>}
                         </div>
 
                         {feeRecord && (
