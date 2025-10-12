@@ -2,6 +2,7 @@
 
 
 
+
 export type Student = {
   id: string;
   rollNumber: string;
@@ -52,6 +53,19 @@ export type Admin = {
   name: string;
   avatar: string;
   email: string;
+};
+
+export type Staff = {
+  id: string;
+  name: string;
+  firstName: string;
+  lastName: string;
+  avatar: string;
+  role: string;
+  contactNumber: string;
+  dateOfJoining: string;
+  salary: number;
+  address: string;
 };
 
 export type Notice = {

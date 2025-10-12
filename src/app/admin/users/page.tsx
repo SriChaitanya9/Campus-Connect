@@ -1,4 +1,5 @@
 
+
 'use client';
 import {
   Card,
@@ -18,7 +19,7 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal, PlusCircle, Search, FileDown } from 'lucide-react';
-import { mockTeachers as defaultTeachers, mockAdmins as defaultAdmins } from '@/lib/mock-data';
+import { mockTeachers as defaultTeachers, mockAdmins as defaultAdmins, mockStaff as defaultStaff } from '@/lib/mock-data';
 import Image from 'next/image';
 import {
   DropdownMenu,
@@ -33,11 +34,12 @@ import { StudentManagement } from './student-management';
 import { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import type { Teacher, Admin } from '@/lib/types';
+import type { Teacher, Admin, Staff } from '@/lib/types';
 import { AddTeacherDialog, AddTeacherFormValues } from './add-teacher-dialog';
 import { AddAdminDialog, AddAdminFormValues } from './add-admin-dialog';
 import Link from 'next/link';
 import { PromoteTeacherDialog } from './promote-teacher-dialog';
+import { AddStaffDialog, AddStaffFormValues } from './add-staff-dialog';
 
 // Simulate a logged-in user. In a real app, this would come from an auth context.
 const MOCK_LOGGED_IN_USER_EMAIL = 'principal.davis@example.com';
@@ -46,12 +48,16 @@ const MASTER_ADMIN_EMAIL = 'principal.davis@example.com';
 export default function ManageUsersPage() {
   const [teachers, setTeachers] = useState<Teacher[]>(defaultTeachers);
   const [admins, setAdmins] = useState<Admin[]>(defaultAdmins);
+  const [staff, setStaff] = useState<Staff[]>(defaultStaff);
   const [teacherSearch, setTeacherSearch] = useState('');
+  const [staffSearch, setStaffSearch] = useState('');
   const { toast } = useToast();
   const [isTeacherFormOpen, setIsTeacherFormOpen] = useState(false);
   const [teacherToEdit, setTeacherToEdit] = useState<Teacher | null>(null);
   const [isAdminFormOpen, setIsAdminFormOpen] = useState(false);
   const [adminToEdit, setAdminToEdit] = useState<Admin | null>(null);
+  const [isStaffFormOpen, setIsStaffFormOpen] = useState(false);
+  const [staffToEdit, setStaffToEdit] = useState<Staff | null>(null);
   const [isPromoteDialogOpen, setIsPromoteDialogOpen] = useState(false);
   const [teacherToPromote, setTeacherToPromote] = useState<Teacher | null>(null);
 
@@ -60,14 +66,19 @@ export default function ManageUsersPage() {
   const filteredTeachers = teachers.filter((teacher) =>
     teacher.name.toLowerCase().includes(teacherSearch.toLowerCase())
   );
+  
+  const filteredStaff = staff.filter((s) =>
+    s.name.toLowerCase().includes(staffSearch.toLowerCase()) ||
+    s.role.toLowerCase().includes(staffSearch.toLowerCase())
+  );
 
-  const handleExportTeachers = (format: 'csv' | 'pdf') => {
+  const handleExport = (format: 'csv' | 'pdf', userType: 'teachers' | 'staff') => {
+    const data = userType === 'teachers' ? filteredTeachers : filteredStaff;
     toast({
-      title: `Exporting Teachers as ${format.toUpperCase()}`,
-      description: `A ${format.toUpperCase()} file with all teachers is being generated.`,
+      title: `Exporting ${userType} as ${format.toUpperCase()}`,
+      description: `A ${format.toUpperCase()} file with all ${userType} is being generated.`,
     });
-    // In a real app, you would trigger a download here.
-    console.log(`Exporting teachers as ${format}:`, filteredTeachers);
+    console.log(`Exporting ${userType} as ${format}:`, data);
   };
 
   const handleResetPassword = (userName: string) => {
@@ -200,7 +211,6 @@ export default function ManageUsersPage() {
   const handleConfirmPromotion = () => {
     if (!teacherToPromote) return;
 
-    // Check if the teacher is already an admin
     if (admins.some(admin => admin.email === teacherToPromote.email)) {
       toast({
         variant: 'destructive',
@@ -224,6 +234,58 @@ export default function ManageUsersPage() {
     });
     setIsPromoteDialogOpen(false);
   };
+  
+  // Staff Handlers
+  const handleOpenAddStaffDialog = () => {
+    setStaffToEdit(null);
+    setIsStaffFormOpen(true);
+  };
+
+  const handleOpenEditStaffDialog = (staffMember: Staff) => {
+    setStaffToEdit(staffMember);
+    setIsStaffFormOpen(true);
+  };
+
+  const handleDeleteStaff = (staffId: string) => {
+    setStaff((prev) => prev.filter((s) => s.id !== staffId));
+    toast({
+      title: 'Staff Member Deleted',
+      description: 'The staff member has been removed.',
+    });
+  };
+  
+  const handleStaffFormSubmit = (formData: AddStaffFormValues) => {
+     const processFormData = (data: AddStaffFormValues) => ({
+      ...data,
+      name: `${data.firstName} ${data.lastName}`,
+      salary: Number(data.salary),
+    });
+
+    if (staffToEdit) {
+      setStaff((prev) =>
+        prev.map((s) =>
+          s.id === staffToEdit.id ? { ...s, ...processFormData(formData) } : s
+        )
+      );
+      toast({
+        title: 'Staff Updated',
+        description: 'Staff member details have been saved.',
+      });
+    } else {
+      const newStaffMember: Staff = {
+        id: `STF${Math.random().toString(36).substring(2, 7)}`,
+        avatar: `https://picsum.photos/seed/${Math.random()}/100/100`,
+        ...processFormData(formData),
+      };
+      setStaff((prev) => [...prev, newStaffMember]);
+      toast({
+        title: 'Staff Member Added',
+        description: 'The new staff member has been added.',
+      });
+    }
+    setStaffToEdit(null);
+  };
+
 
   return (
     <>
@@ -233,9 +295,10 @@ export default function ManageUsersPage() {
         </div>
 
         <Tabs defaultValue="students">
-          <TabsList>
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="students">Students</TabsTrigger>
             <TabsTrigger value="teachers">Teachers</TabsTrigger>
+            <TabsTrigger value="staff">Staff</TabsTrigger>
             <TabsTrigger value="admins">Admins</TabsTrigger>
           </TabsList>
           <TabsContent value="students">
@@ -268,8 +331,8 @@ export default function ManageUsersPage() {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent>
-                      <DropdownMenuItem onClick={() => handleExportTeachers('csv')}>Export as CSV</DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => handleExportTeachers('pdf')}>Export as PDF</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleExport('csv', 'teachers')}>Export as CSV</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleExport('pdf', 'teachers')}>Export as PDF</DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                   <Button onClick={handleOpenAddTeacherDialog}>
@@ -387,6 +450,102 @@ export default function ManageUsersPage() {
               </CardContent>
             </Card>
           </TabsContent>
+           <TabsContent value="staff">
+            <Card>
+              <CardHeader>
+                <CardTitle>General Staff</CardTitle>
+                <CardDescription>
+                  Manage non-teaching staff members.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="mb-6 flex items-center gap-4">
+                  <div className="relative flex-1">
+                    <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      placeholder="Search by name or role..."
+                      className="pl-10"
+                      value={staffSearch}
+                      onChange={(e) => setStaffSearch(e.target.value)}
+                    />
+                  </div>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline">
+                        <FileDown className="mr-2" />
+                        Export
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                      <DropdownMenuItem onClick={() => handleExport('csv', 'staff')}>Export as CSV</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleExport('pdf', 'staff')}>Export as PDF</DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                  <Button onClick={handleOpenAddStaffDialog}>
+                    <PlusCircle className="mr-2" />
+                    Add Staff
+                  </Button>
+                </div>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="hidden w-[100px] sm:table-cell">Image</TableHead>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Role</TableHead>
+                      <TableHead>Contact Number</TableHead>
+                      <TableHead>
+                        <span className="sr-only">Actions</span>
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredStaff.map((s) => (
+                      <TableRow key={s.id}>
+                        <TableCell className="hidden sm:table-cell">
+                          <Image
+                            alt="Staff avatar"
+                            className="aspect-square rounded-md object-cover"
+                            height="64"
+                            src={s.avatar}
+                            width="64"
+                            data-ai-hint="person portrait"
+                          />
+                        </TableCell>
+                        <TableCell className="font-medium">{s.name}</TableCell>
+                        <TableCell><Badge variant="secondary">{s.role}</Badge></TableCell>
+                        <TableCell>{s.contactNumber}</TableCell>
+                        <TableCell>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button aria-haspopup="true" size="icon" variant="ghost">
+                                <MoreHorizontal className="h-4 w-4" />
+                                <span className="sr-only">Toggle menu</span>
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                              <DropdownMenuItem onClick={() => handleOpenEditStaffDialog(s)}>Edit</DropdownMenuItem>
+                              <DropdownMenuItem
+                                className="text-destructive focus:text-destructive-foreground"
+                                onClick={() => handleDeleteStaff(s.id)}
+                              >
+                                Delete
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+                {filteredStaff.length === 0 && (
+                  <div className="p-8 text-center text-muted-foreground">
+                    No staff members found.
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
            <TabsContent value="admins">
             <Card>
               <CardHeader>
@@ -492,6 +651,12 @@ export default function ManageUsersPage() {
         onOpenChange={setIsAdminFormOpen}
         onSubmit={handleAdminFormSubmit}
         admin={adminToEdit}
+      />
+       <AddStaffDialog
+        isOpen={isStaffFormOpen}
+        onOpenChange={setIsStaffFormOpen}
+        onSubmit={handleStaffFormSubmit}
+        staff={staffToEdit}
       />
       {teacherToPromote && (
         <PromoteTeacherDialog

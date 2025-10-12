@@ -1,4 +1,5 @@
-import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord } from './types';
+
+import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord, Staff } from './types';
 
 export let mockStudents: Student[] = [
   { 
@@ -120,6 +121,45 @@ export let mockTeachers: Teacher[] = [
 
 export let mockAdmins: Admin[] = [
   { id: 'A01', name: 'Principal Davis', avatar: 'https://picsum.photos/seed/a1/100/100', email: 'principal.davis@example.com' },
+];
+
+export let mockStaff: Staff[] = [
+    {
+        id: 'STF01',
+        name: 'Ram Singh',
+        firstName: 'Ram',
+        lastName: 'Singh',
+        avatar: 'https://picsum.photos/seed/stf1/100/100',
+        role: 'Bus Driver',
+        contactNumber: '9123456780',
+        dateOfJoining: '2019-08-01',
+        salary: 25000,
+        address: 'Staff Quarters, Block A, Anytown'
+    },
+    {
+        id: 'STF02',
+        name: 'Sita Devi',
+        firstName: 'Sita',
+        lastName: 'Devi',
+        avatar: 'https://picsum.photos/seed/stf2/100/100',
+        role: 'Cleaner',
+        contactNumber: '9123456781',
+        dateOfJoining: '2021-01-10',
+        salary: 18000,
+        address: '12, Workers Lane, Anytown'
+    },
+    {
+        id: 'STF03',
+        name: 'Kumar Bahadur',
+        firstName: 'Kumar',
+        lastName: 'Bahadur',
+        avatar: 'https://picsum.photos/seed/stf3/100/100',
+        role: 'Watchman',
+        contactNumber: '9123456782',
+        dateOfJoining: '2017-05-22',
+        salary: 20000,
+        address: 'Security Post, School Campus, Anytown'
+    }
 ];
 
 export const mockNotices: Notice[] = [
