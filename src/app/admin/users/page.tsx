@@ -35,12 +35,6 @@ export default function ManageUsersPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="font-headline text-3xl font-bold">Manage Users</h1>
-        <Button size="sm" className="gap-1">
-          <PlusCircle className="h-3.5 w-3.5" />
-          <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-            Add User
-          </span>
-        </Button>
       </div>
 
       <Tabs defaultValue="students">

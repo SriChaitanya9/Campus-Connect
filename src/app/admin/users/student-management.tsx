@@ -66,6 +66,10 @@ export function StudentManagement() {
 
     setStudents((prevStudents) => [...prevStudents, newStudent]);
   };
+  
+  const handleDeleteStudent = (studentId: string) => {
+    setStudents((prevStudents) => prevStudents.filter(s => s.id !== studentId));
+  };
 
   const getStudentsByClassAndSection = (
     className: string,
@@ -181,7 +185,10 @@ export function StudentManagement() {
                                           <DropdownMenuItem>
                                             Change Section
                                           </DropdownMenuItem>
-                                          <DropdownMenuItem className="text-destructive focus:text-destructive-foreground">
+                                          <DropdownMenuItem
+                                            className="text-destructive focus:text-destructive-foreground"
+                                            onClick={() => handleDeleteStudent(student.id)}
+                                          >
                                             Delete
                                           </DropdownMenuItem>
                                           <DropdownMenuSeparator />
