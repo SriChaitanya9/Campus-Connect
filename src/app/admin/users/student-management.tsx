@@ -310,7 +310,7 @@ export function StudentManagement() {
                               <AccordionTrigger className="flex-1 text-lg hover:no-underline">
                                 <div className="text-left">Section {section} ({sectionStudents.length} students)</div>
                               </AccordionTrigger>
-                               <div className="flex items-center gap-2 pl-2">
+                               <div className="flex items-center gap-2 pl-2 ml-auto">
                                   <Button
                                     size="sm"
                                     variant="outline"
