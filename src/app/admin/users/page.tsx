@@ -17,7 +17,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, PlusCircle, Search, FileDown } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, Search, FileDown, Camera } from 'lucide-react';
 import { mockTeachers as defaultTeachers } from '@/lib/mock-data';
 import Image from 'next/image';
 import {
@@ -81,6 +81,19 @@ export default function ManageUsersPage() {
     });
   };
 
+  const handlePhotoChange = (teacherId: string) => {
+    setTeachers(prev => prev.map(t => {
+      if (t.id === teacherId) {
+        return { ...t, avatar: `https://picsum.photos/seed/${Math.random()}/100/100` };
+      }
+      return t;
+    }));
+    toast({
+        title: 'Photo Changed',
+        description: 'The teacher\'s profile photo has been updated.',
+    });
+  };
+
   const handleTeacherFormSubmit = (formData: AddTeacherFormValues) => {
     const processFormData = (data: AddTeacherFormValues) => ({
       ...data,
@@ -97,7 +110,7 @@ export default function ManageUsersPage() {
         prev.map((t) =>
           t.id === teacherToEdit.id
             ? {
-                ...t,
+                ...t, // Keep existing data like id and avatar
                 ...processFormData(formData),
               }
             : t
@@ -187,14 +200,25 @@ export default function ManageUsersPage() {
                     {filteredTeachers.map((teacher) => (
                       <TableRow key={teacher.id}>
                         <TableCell className="hidden sm:table-cell">
-                          <Image
-                            alt="Teacher avatar"
-                            className="aspect-square rounded-md object-cover"
-                            height="64"
-                            src={teacher.avatar}
-                            width="64"
-                            data-ai-hint="person portrait"
-                          />
+                          <div className="relative group w-16 h-16">
+                            <Image
+                              alt="Teacher avatar"
+                              className="aspect-square rounded-md object-cover"
+                              height="64"
+                              src={teacher.avatar}
+                              width="64"
+                              data-ai-hint="person portrait"
+                            />
+                            <Button
+                                variant="outline"
+                                size="icon"
+                                className="absolute inset-0 m-auto h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 transition-opacity bg-background/70 hover:bg-background"
+                                onClick={() => handlePhotoChange(teacher.id)}
+                            >
+                                <Camera className="h-4 w-4" />
+                                <span className="sr-only">Change Photo</span>
+                            </Button>
+                          </div>
                         </TableCell>
                         <TableCell className="font-medium">
                           {teacher.name}

@@ -33,8 +33,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { MoreHorizontal, PlusCircle, Users, Search, FileDown } from 'lucide-react';
-import { mockClasses, mockStudents } from '@/lib/mock-data';
+import { MoreHorizontal, PlusCircle, Users, Search, FileDown, Camera } from 'lucide-react';
+import { mockClasses, mockStudents as defaultStudents } from '@/lib/mock-data';
 import Image from 'next/image';
 import type { Student } from '@/lib/types';
 import { AddStudentDialog, AddStudentFormValues } from './add-student-dialog';
@@ -43,7 +43,8 @@ import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 
 export function StudentManagement() {
-  const [students, setStudents] = useState<Student[]>(mockStudents);
+  // Use mockStudents from mock-data.ts as the source of truth
+  const [students, setStudents] = useState<Student[]>(defaultStudents);
   const [studentSearch, setStudentSearch] = useState('');
   const [isStudentFormOpen, setIsStudentFormOpen] = useState(false);
   const [isChangeSectionDialogOpen, setIsChangeSectionDialogOpen] = useState(false);
@@ -75,7 +76,9 @@ export function StudentManagement() {
   const handleFormSubmit = (formData: AddStudentFormValues) => {
     if (studentToEdit) {
       // Edit existing student
-      setStudents(prev => prev.map(s => s.id === studentToEdit.id ? { ...s, name: `${formData.firstName} ${formData.lastName}`, ...formData } : s));
+      const updatedStudents = students.map(s => s.id === studentToEdit.id ? { ...s, name: `${formData.firstName} ${formData.lastName}`, ...formData } : s);
+      setStudents(updatedStudents);
+      Object.assign(defaultStudents, updatedStudents);
       toast({ title: 'Student Updated', description: 'Student details have been saved.' });
     } else {
       // Add new student
@@ -88,25 +91,55 @@ export function StudentManagement() {
         section: selectedClassSection.section,
         avatar: `https://picsum.photos/seed/${Math.random()}/100/100`,
       };
-      setStudents((prevStudents) => [...prevStudents, newStudent]);
+      const updatedStudents = [...students, newStudent];
+      setStudents(updatedStudents);
+      defaultStudents.push(newStudent);
       toast({ title: 'Student Added', description: 'The new student has been added to the roster.' });
     }
     setStudentToEdit(null);
   };
   
   const handleDeleteStudent = (studentId: string) => {
-    setStudents((prevStudents) => prevStudents.filter(s => s.id !== studentId));
+    const updatedStudents = students.filter(s => s.id !== studentId);
+    setStudents(updatedStudents);
+    const index = defaultStudents.findIndex(s => s.id === studentId);
+    if(index !== -1) defaultStudents.splice(index, 1);
     toast({ title: 'Student Deleted', description: 'The student has been removed from the roster.' });
   };
 
   const handleSectionChange = (studentId: string, newClass: string, newSection: string) => {
-    setStudents(prevStudents => prevStudents.map(s => 
+    const updatedStudents = students.map(s => 
       s.id === studentId 
         ? { ...s, class: newClass.split(' ')[1], section: newSection } 
         : s
-    ));
+    );
+    setStudents(updatedStudents);
+    const studentIndex = defaultStudents.findIndex(s => s.id === studentId);
+    if(studentIndex !== -1) {
+      defaultStudents[studentIndex].class = newClass.split(' ')[1];
+      defaultStudents[studentIndex].section = newSection;
+    }
     setStudentToMove(null);
     toast({ title: 'Student Moved', description: `The student has been moved to ${newClass}, Section ${newSection}.` });
+  };
+  
+  const handlePhotoChange = (studentId: string) => {
+    const updatedStudents = students.map(s => {
+      if (s.id === studentId) {
+        const newAvatar = `https://picsum.photos/seed/${Math.random()}/100/100`;
+        const studentIndex = defaultStudents.findIndex(ds => ds.id === studentId);
+        if(studentIndex !== -1) {
+          defaultStudents[studentIndex].avatar = newAvatar;
+        }
+        return { ...s, avatar: newAvatar };
+      }
+      return s;
+    });
+    setStudents(updatedStudents);
+    toast({
+        title: 'Photo Changed',
+        description: 'The student\'s profile photo has been updated.',
+    });
   };
 
   const handleExport = (
@@ -165,21 +198,32 @@ export function StudentManagement() {
     return students.filter(s => 
       s.firstName.toLowerCase().includes(searchLower) ||
       s.lastName.toLowerCase().includes(searchLower) ||
-      s.email.toLowerCase().includes(searchLower)
+      (s.email && s.email.toLowerCase().includes(searchLower))
     );
   }, [studentSearch, students]);
 
   const renderStudentRow = (student: Student) => (
     <TableRow key={student.id}>
       <TableCell className="hidden sm:table-cell">
-        <Image
-          alt="Student avatar"
-          className="aspect-square rounded-md object-cover"
-          height="64"
-          src={student.avatar}
-          width="64"
-          data-ai-hint="person portrait"
-        />
+        <div className="relative group w-16 h-16">
+            <Image
+            alt="Student avatar"
+            className="aspect-square rounded-md object-cover"
+            height="64"
+            src={student.avatar}
+            width="64"
+            data-ai-hint="person portrait"
+            />
+            <Button
+                variant="outline"
+                size="icon"
+                className="absolute inset-0 m-auto h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 transition-opacity bg-background/70 hover:bg-background"
+                onClick={() => handlePhotoChange(student.id)}
+            >
+                <Camera className="h-4 w-4" />
+                <span className="sr-only">Change Photo</span>
+            </Button>
+        </div>
       </TableCell>
       <TableCell className="font-medium">
         {student.firstName} {student.lastName}
@@ -366,14 +410,25 @@ export function StudentManagement() {
                                   {sectionStudents.map((student) => (
                                     <TableRow key={student.id}>
                                       <TableCell className="hidden sm:table-cell">
-                                        <Image
-                                          alt="Student avatar"
-                                          className="aspect-square rounded-md object-cover"
-                                          height="64"
-                                          src={student.avatar}
-                                          width="64"
-                                          data-ai-hint="person portrait"
-                                        />
+                                        <div className="relative group w-16 h-16">
+                                            <Image
+                                            alt="Student avatar"
+                                            className="aspect-square rounded-md object-cover"
+                                            height="64"
+                                            src={student.avatar}
+                                            width="64"
+                                            data-ai-hint="person portrait"
+                                            />
+                                            <Button
+                                                variant="outline"
+                                                size="icon"
+                                                className="absolute inset-0 m-auto h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 transition-opacity bg-background/70 hover:bg-background"
+                                                onClick={() => handlePhotoChange(student.id)}
+                                            >
+                                                <Camera className="h-4 w-4" />
+                                                <span className="sr-only">Change Photo</span>
+                                            </Button>
+                                        </div>
                                       </TableCell>
                                       <TableCell className="font-medium">
                                         {student.firstName} {student.lastName}

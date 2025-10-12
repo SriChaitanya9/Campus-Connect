@@ -15,7 +15,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
-import { Printer, ArrowLeft } from 'lucide-react';
+import { Printer, ArrowLeft, Camera } from 'lucide-react';
+import { useState, useEffect } from 'react';
 
 const DetailItem = ({ label, value }: { label: string; value?: string | null }) => (
   <div className="grid grid-cols-2 items-center">
@@ -27,7 +28,16 @@ const DetailItem = ({ label, value }: { label: string; value?: string | null }) 
 export default function StudentProfilePage() {
   const { id } = useParams();
   const router = useRouter();
-  const student = mockStudents.find((s) => s.id === id);
+  // We use local state to manage the student data, allowing for avatar updates.
+  const [student, setStudent] = useState(() => mockStudents.find((s) => s.id === id));
+
+  useEffect(() => {
+    // If the student data is updated elsewhere, this ensures the component reflects it.
+    const updatedStudent = mockStudents.find((s) => s.id === id);
+    if (updatedStudent && JSON.stringify(updatedStudent) !== JSON.stringify(student)) {
+        setStudent(updatedStudent);
+    }
+  }, [id, student]);
 
   if (!student) {
     return (
@@ -36,6 +46,22 @@ export default function StudentProfilePage() {
       </div>
     );
   }
+
+  const handlePhotoChange = () => {
+    // In a real app, this would open a file picker and upload a new image.
+    // For now, we'll just simulate it by getting a new random image.
+    const newAvatarUrl = `https://picsum.photos/seed/${Math.random()}/100/100`;
+    const updatedStudent = { ...student, avatar: newAvatarUrl };
+    
+    // Update local state
+    setStudent(updatedStudent);
+    
+    // Update the "master" mock data so changes persist across navigation
+    const studentIndex = mockStudents.findIndex(s => s.id === student.id);
+    if(studentIndex !== -1) {
+        mockStudents[studentIndex] = updatedStudent;
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -55,10 +81,21 @@ export default function StudentProfilePage() {
       
       <Card>
         <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center">
-          <Avatar className="h-24 w-24 border-2 border-primary">
-            <AvatarImage src={student.avatar} alt={student.name} data-ai-hint="person portrait" />
-            <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
-          </Avatar>
+          <div className="relative group">
+            <Avatar className="h-24 w-24 border-2 border-primary">
+                <AvatarImage src={student.avatar} alt={student.name} data-ai-hint="person portrait" />
+                <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
+            </Avatar>
+            <Button 
+                variant="outline"
+                size="icon"
+                className="absolute bottom-0 right-0 h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 transition-opacity bg-background/70 hover:bg-background"
+                onClick={handlePhotoChange}
+            >
+                <Camera className="h-4 w-4" />
+                <span className="sr-only">Change Photo</span>
+            </Button>
+          </div>
           <div className="space-y-1">
             <CardTitle className="text-3xl">{student.name}</CardTitle>
             <CardDescription>
