@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Card,
   CardContent,
@@ -7,9 +9,12 @@ import {
   CardFooter
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { CheckCircle, ArrowRight, Zap, Users, MessageSquare } from 'lucide-react';
+import { CheckCircle, Zap, Users, MessageSquare } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import { useState } from 'react';
 
 const planDetails = {
   name: 'Standard Plan',
@@ -28,7 +33,16 @@ const planDetails = {
   nextBillingDate: 'November 12, 2024',
 };
 
+// In a real app, this would come from an auth context.
+const MOCK_LOGGED_IN_USER_EMAIL = 'principal.davis@example.com';
+const MASTER_ADMIN_EMAIL = 'principal.davis@example.com';
+
 export default function BillingPage() {
+  const [isHostelFeeEnabled, setIsHostelFeeEnabled] = useState(false);
+  const [isBusFeeEnabled, setIsBusFeeEnabled] = useState(false);
+
+  const isMasterAdmin = MOCK_LOGGED_IN_USER_EMAIL === MASTER_ADMIN_EMAIL;
+
   return (
     <div className="space-y-6">
       <h1 className="font-headline text-3xl font-bold">Billing & Subscription</h1>
@@ -96,6 +110,42 @@ export default function BillingPage() {
                     ))}
                 </CardContent>
             </Card>
+
+             {isMasterAdmin && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Fee Structure Settings</CardTitle>
+                  <CardDescription>
+                    Enable optional fee modules for the school.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex items-center justify-between rounded-lg border p-3">
+                    <Label htmlFor="hostel-fee-switch" className="font-medium">
+                      Enable Hostel Fee Module
+                    </Label>
+                    <Switch
+                      id="hostel-fee-switch"
+                      checked={isHostelFeeEnabled}
+                      onCheckedChange={setIsHostelFeeEnabled}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between rounded-lg border p-3">
+                    <Label htmlFor="bus-fee-switch" className="font-medium">
+                      Enable Bus Fee Module
+                    </Label>
+                    <Switch
+                      id="bus-fee-switch"
+                      checked={isBusFeeEnabled}
+                      onCheckedChange={setIsBusFeeEnabled}
+                    />
+                  </div>
+                </CardContent>
+                <CardFooter>
+                    <Button className="w-full">Save Fee Settings</Button>
+                </CardFooter>
+              </Card>
+            )}
         </div>
       </div>
     </div>
