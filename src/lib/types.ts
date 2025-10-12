@@ -1,6 +1,7 @@
 
 
 
+
 export type Student = {
   id: string;
   rollNumber: string;
@@ -43,7 +44,7 @@ export type Teacher = {
   salary: number;
   subjects: string[];
   address: string;
-  assignedClasses: { className: string; section: string }[];
+  assignedClasses: string[];
 };
 
 export type Admin = {

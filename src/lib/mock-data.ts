@@ -1,5 +1,6 @@
 
 
+
 import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord } from './types';
 
 export const mockStudents: Student[] = [
@@ -100,10 +101,7 @@ export const mockTeachers: Teacher[] = [
     experience: 6,
     salary: 60000,
     address: 'A-1, Teachers Colony, Anytown',
-    assignedClasses: [
-        { className: 'Class 10', section: 'A'},
-        { className: 'Class 10', section: 'B'},
-    ]
+    assignedClasses: ['Class 10-A', 'Class 10-B']
   },
   { 
     id: 'T02', 
@@ -119,10 +117,7 @@ export const mockTeachers: Teacher[] = [
     experience: 4,
     salary: 50000,
     address: 'B-2, Harmony Apartments, Anytown',
-    assignedClasses: [
-        { className: 'Class 9', section: 'A'},
-        { className: 'Class 9', section: 'B'},
-    ]
+    assignedClasses: ['Class 9-A', 'Class 9-B']
   },
 ];
 

@@ -82,6 +82,15 @@ export default function ManageUsersPage() {
   };
 
   const handleTeacherFormSubmit = (formData: AddTeacherFormValues) => {
+    const processFormData = (data: AddTeacherFormValues) => ({
+      ...data,
+      name: `${data.firstName} ${data.lastName}`,
+      experience: Number(data.experience),
+      salary: Number(data.salary),
+      subjects: data.subjects.split(',').map((s) => s.trim()),
+      assignedClasses: data.assignedClasses?.split(',').map((s) => s.trim()) || [],
+    });
+    
     if (teacherToEdit) {
       // Edit existing teacher
       setTeachers((prev) =>
@@ -89,11 +98,7 @@ export default function ManageUsersPage() {
           t.id === teacherToEdit.id
             ? {
                 ...t,
-                ...formData,
-                name: `${formData.firstName} ${formData.lastName}`,
-                experience: Number(formData.experience),
-                salary: Number(formData.salary),
-                subjects: formData.subjects.split(',').map((s) => s.trim()),
+                ...processFormData(formData),
               }
             : t
         )
@@ -106,13 +111,8 @@ export default function ManageUsersPage() {
       // Add new teacher
       const newTeacher: Teacher = {
         id: `T${Math.random().toString(36).substring(2, 7)}`,
-        ...formData,
-        name: `${formData.firstName} ${formData.lastName}`,
-        experience: Number(formData.experience),
-        salary: Number(formData.salary),
-        subjects: formData.subjects.split(',').map((s) => s.trim()),
         avatar: `https://picsum.photos/seed/${Math.random()}/100/100`,
-        assignedClasses: [], // Default to empty, could be part of form
+        ...processFormData(formData),
       };
       setTeachers((prev) => [...prev, newTeacher]);
       toast({
@@ -211,8 +211,8 @@ export default function ManageUsersPage() {
                         <TableCell>
                            <div className="flex flex-wrap gap-1">
                             {teacher.assignedClasses.map((ac) => (
-                              <Badge key={`${ac.className}-${ac.section}`} variant="outline">
-                                {ac.className} - {ac.section}
+                              <Badge key={ac} variant="outline">
+                                {ac}
                               </Badge>
                             ))}
                           </div>

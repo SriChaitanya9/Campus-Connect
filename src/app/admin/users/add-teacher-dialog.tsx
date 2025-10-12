@@ -24,7 +24,6 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import type { Teacher } from '@/lib/types';
-import { FormLabel as Label } from '@/components/ui/label';
 
 const addTeacherSchema = z.object({
   firstName: z.string().min(2, 'First name is required'),
@@ -37,6 +36,7 @@ const addTeacherSchema = z.object({
   subjects: z.string().min(2, 'At least one subject is required'),
   experience: z.string().min(1, 'Experience is required'),
   salary: z.string().min(1, 'Salary is required'),
+  assignedClasses: z.string().optional(),
 });
 
 export type AddTeacherFormValues = z.infer<typeof addTeacherSchema>;
@@ -67,6 +67,7 @@ export function AddTeacherDialog({
       subjects: '',
       experience: '',
       salary: '',
+      assignedClasses: '',
     },
   });
 
@@ -78,6 +79,7 @@ export function AddTeacherDialog({
           experience: String(teacher.experience),
           salary: String(teacher.salary),
           subjects: teacher.subjects.join(', '),
+          assignedClasses: teacher.assignedClasses.join(', '),
           dateOfJoining: teacher.dateOfJoining ? new Date(teacher.dateOfJoining).toISOString().split('T')[0] : ''
         });
       } else {
@@ -92,6 +94,7 @@ export function AddTeacherDialog({
             subjects: '',
             experience: '',
             salary: '',
+            assignedClasses: '',
         });
       }
     }
@@ -125,7 +128,8 @@ export function AddTeacherDialog({
                 <FormField control={form.control} name="subjects" render={({ field }) => ( <FormItem><FormLabel>Subjects (comma-separated)</FormLabel><FormControl><Input placeholder="Math, Physics" {...field} /></FormControl><FormMessage /></FormItem> )} />
                 <FormField control={form.control} name="experience" render={({ field }) => ( <FormItem><FormLabel>Experience (years)</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem> )} />
                 <FormField control={form.control} name="salary" render={({ field }) => ( <FormItem><FormLabel>Salary (per month)</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                <FormField control={form.control} name="address" render={({ field }) => ( <FormItem className="md:col-span-3"><FormLabel>Address</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem> )} />
+                <FormField control={form.control} name="address" render={({ field }) => ( <FormItem className="md:col-span-2"><FormLabel>Address</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem> )} />
+                <FormField control={form.control} name="assignedClasses" render={({ field }) => ( <FormItem><FormLabel>Assigned Classes (e.g., 10-A, 9-B)</FormLabel><FormControl><Input placeholder="Class 10-A, Class 9-B" {...field} /></FormControl><FormMessage /></FormItem> )} />
             </div>
 
             <DialogFooter>
