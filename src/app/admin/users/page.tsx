@@ -47,13 +47,13 @@ export default function ManageUsersPage() {
     teacher.name.toLowerCase().includes(teacherSearch.toLowerCase())
   );
 
-  const handleExportTeachers = () => {
+  const handleExportTeachers = (format: 'csv' | 'pdf') => {
     toast({
-      title: 'Exporting Teachers',
-      description: 'A CSV file with all teachers is being generated.',
+      title: `Exporting Teachers as ${format.toUpperCase()}`,
+      description: `A ${format.toUpperCase()} file with all teachers is being generated.`,
     });
     // In a real app, you would trigger a download here.
-    console.log('Exporting teachers:', filteredTeachers);
+    console.log(`Exporting teachers as ${format}:`, filteredTeachers);
   };
 
   const handleResetPassword = (teacherName: string) => {
@@ -170,10 +170,18 @@ export default function ManageUsersPage() {
                       onChange={(e) => setTeacherSearch(e.target.value)}
                     />
                   </div>
-                  <Button variant="outline" onClick={handleExportTeachers}>
-                    <FileDown className="mr-2" />
-                    Export
-                  </Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline">
+                        <FileDown className="mr-2" />
+                        Export
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                      <DropdownMenuItem onClick={() => handleExportTeachers('csv')}>Export as CSV</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleExportTeachers('pdf')}>Export as PDF</DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                   <Button onClick={handleOpenAddTeacherDialog}>
                     <PlusCircle className="mr-2" />
                     Add Teacher
@@ -298,7 +306,7 @@ export default function ManageUsersPage() {
         isOpen={isTeacherFormOpen}
         onOpenChange={setIsTeacherFormOpen}
         onSubmit={handleTeacherFormSubmit}
-        teacher={teacherToEdit}
+        teacher={teacherToedit}
       />
     </>
   );
