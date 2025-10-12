@@ -83,12 +83,17 @@
   body {
     background: none;
   }
+
+  .print\:hidden {
+    display: none;
+  }
   
-  [data-sidebar="sidebar"], [data-sidebar="trigger"], header {
+  header, [data-sidebar="sidebar"], [data-sidebar="trigger"] {
     display: none;
   }
 
   main {
     padding: 0 !important;
+    margin: 0 !important;
   }
 }

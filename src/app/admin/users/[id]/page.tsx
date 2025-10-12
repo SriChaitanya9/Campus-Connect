@@ -76,7 +76,7 @@ export default function StudentProfilePage() {
   };
 
   return (
-    <div className="space-y-6 print:space-y-0">
+    <div className="space-y-6">
       <div className="flex items-center justify-between print:hidden">
         <h1 className="font-headline text-3xl font-bold">Student Profile</h1>
         <div className="flex items-center gap-2">
@@ -91,7 +91,7 @@ export default function StudentProfilePage() {
         </div>
       </div>
       
-      <Card className="print:shadow-none print:border-none print:rounded-none print:m-0 print:p-0">
+      <Card className="print:shadow-none print:border-none print:rounded-none">
         <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center">
           <div className="relative group">
             <Avatar className="h-24 w-24 border-2 border-primary">
@@ -113,14 +113,14 @@ export default function StudentProfilePage() {
             <CardDescription>
               Class {student.class} - Section {student.section} | Roll No: {student.rollNumber}
             </CardDescription>
-            <div className="flex flex-wrap gap-2 pt-2 print:hidden">
-                <Badge variant="secondary">{student.email}</Badge>
+            <div className="flex flex-wrap gap-2 pt-2">
+                <Badge variant="secondary" className="print:hidden">{student.email}</Badge>
                 <Badge variant="outline">{student.gender}</Badge>
                 {student.bloodGroup && <Badge variant="outline">Blood Group: {student.bloodGroup}</Badge>}
             </div>
           </div>
         </CardHeader>
-        <CardContent className="space-y-8 print:p-0">
+        <CardContent className="space-y-8">
             <div>
                 <h3 className="mb-4 text-lg font-semibold text-primary">Personal Information</h3>
                 <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
