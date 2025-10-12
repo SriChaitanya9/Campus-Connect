@@ -69,7 +69,7 @@ export default function StudentProfilePage() {
 
   const [student, setStudent] = useState<Student | undefined>(() => defaultStudents.find((s) => s.id === id));
   const [feeRecord, setFeeRecord] = useState<FeeRecord | undefined>(undefined);
-  const [editableFees, setEditableFees] = useState<Student['fees'] | null>(null);
+  const [editableFees, setEditableFees] = useState<{[key: string]: string}>({});
   
   const [isHostelFeeEnabled, setIsHostelFeeEnabled] = useState(true);
   const [isBusFeeEnabled, setIsBusFeeEnabled] = useState(false);
@@ -89,7 +89,11 @@ export default function StudentProfilePage() {
     if (student) {
       const record = getFeeRecordForStudent(student);
       setFeeRecord(record);
-      setEditableFees(student.fees);
+      setEditableFees({
+          tuition: String(student.fees.tuition),
+          hostel: String(student.fees.hostel),
+          bus: String(student.fees.bus)
+      });
     }
   }, [student]);
 
@@ -123,27 +127,24 @@ export default function StudentProfilePage() {
   };
   
   const handleFeeOptionChange = (feeType: 'hostel' | 'bus', checked: boolean) => {
-    if (!editableFees) return;
+    if (!student) return;
     const updatedFees = {
-        ...editableFees,
+        ...student.fees,
         [feeType === 'hostel' ? 'isHostelOpted' : 'isBusOpted']: checked,
     };
-    setEditableFees(updatedFees);
     handleSaveFeeChanges(updatedFees);
   }
 
   const handleFeeAmountChange = (feeType: 'tuition' | 'hostel' | 'bus', value: string) => {
-      if (!editableFees) return;
+      if (!student) return;
       
-      const newEditableFees = {
-          ...editableFees,
-          [feeType]: value,
-      };
-      setEditableFees(newEditableFees as any); // Keep as string for UI
+      // Update the string state for the UI
+      setEditableFees(prev => ({ ...prev, [feeType]: value }));
 
+      // Prepare the numeric value for saving
       const numericValue = Number(value);
       const updatedFeesForSave = {
-        ...editableFees,
+        ...student.fees,
         [feeType]: isNaN(numericValue) ? 0 : numericValue,
       }
       handleSaveFeeChanges(updatedFeesForSave);
@@ -261,8 +262,8 @@ export default function StudentProfilePage() {
                             <h4 className="font-medium">Fee Amounts & Opt-Ins</h4>
                             <div className="space-y-2">
                                 <FeeEditableItem label="Tuition Fee" value={editableFees.tuition} onChange={(v) => handleFeeAmountChange('tuition', v)} isModuleEnabled={true} icon={<IndianRupee />} />
-                                <FeeEditableItem label="Hostel Fee" value={editableFees.hostel} onChange={(v) => handleFeeAmountChange('hostel', v)} isModuleEnabled={isHostelFeeEnabled} isOptedIn={editableFees.isHostelOpted} onOptInChange={(c) => handleFeeOptionChange('hostel', c)} icon={<BedDouble />} />
-                                <FeeEditableItem label="Bus Fee" value={editableFees.bus} onChange={(v) => handleFeeAmountChange('bus', v)} isModuleEnabled={isBusFeeEnabled} isOptedIn={editableFees.isBusOpted} onOptInChange={(c) => handleFeeOptionChange('bus', c)} icon={<Bus />} />
+                                <FeeEditableItem label="Hostel Fee" value={editableFees.hostel} onChange={(v) => handleFeeAmountChange('hostel', v)} isModuleEnabled={isHostelFeeEnabled} isOptedIn={student.fees.isHostelOpted} onOptInChange={(c) => handleFeeOptionChange('hostel', c)} icon={<BedDouble />} />
+                                <FeeEditableItem label="Bus Fee" value={editableFees.bus} onChange={(v) => handleFeeAmountChange('bus', v)} isModuleEnabled={isBusFeeEnabled} isOptedIn={student.fees.isBusOpted} onOptInChange={(c) => handleFeeOptionChange('bus', c)} icon={<Bus />} />
                             </div>
                             {!isHostelFeeEnabled && !isBusFeeEnabled && <p className="text-xs text-muted-foreground text-center pt-2">Master fee modules for Hostel and Bus are disabled in Billing settings.</p>}
                         </div>
