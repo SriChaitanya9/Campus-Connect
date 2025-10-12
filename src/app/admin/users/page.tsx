@@ -16,7 +16,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, PlusCircle } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, Search, FileDown } from 'lucide-react';
 import { mockTeachers } from '@/lib/mock-data';
 import Image from 'next/image';
 import {
@@ -29,8 +29,16 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
 import { StudentManagement } from './student-management';
+import { useState } from 'react';
+import { Input } from '@/components/ui/input';
 
 export default function ManageUsersPage() {
+  const [teacherSearch, setTeacherSearch] = useState('');
+
+  const filteredTeachers = mockTeachers.filter((teacher) =>
+    teacher.name.toLowerCase().includes(teacherSearch.toLowerCase())
+  );
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -54,6 +62,25 @@ export default function ManageUsersPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
+              <div className="flex items-center gap-4 mb-6">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                  <Input
+                    placeholder="Search teachers..."
+                    className="pl-10"
+                    value={teacherSearch}
+                    onChange={(e) => setTeacherSearch(e.target.value)}
+                  />
+                </div>
+                <Button variant="outline">
+                  <FileDown className="mr-2" />
+                  Export
+                </Button>
+                 <Button>
+                  <PlusCircle className="mr-2" />
+                  Add Teacher
+                </Button>
+              </div>
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -69,7 +96,7 @@ export default function ManageUsersPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {mockTeachers.map((teacher) => (
+                  {filteredTeachers.map((teacher) => (
                     <TableRow key={teacher.id}>
                       <TableCell className="hidden sm:table-cell">
                         <Image
@@ -111,13 +138,10 @@ export default function ManageUsersPage() {
                           <DropdownMenuContent align="end">
                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
                             <DropdownMenuItem>Edit</DropdownMenuItem>
-                            <DropdownMenuItem>Delete</DropdownMenuItem>
+                            <DropdownMenuItem className="text-destructive focus:text-destructive-foreground">Delete</DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem>
                               Reset Password
-                            </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              Change Section
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -126,6 +150,11 @@ export default function ManageUsersPage() {
                   ))}
                 </TableBody>
               </Table>
+                {filteredTeachers.length === 0 && (
+                <div className="text-center text-muted-foreground p-8">
+                    No teachers found.
+                </div>
+                )}
             </CardContent>
           </Card>
         </TabsContent>

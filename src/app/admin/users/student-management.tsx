@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import {
   Card,
   CardContent,
@@ -31,7 +31,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { MoreHorizontal, PlusCircle, Users } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { MoreHorizontal, PlusCircle, Users, Search, FileDown } from 'lucide-react';
 import { mockClasses, mockStudents } from '@/lib/mock-data';
 import Image from 'next/image';
 import type { Student } from '@/lib/types';
@@ -40,6 +41,7 @@ import { ChangeSectionDialog } from './change-section-dialog';
 
 export function StudentManagement() {
   const [students, setStudents] = useState<Student[]>(mockStudents);
+  const [studentSearch, setStudentSearch] = useState('');
   const [isAddStudentDialogOpen, setIsAddStudentDialogOpen] = useState(false);
   const [isChangeSectionDialogOpen, setIsChangeSectionDialogOpen] = useState(false);
   const [selectedClassSection, setSelectedClassSection] = useState<{
@@ -85,6 +87,7 @@ export function StudentManagement() {
         ? { ...s, class: newClass.split(' ')[1], section: newSection } 
         : s
     ));
+    setStudentToMove(null);
   };
 
   const getStudentsByClassAndSection = (
@@ -103,141 +106,241 @@ export function StudentManagement() {
     return classB - classA;
   });
 
+  const filteredStudents = useMemo(() => {
+    if (!studentSearch) return [];
+    return students.filter(s => s.name.toLowerCase().includes(studentSearch.toLowerCase()));
+  }, [studentSearch, students]);
+
+  const renderStudentRow = (student: Student) => (
+    <TableRow key={student.id}>
+      <TableCell className="hidden sm:table-cell">
+        <Image
+          alt="Student avatar"
+          className="aspect-square rounded-md object-cover"
+          height="64"
+          src={student.avatar}
+          width="64"
+          data-ai-hint="person portrait"
+        />
+      </TableCell>
+      <TableCell className="font-medium">
+        {student.name}
+      </TableCell>
+       <TableCell className="hidden md:table-cell">
+        Class {student.class} - {student.section}
+      </TableCell>
+      <TableCell className="hidden md:table-cell">
+        {student.email}
+      </TableCell>
+      <TableCell>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              aria-haspopup="true"
+              size="icon"
+              variant="ghost"
+            >
+              <MoreHorizontal className="h-4 w-4" />
+              <span className="sr-only">
+                Toggle menu
+              </span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuLabel>
+              Actions
+            </DropdownMenuLabel>
+            <DropdownMenuItem>
+              Edit
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => handleOpenChangeSectionDialog(student)}>
+              Change Section
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className="text-destructive focus:text-destructive-foreground"
+              onClick={() => handleDeleteStudent(student.id)}
+            >
+              Delete
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem>
+              Reset Password
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </TableCell>
+    </TableRow>
+  );
+
   return (
     <>
       <Card>
         <CardHeader>
           <CardTitle>Student Roster</CardTitle>
           <CardDescription>
-            Manage student accounts, grouped by class and section.
+            Manage student accounts, either by class or through search.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Accordion type="single" collapsible className="w-full">
-            {sortedClasses.map((classInfo) => (
-              <AccordionItem value={classInfo.name} key={classInfo.name}>
-                <AccordionTrigger className="text-xl font-medium">
-                  <div className="flex items-center gap-3">
-                    <Users className="h-6 w-6" />
-                    {classInfo.name}
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent className="pl-4">
-                  <Accordion type="single" collapsible className="w-full">
-                    {classInfo.sections.map((section) => {
-                      const sectionStudents = getStudentsByClassAndSection(
-                        classInfo.name,
-                        section
-                      );
-                      return (
-                        <AccordionItem value={section} key={section}>
-                          <AccordionTrigger className="text-lg">
-                            Section {section} ({sectionStudents.length} students)
-                          </AccordionTrigger>
-                          <AccordionContent>
-                            <div className="flex justify-end mb-4">
-                              <Button
-                                size="sm"
-                                onClick={() =>
-                                  handleOpenAddStudentDialog(
-                                    classInfo.name,
-                                    section
-                                  )
-                                }
-                              >
-                                <PlusCircle className="mr-2 h-4 w-4" />
-                                Add Student to Section {section}
-                              </Button>
-                            </div>
-                            <Table>
-                              <TableHeader>
-                                <TableRow>
-                                  <TableHead className="hidden w-[100px] sm:table-cell">
-                                    <span className="sr-only">Image</span>
-                                  </TableHead>
-                                  <TableHead>Name</TableHead>
-                                  <TableHead className="hidden md:table-cell">
-                                    Email
-                                  </TableHead>
-                                  <TableHead>
-                                    <span className="sr-only">Actions</span>
-                                  </TableHead>
-                                </TableRow>
-                              </TableHeader>
-                              <TableBody>
-                                {sectionStudents.map((student) => (
-                                  <TableRow key={student.id}>
-                                    <TableCell className="hidden sm:table-cell">
-                                      <Image
-                                        alt="Student avatar"
-                                        className="aspect-square rounded-md object-cover"
-                                        height="64"
-                                        src={student.avatar}
-                                        width="64"
-                                        data-ai-hint="person portrait"
-                                      />
-                                    </TableCell>
-                                    <TableCell className="font-medium">
-                                      {student.name}
-                                    </TableCell>
-                                    <TableCell className="hidden md:table-cell">
-                                      {student.email}
-                                    </TableCell>
-                                    <TableCell>
-                                      <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                          <Button
-                                            aria-haspopup="true"
-                                            size="icon"
-                                            variant="ghost"
-                                          >
-                                            <MoreHorizontal className="h-4 w-4" />
-                                            <span className="sr-only">
-                                              Toggle menu
-                                            </span>
-                                          </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end">
-                                          <DropdownMenuLabel>
-                                            Actions
-                                          </DropdownMenuLabel>
-                                          <DropdownMenuItem>
-                                            Edit
-                                          </DropdownMenuItem>
-                                          <DropdownMenuItem onClick={() => handleOpenChangeSectionDialog(student)}>
-                                            Change Section
-                                          </DropdownMenuItem>
-                                          <DropdownMenuItem
-                                            className="text-destructive focus:text-destructive-foreground"
-                                            onClick={() => handleDeleteStudent(student.id)}
-                                          >
-                                            Delete
-                                          </DropdownMenuItem>
-                                          <DropdownMenuSeparator />
-                                          <DropdownMenuItem>
-                                            Reset Password
-                                          </DropdownMenuItem>
-                                        </DropdownMenuContent>
-                                      </DropdownMenu>
-                                    </TableCell>
-                                  </TableRow>
-                                ))}
-                              </TableBody>
-                            </Table>
-                            {sectionStudents.length === 0 && (
-                              <div className="text-center text-muted-foreground p-8">
-                                No students in this section yet.
+          <div className="flex items-center gap-4 mb-6">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Input
+                placeholder="Search all students..."
+                className="pl-10"
+                value={studentSearch}
+                onChange={(e) => setStudentSearch(e.target.value)}
+              />
+            </div>
+            <Button variant="outline">
+              <FileDown className="mr-2" />
+              Export All
+            </Button>
+          </div>
+
+          {studentSearch ? (
+            <>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="hidden w-[100px] sm:table-cell">Image</TableHead>
+                    <TableHead>Name</TableHead>
+                    <TableHead className="hidden md:table-cell">Class</TableHead>
+                    <TableHead className="hidden md:table-cell">Email</TableHead>
+                    <TableHead><span className="sr-only">Actions</span></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredStudents.map(renderStudentRow)}
+                </TableBody>
+              </Table>
+              {filteredStudents.length === 0 && (
+                <div className="text-center text-muted-foreground p-8">
+                  No students found matching your search.
+                </div>
+              )}
+            </>
+          ) : (
+            <Accordion type="single" collapsible className="w-full">
+              {sortedClasses.map((classInfo) => (
+                <AccordionItem value={classInfo.name} key={classInfo.name}>
+                  <AccordionTrigger className="text-xl font-medium">
+                    <div className="flex items-center gap-3">
+                      <Users className="h-6 w-6" />
+                      {classInfo.name}
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent className="pl-4">
+                    <Accordion type="single" collapsible className="w-full">
+                      {classInfo.sections.map((section) => {
+                        const sectionStudents = getStudentsByClassAndSection(
+                          classInfo.name,
+                          section
+                        );
+                        return (
+                          <AccordionItem value={section} key={section}>
+                            <AccordionTrigger className="text-lg">
+                              Section {section} ({sectionStudents.length} students)
+                            </AccordionTrigger>
+                            <AccordionContent>
+                              <div className="flex justify-end mb-4">
+                                <Button
+                                  size="sm"
+                                  onClick={() =>
+                                    handleOpenAddStudentDialog(
+                                      classInfo.name,
+                                      section
+                                    )
+                                  }
+                                >
+                                  <PlusCircle className="mr-2 h-4 w-4" />
+                                  Add Student to Section {section}
+                                </Button>
                               </div>
-                            )}
-                          </AccordionContent>
-                        </AccordionItem>
-                      );
-                    })}
-                  </Accordion>
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+                              <Table>
+                                <TableHeader>
+                                  <TableRow>
+                                    <TableHead className="hidden w-[100px] sm:table-cell">Image</TableHead>
+                                    <TableHead>Name</TableHead>
+                                    <TableHead className="hidden md:table-cell">Email</TableHead>
+                                    <TableHead><span className="sr-only">Actions</span></TableHead>
+                                  </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                  {sectionStudents.map((student) => (
+                                    <TableRow key={student.id}>
+                                      <TableCell className="hidden sm:table-cell">
+                                        <Image
+                                          alt="Student avatar"
+                                          className="aspect-square rounded-md object-cover"
+                                          height="64"
+                                          src={student.avatar}
+                                          width="64"
+                                          data-ai-hint="person portrait"
+                                        />
+                                      </TableCell>
+                                      <TableCell className="font-medium">
+                                        {student.name}
+                                      </TableCell>
+                                      <TableCell className="hidden md:table-cell">
+                                        {student.email}
+                                      </TableCell>
+                                      <TableCell>
+                                        <DropdownMenu>
+                                          <DropdownMenuTrigger asChild>
+                                            <Button
+                                              aria-haspopup="true"
+                                              size="icon"
+                                              variant="ghost"
+                                            >
+                                              <MoreHorizontal className="h-4 w-4" />
+                                              <span className="sr-only">
+                                                Toggle menu
+                                              </span>
+                                            </Button>
+                                          </DropdownMenuTrigger>
+                                          <DropdownMenuContent align="end">
+                                            <DropdownMenuLabel>
+                                              Actions
+                                            </DropdownMenuLabel>
+                                            <DropdownMenuItem>
+                                              Edit
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem onClick={() => handleOpenChangeSectionDialog(student)}>
+                                              Change Section
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem
+                                              className="text-destructive focus:text-destructive-foreground"
+                                              onClick={() => handleDeleteStudent(student.id)}
+                                            >
+                                              Delete
+                                            </DropdownMenuItem>
+                                            <DropdownMenuSeparator />
+                                            <DropdownMenuItem>
+                                              Reset Password
+                                            </DropdownMenuItem>
+                                          </DropdownMenuContent>
+                                        </DropdownMenu>
+                                      </TableCell>
+                                    </TableRow>
+                                  ))}
+                                </TableBody>
+                              </Table>
+                              {sectionStudents.length === 0 && (
+                                <div className="text-center text-muted-foreground p-8">
+                                  No students in this section yet.
+                                </div>
+                              )}
+                            </AccordionContent>
+                          </AccordionItem>
+                        );
+                      })}
+                    </Accordion>
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          )}
         </CardContent>
       </Card>
       <AddStudentDialog
