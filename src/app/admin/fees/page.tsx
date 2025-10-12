@@ -7,13 +7,14 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, IndianRupee, PieChart, BellRing } from 'lucide-react';
+import Link from 'next/link';
 
 const feeFeatures = [
   {
     title: 'Fee Collection',
     description: 'Record and track payments from students.',
     icon: <IndianRupee className="h-8 w-8 text-primary" />,
-    href: '#',
+    href: '/admin/fees/collection',
   },
   {
     title: 'Outstanding Dues',
@@ -48,9 +49,11 @@ export default function FeesPage() {
               {feature.icon}
             </CardHeader>
             <CardContent>
-              <Button>
-                <span>Go to {feature.title.split(' ')[0]}</span>
-                <ArrowRight className="ml-2" />
+              <Button asChild>
+                <Link href={feature.href}>
+                  <span>Go to {feature.title.split(' ')[0]}</span>
+                  <ArrowRight className="ml-2" />
+                </Link>
               </Button>
             </CardContent>
           </Card>

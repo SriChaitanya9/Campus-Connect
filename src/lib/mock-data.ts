@@ -1,5 +1,6 @@
 
-import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord, Staff } from './types';
+
+import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord, Staff, FeeRecord } from './types';
 
 export let mockStudents: Student[] = [
   { 
@@ -213,7 +214,32 @@ export const mockQuizzes: Quiz[] = [
 ];
 
 export const mockClasses = [
+    { name: 'Class 8', sections: ['A'] },
     { name: 'Class 9', sections: ['A', 'B'] },
     { name: 'Class 10', sections: ['A', 'B', 'C'] },
-    { name: 'Class 8', sections: ['A'] },
 ];
+
+export let mockFeeRecords: FeeRecord[] = mockStudents.map((student, index) => {
+    const totalFees = 50000;
+    let paid = 0;
+    let status: 'Paid' | 'Pending' | 'Overdue' = 'Pending';
+    if(index % 3 === 0) {
+        paid = totalFees;
+        status = 'Paid';
+    } else if (index % 3 === 1) {
+        paid = totalFees / 2;
+        status = 'Pending';
+    } else {
+        paid = 20000;
+        status = 'Overdue'
+    }
+
+    return {
+        studentId: student.id,
+        totalFees,
+        paid,
+        balance: totalFees - paid,
+        status,
+        dueDate: '2024-11-30'
+    }
+});

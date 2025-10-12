@@ -3,6 +3,7 @@
 
 
 
+
 export type Student = {
   id: string;
   rollNumber: string;
@@ -66,6 +67,15 @@ export type Staff = {
   dateOfJoining: string;
   salary: number;
   address: string;
+};
+
+export type FeeRecord = {
+    studentId: string;
+    totalFees: number;
+    paid: number;
+    balance: number;
+    status: 'Paid' | 'Pending' | 'Overdue';
+    dueDate: string;
 };
 
 export type Notice = {
