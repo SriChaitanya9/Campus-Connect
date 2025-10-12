@@ -81,6 +81,7 @@ export function StudentManagement() {
   
   const handleDeleteStudent = (studentId: string) => {
     setStudents((prevStudents) => prevStudents.filter(s => s.id !== studentId));
+    toast({ title: 'Student Deleted', description: 'The student has been removed from the roster.' });
   };
 
   const handleSectionChange = (studentId: string, newClass: string, newSection: string) => {
@@ -90,6 +91,7 @@ export function StudentManagement() {
         : s
     ));
     setStudentToMove(null);
+    toast({ title: 'Student Moved', description: `The student has been moved to ${newClass}, Section ${newSection}.` });
   };
 
   const handleExport = (
@@ -253,27 +255,29 @@ export function StudentManagement() {
             <Accordion type="single" collapsible className="w-full">
               {sortedClasses.map((classInfo) => (
                 <AccordionItem value={classInfo.name} key={classInfo.name}>
-                  <AccordionTrigger className="text-xl font-medium hover:no-underline">
-                    <div className="flex items-center gap-3 w-full">
-                      <Users className="h-6 w-6" />
-                      <span className="flex-1 text-left">{classInfo.name}</span>
-                       <Button
-                        variant="ghost"
-                        size="sm"
-                        className="mr-4"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleExport('class', {
-                            className: classInfo.name,
-                            students: getStudentsByClass(classInfo.name),
-                          });
-                        }}
-                       >
-                        <FileDown className="mr-2 h-4 w-4" />
-                        Export Class
-                      </Button>
-                    </div>
-                  </AccordionTrigger>
+                  <div className="flex items-center w-full">
+                    <AccordionTrigger className="flex-1 text-xl font-medium hover:no-underline">
+                      <div className="flex items-center gap-3">
+                        <Users className="h-6 w-6" />
+                        <span>{classInfo.name}</span>
+                      </div>
+                    </AccordionTrigger>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="mr-4"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleExport('class', {
+                          className: classInfo.name,
+                          students: getStudentsByClass(classInfo.name),
+                        });
+                      }}
+                    >
+                      <FileDown className="mr-2 h-4 w-4" />
+                      Export Class
+                    </Button>
+                  </div>
                   <AccordionContent className="pl-4">
                     <Accordion type="single" collapsible className="w-full">
                       {classInfo.sections.map((section) => {
