@@ -15,7 +15,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
-import { Printer, ArrowLeft, Camera, Wallet, Bus, BedDouble, Save, IndianRupee } from 'lucide-react';
+import { Printer, ArrowLeft, Camera, Wallet, Bus, BedDouble, IndianRupee } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import type { Student, FeeRecord } from '@/lib/types';
@@ -67,10 +67,7 @@ export default function StudentProfilePage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  // The student state from the mock data list
   const [student, setStudent] = useState<Student | undefined>(() => defaultStudents.find((s) => s.id === id));
-  // A local copy of the student's fees for editing, to avoid changing the main state until saved
-  const [editableFees, setEditableFees] = useState(student?.fees);
   const [feeRecord, setFeeRecord] = useState<FeeRecord | undefined>(undefined);
   
   const [isHostelFeeEnabled, setIsHostelFeeEnabled] = useState(true);
@@ -91,7 +88,6 @@ export default function StudentProfilePage() {
     if (student) {
       const record = getFeeRecordForStudent(student);
       setFeeRecord(record);
-      setEditableFees(student.fees); // Sync editable fees when student data changes
     }
   }, [student]);
 
@@ -101,6 +97,19 @@ export default function StudentProfilePage() {
           defaultStudents[studentIndex] = updatedStudent;
       }
   };
+  
+  const handleSaveFeeChanges = (updatedFees: Student['fees']) => {
+      if (!student) return;
+
+      const updatedStudent: Student = { ...student, fees: updatedFees };
+      setStudent(updatedStudent);
+      updateStudentInMasterList(updatedStudent);
+
+      toast({
+          title: 'Fee Structure Saved',
+          description: `The fee structure for ${student.name} has been updated.`
+      });
+  }
 
   const handlePhotoChange = () => {
     if (!student) return;
@@ -112,44 +121,32 @@ export default function StudentProfilePage() {
   };
   
   const handleFeeOptionChange = (feeType: 'hostel' | 'bus', checked: boolean) => {
-    if (!student || !editableFees) return;
-
-    const updatedEditableFees = {
-        ...editableFees,
+    if (!student) return;
+    const updatedFees = {
+        ...student.fees,
         [feeType === 'hostel' ? 'isHostelOpted' : 'isBusOpted']: checked,
     };
-    setEditableFees(updatedEditableFees);
+    handleSaveFeeChanges(updatedFees);
   }
 
   const handleFeeAmountChange = (feeType: 'tuition' | 'hostel' | 'bus', value: number) => {
-      if (!editableFees) return;
-      setEditableFees({
-          ...editableFees,
+      if (!student) return;
+      const updatedFees = {
+          ...student.fees,
           [feeType]: value,
-      });
+      };
+      handleSaveFeeChanges(updatedFees);
   };
 
-  const handleSaveFeeChanges = () => {
-      if (!student || !editableFees) return;
-
-      const updatedStudent: Student = { ...student, fees: editableFees };
-      setStudent(updatedStudent);
-      updateStudentInMasterList(updatedStudent);
-
-      toast({
-          title: 'Fee Structure Saved',
-          description: `The fee structure for ${student.name} has been updated.`
-      });
-  }
-
-
-  if (!student || !editableFees) {
+  if (!student) {
     return (
       <div className="flex h-full items-center justify-center">
         <p>Student not found.</p>
       </div>
     );
   }
+
+  const editableFees = student.fees;
 
   return (
     <div className="space-y-6">
@@ -233,7 +230,7 @@ export default function StudentProfilePage() {
                                <Wallet className="h-6 w-6 text-primary"/>
                                <div>
                                 <CardTitle>Fee Structure &amp; Settings</CardTitle>
-                                <CardDescription>Set optional fees and customize amounts for this student.</CardDescription>
+                                <CardDescription>Set optional fees and customize amounts for this student. Changes are saved automatically.</CardDescription>
                                </div>
                             </div>
                              {feeRecord && (
@@ -279,12 +276,6 @@ export default function StudentProfilePage() {
                         )}
 
                     </CardContent>
-                    <CardFooter className="border-t px-6 py-4 print:hidden">
-                        <Button onClick={handleSaveFeeChanges}>
-                            <Save className="mr-2" />
-                            Save Fee Changes
-                        </Button>
-                    </CardFooter>
                 </Card>
             </div>
 
@@ -294,3 +285,5 @@ export default function StudentProfilePage() {
     </div>
   );
 }
+
+    
