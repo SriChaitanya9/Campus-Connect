@@ -45,6 +45,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { BulkChangeSectionDialog } from './bulk-change-section-dialog';
 import { AddClassDialog, AddClassFormValues } from './add-class-dialog';
 import { AddSectionDialog, AddSectionFormValues } from './add-section-dialog';
+import { useRouter } from 'next/navigation';
 
 export function StudentManagement() {
   const [students, setStudents] = useState<Student[]>(defaultStudents);
@@ -64,6 +65,8 @@ export function StudentManagement() {
   const [studentToEdit, setStudentToEdit] = useState<Student | null>(null);
   const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>([]);
   const { toast } = useToast();
+  const router = useRouter();
+
 
   const activeStudents = useMemo(() => {
     if (studentSearch) {
@@ -323,9 +326,12 @@ export function StudentManagement() {
   };
   
   const renderStudentRow = (student: Student, isBulk: boolean) => (
-    <TableRow key={student.id} data-state={selectedStudentIds.includes(student.id) ? 'selected' : ''}>
+    <TableRow 
+        key={student.id} 
+        data-state={selectedStudentIds.includes(student.id) ? 'selected' : ''}
+    >
       {isBulk && (
-        <TableCell className="p-2">
+        <TableCell className="p-2" onClick={(e) => e.stopPropagation()}>
           <Checkbox
             checked={selectedStudentIds.includes(student.id)}
             onCheckedChange={() => {
@@ -340,36 +346,42 @@ export function StudentManagement() {
         </TableCell>
       )}
       <TableCell className="p-2 hidden sm:table-cell">
-        <div className="relative group w-16 h-16">
+        <Link href={`/admin/users/${student.id}`} className="block relative group w-16 h-16">
             <Image
-            alt="Student avatar"
-            className="aspect-square rounded-md object-cover"
-            height="64"
-            src={student.avatar}
-            width="64"
-            data-ai-hint="person portrait"
+                alt="Student avatar"
+                className="aspect-square rounded-md object-cover"
+                height="64"
+                src={student.avatar}
+                width="64"
+                data-ai-hint="person portrait"
             />
             <Button
                 variant="outline"
                 size="icon"
                 className="absolute inset-0 m-auto h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 transition-opacity bg-background/70 hover:bg-background"
-                onClick={() => handlePhotoChange(student.id)}
+                onClick={(e) => { e.preventDefault(); e.stopPropagation(); handlePhotoChange(student.id); }}
             >
                 <Camera className="h-4 w-4" />
                 <span className="sr-only">Change Photo</span>
             </Button>
-        </div>
+        </Link>
       </TableCell>
       <TableCell className="font-medium p-2">
-        {student.firstName} {student.lastName}
+        <Link href={`/admin/users/${student.id}`} className="hover:underline">
+            {student.firstName} {student.lastName}
+        </Link>
       </TableCell>
       <TableCell className="hidden md:table-cell p-2">
-        Class {student.class} - {student.section}
+        <Link href={`/admin/users/${student.id}`} className="hover:underline">
+          Class {student.class} - {student.section}
+        </Link>
       </TableCell>
       <TableCell className="hidden md:table-cell p-2">
-        {student.email}
+         <Link href={`/admin/users/${student.id}`} className="hover:underline">
+            {student.email}
+         </Link>
       </TableCell>
-      <TableCell className="p-2">
+      <TableCell className="p-2 text-right" onClick={(e) => e.stopPropagation()}>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -503,7 +515,7 @@ export function StudentManagement() {
                     <TableHead className="p-2">Name</TableHead>
                     <TableHead className="hidden md:table-cell p-2">Class</TableHead>
                     <TableHead className="hidden md:table-cell p-2">Email</TableHead>
-                    <TableHead className="p-2"><span className="sr-only">Actions</span></TableHead>
+                    <TableHead className="p-2 text-right"><span className="sr-only">Actions</span></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -616,8 +628,9 @@ export function StudentManagement() {
                                     </TableHead>
                                     <TableHead className="hidden w-[100px] sm:table-cell p-2">Image</TableHead>
                                     <TableHead className="p-2">Name</TableHead>
+                                    <TableHead className="hidden md:table-cell p-2">Class</TableHead>
                                     <TableHead className="hidden md:table-cell p-2">Email</TableHead>
-                                    <TableHead className="p-2"><span className="sr-only">Actions</span></TableHead>
+                                    <TableHead className="p-2 text-right"><span className="sr-only">Actions</span></TableHead>
                                   </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -680,3 +693,5 @@ export function StudentManagement() {
     </>
   );
 }
+
+    
