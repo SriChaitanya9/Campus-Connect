@@ -14,7 +14,7 @@ import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 
 const planDetails = {
@@ -58,14 +58,14 @@ export default function BillingPage() {
   
   // In a real app, you'd fetch this from a user settings/context API.
   // Here, we use localStorage to persist the setting on the client side.
-  useState(() => {
+  useEffect(() => {
     const savedSettings = localStorage.getItem('feeSettings');
     if (savedSettings) {
       const { isHostelFeeEnabled, isBusFeeEnabled } = JSON.parse(savedSettings);
       setIsHostelFeeEnabled(isHostelFeeEnabled);
       setIsBusFeeEnabled(isBusFeeEnabled);
     }
-  });
+  }, []);
 
 
   return (
@@ -112,7 +112,7 @@ export default function BillingPage() {
                     <Button variant="outline" className="w-full sm:w-auto">Manage Billing</Button>
                 </CardFooter>
             </Card>
-
+            
             <Card>
                 <CardHeader>
                     <CardTitle>Usage this month</CardTitle>
