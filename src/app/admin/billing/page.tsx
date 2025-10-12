@@ -76,7 +76,7 @@ export default function BillingPage() {
       </p>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+        <div className="lg:col-span-2 space-y-8">
             <Card className="bg-primary/5 border-primary/20">
                 <CardHeader>
                     <div className="flex justify-between items-start">
@@ -112,9 +112,7 @@ export default function BillingPage() {
                     <Button variant="outline" className="w-full sm:w-auto">Manage Billing</Button>
                 </CardFooter>
             </Card>
-        </div>
 
-        <div className="space-y-6">
             <Card>
                 <CardHeader>
                     <CardTitle>Usage this month</CardTitle>
@@ -135,7 +133,9 @@ export default function BillingPage() {
                     ))}
                 </CardContent>
             </Card>
+        </div>
 
+        <div className="space-y-6">
              {isMasterAdmin && (
               <Card>
                 <CardHeader>
