@@ -52,7 +52,7 @@ export type Admin = {
 
 export type Staff = {
   id: string;
-  name: string;
+  name:string;
   firstName: string;
   lastName: string;
   avatar: string;
@@ -68,13 +68,22 @@ export type Payment = {
   amount: number;
   date: string;
   method: 'Cash' | 'Card' | 'Online';
+  for: FeeHead['name'];
+}
+
+export type FeeHead = {
+    name: 'Tuition' | 'Hostel Fee' | 'Bus Fee';
+    total: number;
+    paid: number;
+    balance: number;
 }
 
 export type FeeRecord = {
     studentId: string;
     totalFees: number;
-    paid: number;
-    balance: number;
+    totalPaid: number;
+    totalBalance: number;
+    feeBreakdown: FeeHead[];
     status: 'Paid' | 'Pending' | 'Overdue';
     dueDate: string;
     paymentHistory: Payment[];

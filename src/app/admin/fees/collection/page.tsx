@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
@@ -34,7 +32,7 @@ import { Input } from '@/components/ui/input';
 import { Search, Filter, FileDown, Printer, History, ArrowUpDown } from 'lucide-react';
 import { mockStudents, mockFeeRecords as defaultFeeRecords } from '@/lib/mock-data';
 import { Badge } from '@/components/ui/badge';
-import type { Student, FeeRecord, Payment } from '@/lib/types';
+import type { Student, FeeRecord, Payment, FeeHead } from '@/lib/types';
 import { RecordPaymentDialog } from '../record-payment-dialog';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
@@ -44,8 +42,12 @@ type FeeStatus = 'Paid' | 'Pending' | 'Overdue';
 type SortKey = 'name' | 'balance' | 'status' | null;
 type SortDirection = 'asc' | 'desc';
 
+// Mock values that would come from a settings context/API in a real app
+const isHostelFeeEnabled = true;
+const isBusFeeEnabled = false;
+
 const getFeeStatus = (record: Omit<FeeRecord, 'status'>): FeeStatus => {
-  if (record.balance <= 0) {
+  if (record.totalBalance <= 0) {
     return 'Paid';
   }
   const today = new Date();
@@ -114,8 +116,8 @@ export default function FeeCollectionPage() {
             compareB = b.student.name;
             break;
           case 'balance':
-            compareA = a.feeRecord.balance;
-            compareB = b.feeRecord.balance;
+            compareA = a.feeRecord.totalBalance;
+            compareB = b.feeRecord.totalBalance;
             break;
           case 'status':
             compareA = statusOrder[a.feeRecord.status];
@@ -140,7 +142,7 @@ export default function FeeCollectionPage() {
 
   const handleOpenPaymentDialog = (student: Student) => {
     const feeRecord = getFeeRecord(student.id);
-    if(feeRecord && feeRecord.balance > 0) {
+    if(feeRecord && feeRecord.totalBalance > 0) {
       setSelectedStudent({ student, feeRecord });
       setIsPaymentDialogOpen(true);
     }
@@ -158,12 +160,22 @@ export default function FeeCollectionPage() {
     setFeeRecords(prevRecords => 
       prevRecords.map(record => {
         if (record.studentId === studentId) {
-          const newPaid = record.paid + payment.amount;
-          const newBalance = record.totalFees - newPaid;
+          const newBreakdown = record.feeBreakdown.map(head => {
+            if (head.name === payment.for) {
+              const newPaid = head.paid + payment.amount;
+              return { ...head, paid: newPaid, balance: head.total - newPaid };
+            }
+            return head;
+          });
+          
+          const newTotalPaid = newBreakdown.reduce((acc, head) => acc + head.paid, 0);
+          const newTotalBalance = record.totalFees - newTotalPaid;
+
           const updatedRecord = {
             ...record,
-            paid: newPaid,
-            balance: newBalance,
+            feeBreakdown: newBreakdown,
+            totalPaid: newTotalPaid,
+            totalBalance: newTotalBalance,
             paymentHistory: [...record.paymentHistory, payment],
           };
           return {
@@ -176,36 +188,56 @@ export default function FeeCollectionPage() {
     );
   };
   
-    const handlePaymentReverted = (studentId: string, payment: Payment) => {
+  const handlePaymentReverted = (studentId: string, payment: Payment) => {
     setFeeRecords(prevRecords =>
       prevRecords.map(record => {
         if (record.studentId === studentId) {
-          const newPaid = record.paid - payment.amount;
-          const newBalance = record.balance + payment.amount;
-          const updatedRecord = {
-            ...record,
-            paid: newPaid,
-            balance: newBalance,
-            paymentHistory: record.paymentHistory.filter(p => p.id !== payment.id),
-          };
-          return {
-            ...updatedRecord,
-            status: getFeeStatus(updatedRecord),
-          };
+            const newBreakdown = record.feeBreakdown.map(head => {
+                if (head.name === payment.for) {
+                    const newPaid = head.paid - payment.amount;
+                    return { ...head, paid: newPaid, balance: head.total - newPaid };
+                }
+                return head;
+            });
+            const newTotalPaid = newBreakdown.reduce((acc, head) => acc + head.paid, 0);
+            const newTotalBalance = record.totalFees - newTotalPaid;
+            
+            const updatedRecord = {
+                ...record,
+                feeBreakdown: newBreakdown,
+                totalPaid: newTotalPaid,
+                totalBalance: newTotalBalance,
+                paymentHistory: record.paymentHistory.filter(p => p.id !== payment.id),
+            };
+
+            return {
+                ...updatedRecord,
+                status: getFeeStatus(updatedRecord),
+            };
         }
         return record;
       })
     );
 
-    // Also update selected student if it's the one being changed
     if (selectedStudent?.student.id === studentId) {
-        const feeRecord = feeRecords.find(r => r.studentId === studentId);
-        if (feeRecord) {
+       const feeRecord = feeRecords.find(r => r.studentId === studentId);
+       if (feeRecord) {
+            const newBreakdown = feeRecord.feeBreakdown.map(head => {
+                if (head.name === payment.for) {
+                    const newPaid = head.paid - payment.amount;
+                    return { ...head, paid: newPaid, balance: head.total - newPaid };
+                }
+                return head;
+            });
+            const newTotalPaid = newBreakdown.reduce((acc, head) => acc + head.paid, 0);
+            const newTotalBalance = feeRecord.totalFees - newTotalPaid;
+            
             const updatedFeeRecord = {
                 ...feeRecord,
-                paid: feeRecord.paid - payment.amount,
-                balance: feeRecord.balance + payment.amount,
-                paymentHistory: feeRecord.paymentHistory.filter(p => p.id !== payment.id)
+                feeBreakdown: newBreakdown,
+                totalPaid: newTotalPaid,
+                totalBalance: newTotalBalance,
+                paymentHistory: feeRecord.paymentHistory.filter(p => p.id !== payment.id),
             };
             setSelectedStudent({
                 student: selectedStudent.student,
@@ -214,8 +246,9 @@ export default function FeeCollectionPage() {
                     status: getFeeStatus(updatedFeeRecord)
                 }
             })
-        }
+       }
     }
+
 
     toast({
       title: 'Payment Reverted',
@@ -311,10 +344,10 @@ export default function FeeCollectionPage() {
               <TableRow>
                 <TableHead>Roll No.</TableHead>
                 <SortableHeader sortKey="name">Student Name</SortableHeader>
-                <TableHead>Class</TableHead>
-                <TableHead>Total Fees</TableHead>
-                <TableHead>Amount Paid</TableHead>
-                <SortableHeader sortKey="balance">Balance</SortableHeader>
+                <TableHead>Tuition</TableHead>
+                {isHostelFeeEnabled && <TableHead>Hostel</TableHead>}
+                {isBusFeeEnabled && <TableHead>Bus</TableHead>}
+                <SortableHeader sortKey="balance">Total Balance</SortableHeader>
                 <TableHead>Due Date</TableHead>
                 <SortableHeader sortKey="status">Status</SortableHeader>
                 <TableHead className="text-right">Actions</TableHead>
@@ -323,16 +356,17 @@ export default function FeeCollectionPage() {
             <TableBody>
               {sortedAndFilteredStudentsWithFees.map(({ student, feeRecord }) => {
                   const lastPayment = feeRecord.paymentHistory[feeRecord.paymentHistory.length - 1];
-                  const receiptUrl = lastPayment ? `/admin/fees/receipt?studentName=${encodeURIComponent(student.name)}&studentClass=${encodeURIComponent(`Class ${student.class} - ${student.section}`)}&amount=${lastPayment.amount}&date=${encodeURIComponent(lastPayment.date)}&id=${lastPayment.id}` : '';
+                  const receiptUrl = lastPayment ? `/admin/fees/receipt?studentName=${encodeURIComponent(student.name)}&studentClass=${encodeURIComponent(`Class ${student.class} - ${student.section}`)}&amount=${lastPayment.amount}&date=${encodeURIComponent(lastPayment.date)}&id=${lastPayment.id}&for=${encodeURIComponent(lastPayment.for)}` : '';
+                  const findBalance = (name: FeeHead['name']) => feeRecord.feeBreakdown.find(f => f.name === name)?.balance ?? '-';
 
                   return (
                     <TableRow key={student.id}>
                       <TableCell>{student.rollNumber}</TableCell>
                       <TableCell className="font-medium">{student.name}</TableCell>
-                      <TableCell>Class {student.class} - {student.section}</TableCell>
-                      <TableCell>₹{feeRecord.totalFees.toLocaleString()}</TableCell>
-                      <TableCell>₹{feeRecord.paid.toLocaleString()}</TableCell>
-                      <TableCell>₹{feeRecord.balance.toLocaleString()}</TableCell>
+                      <TableCell>₹{findBalance('Tuition').toLocaleString()}</TableCell>
+                      {isHostelFeeEnabled && <TableCell>₹{findBalance('Hostel Fee').toLocaleString()}</TableCell>}
+                      {isBusFeeEnabled && <TableCell>₹{findBalance('Bus Fee').toLocaleString()}</TableCell>}
+                      <TableCell>₹{feeRecord.totalBalance.toLocaleString()}</TableCell>
                       <TableCell>{new Date(feeRecord.dueDate).toLocaleDateString()}</TableCell>
                       <TableCell>
                         <Badge
@@ -404,5 +438,3 @@ export default function FeeCollectionPage() {
     </>
   );
 }
-
-    

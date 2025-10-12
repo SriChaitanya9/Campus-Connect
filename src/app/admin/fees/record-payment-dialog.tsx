@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import type { Student, FeeRecord, Payment } from '@/lib/types';
+import type { Student, FeeRecord, Payment, FeeHead } from '@/lib/types';
 import { IndianRupee, CheckCircle, Printer } from 'lucide-react';
 import Link from 'next/link';
 import {
@@ -41,6 +41,7 @@ export function RecordPaymentDialog({
 }: RecordPaymentDialogProps) {
   const [amount, setAmount] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<Payment['method']>('Cash');
+  const [paymentFor, setPaymentFor] = useState<FeeHead['name'] | ''>('');
   const [paymentSuccessful, setPaymentSuccessful] = useState(false);
   const [lastPayment, setLastPayment] = useState<Payment | null>(null);
   const { toast } = useToast();
@@ -52,24 +53,53 @@ export function RecordPaymentDialog({
         setAmount('');
         setLastPayment(null);
         setPaymentMethod('Cash');
+        setPaymentFor('');
     }, 300);
   }
 
+  const outstandingFeeHeads = feeRecord?.feeBreakdown.filter(f => f.balance > 0) || [];
+
   useEffect(() => {
-    if (isOpen && !paymentSuccessful && feeRecord) {
-      setAmount(String(feeRecord.balance));
+    if (isOpen && !paymentSuccessful) {
+      if(outstandingFeeHeads.length > 0) {
+        const firstOutstanding = outstandingFeeHeads[0];
+        setPaymentFor(firstOutstanding.name);
+        setAmount(String(firstOutstanding.balance));
+      } else {
+        setAmount(String(feeRecord?.totalBalance || ''));
+      }
     }
   }, [isOpen, feeRecord, paymentSuccessful]);
+  
+  useEffect(() => {
+      if(paymentFor) {
+          const selectedFee = feeRecord?.feeBreakdown.find(f => f.name === paymentFor);
+          if (selectedFee) {
+              setAmount(String(selectedFee.balance));
+          }
+      }
+  }, [paymentFor, feeRecord]);
+
 
   const handleSubmit = () => {
-    if (!student || !feeRecord) return;
+    if (!student || !feeRecord || !paymentFor) return;
     
+    const selectedFee = feeRecord.feeBreakdown.find(f => f.name === paymentFor);
+    if (!selectedFee) {
+      toast({
+        variant: 'destructive',
+        title: 'Invalid Fee Category',
+        description: `Please select a fee category to pay.`,
+      });
+      return;
+    }
+
     const paymentAmount = parseFloat(amount);
-    if (isNaN(paymentAmount) || paymentAmount <= 0 || paymentAmount > feeRecord.balance) {
+    if (isNaN(paymentAmount) || paymentAmount <= 0 || paymentAmount > selectedFee.balance) {
       toast({
         variant: 'destructive',
         title: 'Invalid Amount',
-        description: `Please enter a valid amount between 1 and ${feeRecord.balance}.`,
+        description: `Please enter a valid amount for ${selectedFee.name}, up to ₹${selectedFee.balance.toLocaleString()}.`,
       });
       return;
     }
@@ -79,6 +109,7 @@ export function RecordPaymentDialog({
       date: new Date().toISOString(),
       id: `TRX${Date.now()}`,
       method: paymentMethod,
+      for: paymentFor,
     }
 
     onPaymentRecorded(student.id, paymentDetails);
@@ -87,13 +118,13 @@ export function RecordPaymentDialog({
     
     toast({
       title: 'Payment Recorded',
-      description: `₹${paymentAmount} recorded for ${student.name}.`,
+      description: `₹${paymentAmount} recorded for ${student.name} towards ${paymentFor}.`,
     });
   };
 
   if (!student || !feeRecord) return null;
 
-  const receiptUrl = lastPayment ? `/admin/fees/receipt?studentName=${encodeURIComponent(student.name)}&studentClass=${encodeURIComponent(`Class ${student.class} - ${student.section}`)}&amount=${lastPayment.amount}&date=${encodeURIComponent(new Date(lastPayment.date).toLocaleDateString())}&id=${lastPayment.id}` : '';
+  const receiptUrl = lastPayment ? `/admin/fees/receipt?studentName=${encodeURIComponent(student.name)}&studentClass=${encodeURIComponent(`Class ${student.class} - ${student.section}`)}&amount=${lastPayment.amount}&date=${encodeURIComponent(lastPayment.date)}&id=${lastPayment.id}&for=${encodeURIComponent(lastPayment.for)}` : '';
 
   return (
     <Dialog open={isOpen} onOpenChange={resetAndClose}>
@@ -103,10 +134,23 @@ export function RecordPaymentDialog({
             <DialogHeader>
               <DialogTitle>Record Payment for {student.name}</DialogTitle>
               <DialogDescription>
-                Total Due: ₹{feeRecord.balance.toLocaleString()}
+                Total Due: ₹{feeRecord.totalBalance.toLocaleString()}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
+               <div className="space-y-2">
+                <Label htmlFor="payment-for">Payment For</Label>
+                <Select onValueChange={(value: FeeHead['name']) => setPaymentFor(value)} value={paymentFor}>
+                  <SelectTrigger id="payment-for">
+                    <SelectValue placeholder="Select fee type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {outstandingFeeHeads.map(head => (
+                      <SelectItem key={head.name} value={head.name}>{head.name} (Balance: ₹{head.balance.toLocaleString()})</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
               <div className="space-y-2">
                 <Label htmlFor="payment-amount">Payment Amount</Label>
                 <div className="relative">
@@ -118,6 +162,7 @@ export function RecordPaymentDialog({
                     onChange={(e) => setAmount(e.target.value)}
                     placeholder="Enter amount being paid"
                     className="pl-9"
+                    disabled={!paymentFor}
                   />
                 </div>
               </div>
@@ -139,7 +184,7 @@ export function RecordPaymentDialog({
               <Button type="button" variant="outline" onClick={resetAndClose}>
                 Cancel
               </Button>
-              <Button type="button" onClick={handleSubmit}>Confirm Payment</Button>
+              <Button type="button" onClick={handleSubmit} disabled={!paymentFor}>Confirm Payment</Button>
             </DialogFooter>
           </>
         ) : (
@@ -150,7 +195,7 @@ export function RecordPaymentDialog({
                     <span>Payment Recorded Successfully</span>
                 </DialogTitle>
                 <DialogDescription>
-                    A payment of ₹{lastPayment?.amount.toLocaleString()} for {student.name} has been recorded.
+                    A payment of ₹{lastPayment?.amount.toLocaleString()} for {student.name} towards {lastPayment?.for} has been recorded.
                 </DialogDescription>
             </DialogHeader>
              <div className="py-4">

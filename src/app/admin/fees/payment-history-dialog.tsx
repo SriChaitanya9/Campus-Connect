@@ -1,7 +1,5 @@
-
 'use client';
 
-import { useState } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -72,6 +70,7 @@ export function PaymentHistoryDialog({
                     <TableRow>
                         <TableHead>Transaction ID</TableHead>
                         <TableHead>Date</TableHead>
+                        <TableHead>For</TableHead>
                         <TableHead>Method</TableHead>
                         <TableHead className="text-right">Amount</TableHead>
                         <TableHead className="text-right">Actions</TableHead>
@@ -79,12 +78,13 @@ export function PaymentHistoryDialog({
                 </TableHeader>
                 <TableBody>
                     {feeRecord.paymentHistory.map(payment => {
-                       const receiptUrl = `/admin/fees/receipt?studentName=${encodeURIComponent(student.name)}&studentClass=${encodeURIComponent(`Class ${student.class} - ${student.section}`)}&amount=${payment.amount}&date=${encodeURIComponent(payment.date)}&id=${payment.id}`;
+                       const receiptUrl = `/admin/fees/receipt?studentName=${encodeURIComponent(student.name)}&studentClass=${encodeURIComponent(`Class ${student.class} - ${student.section}`)}&amount=${payment.amount}&date=${encodeURIComponent(payment.date)}&id=${payment.id}&for=${encodeURIComponent(payment.for)}`;
                       
                        return (
                         <TableRow key={payment.id}>
                             <TableCell className="font-mono text-xs">{payment.id}</TableCell>
                             <TableCell>{new Date(payment.date).toLocaleDateString()}</TableCell>
+                            <TableCell><Badge>{payment.for}</Badge></TableCell>
                             <TableCell><Badge variant="outline">{payment.method}</Badge></TableCell>
                             <TableCell className="text-right font-medium">₹{payment.amount.toLocaleString()}</TableCell>
                             <TableCell className="text-right">
@@ -100,7 +100,7 @@ export function PaymentHistoryDialog({
                                     <AlertDialogHeader>
                                       <AlertDialogTitle>Are you sure you want to revert this transaction?</AlertDialogTitle>
                                       <AlertDialogDescription>
-                                        This will permanently delete the payment of <span className="font-semibold text-foreground">₹{payment.amount.toLocaleString()}</span> made on {new Date(payment.date).toLocaleDateString()}. This action cannot be undone.
+                                        This will permanently delete the payment of <span className="font-semibold text-foreground">₹{payment.amount.toLocaleString()}</span> for {payment.for} made on {new Date(payment.date).toLocaleDateString()}. This action cannot be undone.
                                       </AlertDialogDescription>
                                     </AlertDialogHeader>
                                     <AlertDialogFooter>
@@ -138,4 +138,3 @@ export function PaymentHistoryDialog({
     </Dialog>
   );
 }
-

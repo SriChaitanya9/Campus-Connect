@@ -1,4 +1,4 @@
-import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord, Staff, FeeRecord, Payment } from './types';
+import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord, Staff, FeeRecord, Payment, FeeHead } from './types';
 
 export let mockStudents: Student[] = [
   { 
@@ -218,31 +218,45 @@ export const mockClasses = [
 ];
 
 export let mockFeeRecords: FeeRecord[] = mockStudents.map((student, index) => {
-    const totalFees = 50000;
-    let paid = 0;
     let dueDate = new Date();
     const paymentHistory: Payment[] = [];
 
-    if (index % 3 === 0) { // Paid
-        paid = totalFees;
-        dueDate.setMonth(dueDate.getMonth() + 1); 
-        paymentHistory.push({ id: `TRX${student.id}1`, amount: 30000, date: new Date(new Date().setMonth(new Date().getMonth() - 2)).toISOString(), method: 'Online'});
-        paymentHistory.push({ id: `TRX${student.id}2`, amount: 20000, date: new Date(new Date().setMonth(new Date().getMonth() - 1)).toISOString(), method: 'Cash'});
-    } else if (index % 3 === 1) { // Pending
-        paid = totalFees / 2;
-        dueDate.setMonth(dueDate.getMonth() + 2);
-        paymentHistory.push({ id: `TRX${student.id}1`, amount: paid, date: new Date(new Date().setMonth(new Date().getMonth() - 1)).toISOString(), method: 'Cash'});
-    } else { // Overdue
-        paid = 20000;
-        dueDate.setDate(dueDate.getDate() - 30); // 30 days ago
-        paymentHistory.push({ id: `TRX${student.id}1`, amount: paid, date: new Date(new Date().setMonth(new Date().getMonth() - 2)).toISOString(), method: 'Online'});
+    const tuition: FeeHead = { name: 'Tuition', total: 40000, paid: 0, balance: 40000 };
+    const hostel: FeeHead = { name: 'Hostel Fee', total: 10000, paid: 0, balance: 10000 };
+    
+    let feeBreakdown: FeeHead[] = [tuition];
+    if (student.id === 'S001' || student.id === 'S003') { // Alice and Charlie use the hostel
+        feeBreakdown.push(hostel);
     }
+
+    if (index % 3 === 0) { // Paid
+        feeBreakdown.forEach(head => {
+            head.paid = head.total;
+            head.balance = 0;
+            paymentHistory.push({ id: `TRX${student.id}${head.name}1`, amount: head.total, date: new Date(new Date().setMonth(new Date().getMonth() - 1)).toISOString(), method: 'Online', for: head.name });
+        });
+        dueDate.setMonth(dueDate.getMonth() + 1); 
+    } else if (index % 3 === 1) { // Pending (Partially Paid)
+        tuition.paid = tuition.total / 2;
+        tuition.balance = tuition.total - tuition.paid;
+        paymentHistory.push({ id: `TRX${student.id}T1`, amount: tuition.paid, date: new Date(new Date().setMonth(new Date().getMonth() - 1)).toISOString(), method: 'Cash', for: 'Tuition'});
+        dueDate.setMonth(dueDate.getMonth() + 2);
+    } else { // Overdue
+        tuition.paid = 10000;
+        tuition.balance = tuition.total - tuition.paid;
+        paymentHistory.push({ id: `TRX${student.id}T1`, amount: tuition.paid, date: new Date(new Date().setMonth(new Date().getMonth() - 2)).toISOString(), method: 'Online', for: 'Tuition' });
+        dueDate.setDate(dueDate.getDate() - 30); // 30 days ago
+    }
+
+    const totalFees = feeBreakdown.reduce((acc, head) => acc + head.total, 0);
+    const totalPaid = feeBreakdown.reduce((acc, head) => acc + head.paid, 0);
 
     return {
         studentId: student.id,
         totalFees,
-        paid,
-        balance: totalFees - paid,
+        totalPaid,
+        totalBalance: totalFees - totalPaid,
+        feeBreakdown,
         status: 'Pending', // This will be recalculated dynamically in the component
         dueDate: dueDate.toISOString().split('T')[0],
         paymentHistory,

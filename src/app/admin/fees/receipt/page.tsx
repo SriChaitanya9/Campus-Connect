@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useSearchParams } from 'next/navigation';
@@ -18,13 +17,14 @@ const DetailItem = ({ label, value }: { label: string; value?: string | null }) 
 function ReceiptContent() {
     const searchParams = useSearchParams();
 
-    // In a real app, you might fetch payment details using an ID from the params.
-    // For this demo, we'll pass the data directly via search parameters.
     const studentName = searchParams.get('studentName');
     const studentClass = searchParams.get('studentClass');
     const amountPaid = searchParams.get('amount');
     const transactionDate = searchParams.get('date');
     const paymentId = searchParams.get('id');
+    const paymentFor = searchParams.get('for');
+
+    const formattedDate = transactionDate ? new Date(transactionDate).toLocaleDateString() : 'N/A';
 
     return (
          <div className="flex min-h-screen flex-col items-center justify-center bg-muted p-4 sm:p-8 print:bg-white print:p-0">
@@ -39,7 +39,7 @@ function ReceiptContent() {
                     </div>
                      <div className="hidden print:block text-right">
                         <p className="font-semibold">Receipt #{paymentId}</p>
-                        <p className="text-sm text-muted-foreground">Date: {transactionDate}</p>
+                        <p className="text-sm text-muted-foreground">Date: {formattedDate}</p>
                     </div>
                 </CardHeader>
                 <CardContent className="space-y-6">
@@ -49,14 +49,26 @@ function ReceiptContent() {
                         <div className="space-y-2">
                             <DetailItem label="Student Name" value={studentName} />
                             <DetailItem label="Class" value={studentClass} />
-                            <DetailItem label="Date of Payment" value={transactionDate} />
+                            <DetailItem label="Date of Payment" value={formattedDate} />
+                        </div>
+                    </div>
+                    <Separator />
+                    <div className="space-y-2">
+                        <div className="flex justify-between items-center">
+                            <span className="font-medium">Payment For</span>
+                            <span className="font-medium">Amount</span>
+                        </div>
+                        <Separator />
+                        <div className="flex justify-between items-center py-2">
+                            <span>{paymentFor}</span>
+                            <span>₹{Number(amountPaid).toLocaleString()}</span>
                         </div>
                     </div>
                     <Separator />
                     <div className="flex justify-end">
                         <div className="w-full max-w-xs space-y-2">
-                             <div className="flex justify-between font-semibold">
-                                <span>Amount Paid</span>
+                             <div className="flex justify-between font-semibold text-lg">
+                                <span>Total Paid</span>
                                 <span>₹{Number(amountPaid).toLocaleString()}</span>
                              </div>
                         </div>
