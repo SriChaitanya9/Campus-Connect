@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -30,6 +30,8 @@ interface RecordPaymentDialogProps {
   student: Student | null;
   feeRecord: FeeRecord | null;
   onPaymentRecorded: (studentId: string, payment: Payment) => void;
+  isHostelFeeEnabled: boolean;
+  isBusFeeEnabled: boolean;
 }
 
 export function RecordPaymentDialog({
@@ -38,6 +40,8 @@ export function RecordPaymentDialog({
   student,
   feeRecord,
   onPaymentRecorded,
+  isHostelFeeEnabled,
+  isBusFeeEnabled,
 }: RecordPaymentDialogProps) {
   const [amount, setAmount] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<Payment['method']>('Cash');
@@ -46,7 +50,17 @@ export function RecordPaymentDialog({
   const [lastPayment, setLastPayment] = useState<Payment | null>(null);
   const { toast } = useToast();
 
-  const outstandingFeeHeads = feeRecord?.feeBreakdown.filter(f => f.balance > 0) || [];
+  const outstandingFeeHeads = useMemo(() => {
+    if (!feeRecord) return [];
+    return feeRecord.feeBreakdown.filter(f => {
+        if (f.balance <= 0) return false;
+        if (f.name === 'Tuition') return true;
+        if (f.name === 'Hostel Fee' && isHostelFeeEnabled) return true;
+        if (f.name === 'Bus Fee' && isBusFeeEnabled) return true;
+        return false;
+    });
+  }, [feeRecord, isHostelFeeEnabled, isBusFeeEnabled]);
+
 
   useEffect(() => {
     if (isOpen && !paymentSuccessful) {
@@ -61,7 +75,7 @@ export function RecordPaymentDialog({
         setAmount(String(feeRecord?.totalBalance || ''));
       }
     }
-  }, [isOpen, feeRecord, paymentSuccessful]);
+  }, [isOpen, feeRecord, paymentSuccessful, outstandingFeeHeads]);
   
   useEffect(() => {
     // When the selected fee type changes, update the amount to its balance
@@ -71,7 +85,7 @@ export function RecordPaymentDialog({
         setAmount(String(selectedFee.balance));
       }
     }
-  }, [paymentFor, feeRecord]);
+  }, [paymentFor, feeRecord, outstandingFeeHeads]);
 
   const resetAndClose = () => {
     onOpenChange(false);
