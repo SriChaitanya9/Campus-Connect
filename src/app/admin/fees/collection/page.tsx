@@ -447,6 +447,8 @@ export default function FeeCollectionPage() {
           student={selectedStudent.student}
           feeRecord={selectedStudent.feeRecord}
           onPaymentReverted={handlePaymentReverted}
+          isHostelFeeEnabled={isHostelFeeEnabled}
+          isBusFeeEnabled={isBusFeeEnabled}
         />
       )}
     </>

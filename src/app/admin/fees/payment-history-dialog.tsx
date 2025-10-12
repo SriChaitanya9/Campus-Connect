@@ -39,6 +39,8 @@ interface PaymentHistoryDialogProps {
   student: Student | null;
   feeRecord: FeeRecord | null;
   onPaymentReverted: (studentId: string, payment: Payment) => void;
+  isHostelFeeEnabled: boolean;
+  isBusFeeEnabled: boolean;
 }
 
 export function PaymentHistoryDialog({
@@ -47,6 +49,8 @@ export function PaymentHistoryDialog({
   student,
   feeRecord,
   onPaymentReverted,
+  isHostelFeeEnabled,
+  isBusFeeEnabled,
 }: PaymentHistoryDialogProps) {
   
   if (!student || !feeRecord) return null;
@@ -79,12 +83,19 @@ export function PaymentHistoryDialog({
                 <TableBody>
                     {feeRecord.paymentHistory.map(payment => {
                        const receiptUrl = `/admin/fees/receipt?studentName=${encodeURIComponent(student.name)}&studentClass=${encodeURIComponent(`Class ${student.class} - ${student.section}`)}&amount=${payment.amount}&date=${encodeURIComponent(payment.date)}&id=${payment.id}&for=${encodeURIComponent(payment.for)}`;
-                      
+                       
+                       const isModuleDisabled = (payment.for === 'Hostel Fee' && !isHostelFeeEnabled) || (payment.for === 'Bus Fee' && !isBusFeeEnabled);
+
                        return (
                         <TableRow key={payment.id}>
                             <TableCell className="font-mono text-xs">{payment.id}</TableCell>
                             <TableCell>{new Date(payment.date).toLocaleDateString()}</TableCell>
-                            <TableCell><Badge>{payment.for}</Badge></TableCell>
+                            <TableCell>
+                                <div className="flex items-center gap-2">
+                                  <Badge>{payment.for}</Badge>
+                                  {isModuleDisabled && <Badge variant="outline">Disabled</Badge>}
+                                </div>
+                            </TableCell>
                             <TableCell><Badge variant="outline">{payment.method}</Badge></TableCell>
                             <TableCell className="text-right font-medium">₹{payment.amount.toLocaleString()}</TableCell>
                             <TableCell className="text-right">
