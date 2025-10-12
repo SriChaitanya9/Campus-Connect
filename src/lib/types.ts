@@ -24,6 +24,12 @@ export type Student = {
   caste?: string;
   subCaste?: string;
   bloodGroup?: string;
+  
+  // Fee details
+  fees: {
+    isHostelOpted: boolean;
+    isBusOpted: boolean;
+  }
 };
 
 export type Teacher = {

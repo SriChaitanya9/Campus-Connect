@@ -47,13 +47,26 @@ export default function BillingPage() {
 
   const handleSaveSettings = () => {
     // In a real app, this would save to a database.
-    // For now, we just show a confirmation.
+    // We're storing it in localStorage to simulate persistence across page navigation.
+    localStorage.setItem('feeSettings', JSON.stringify({ isHostelFeeEnabled, isBusFeeEnabled }));
     toast({
         title: "Settings Saved",
         description: "Your fee structure settings have been updated.",
     });
     console.log({ isHostelFeeEnabled, isBusFeeEnabled });
   };
+  
+  // In a real app, you'd fetch this from a user settings/context API.
+  // Here, we use localStorage to persist the setting on the client side.
+  useState(() => {
+    const savedSettings = localStorage.getItem('feeSettings');
+    if (savedSettings) {
+      const { isHostelFeeEnabled, isBusFeeEnabled } = JSON.parse(savedSettings);
+      setIsHostelFeeEnabled(isHostelFeeEnabled);
+      setIsBusFeeEnabled(isBusFeeEnabled);
+    }
+  });
+
 
   return (
     <div className="space-y-6">

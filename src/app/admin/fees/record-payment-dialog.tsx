@@ -46,50 +46,53 @@ export function RecordPaymentDialog({
   const [lastPayment, setLastPayment] = useState<Payment | null>(null);
   const { toast } = useToast();
 
-  const resetAndClose = () => {
-    onOpenChange(false);
-    setTimeout(() => {
-        setPaymentSuccessful(false);
-        setAmount('');
-        setLastPayment(null);
-        setPaymentMethod('Cash');
-        setPaymentFor('');
-    }, 300);
-  }
-
   const outstandingFeeHeads = feeRecord?.feeBreakdown.filter(f => f.balance > 0) || [];
 
   useEffect(() => {
     if (isOpen && !paymentSuccessful) {
-      if(outstandingFeeHeads.length > 0) {
+      // Reset state when dialog opens
+      setPaymentMethod('Cash');
+      if (outstandingFeeHeads.length > 0) {
         const firstOutstanding = outstandingFeeHeads[0];
         setPaymentFor(firstOutstanding.name);
         setAmount(String(firstOutstanding.balance));
       } else {
+        setPaymentFor('');
         setAmount(String(feeRecord?.totalBalance || ''));
       }
     }
   }, [isOpen, feeRecord, paymentSuccessful]);
   
   useEffect(() => {
-      if(paymentFor) {
-          const selectedFee = feeRecord?.feeBreakdown.find(f => f.name === paymentFor);
-          if (selectedFee) {
-              setAmount(String(selectedFee.balance));
-          }
+    // When the selected fee type changes, update the amount to its balance
+    if (paymentFor) {
+      const selectedFee = outstandingFeeHeads.find(f => f.name === paymentFor);
+      if (selectedFee) {
+        setAmount(String(selectedFee.balance));
       }
+    }
   }, [paymentFor, feeRecord]);
 
+  const resetAndClose = () => {
+    onOpenChange(false);
+    // Delay resetting state to avoid flash of content change
+    setTimeout(() => {
+        setPaymentSuccessful(false);
+        setLastPayment(null);
+        setAmount('');
+        setPaymentFor('');
+    }, 300);
+  }
 
   const handleSubmit = () => {
     if (!student || !feeRecord || !paymentFor) return;
     
-    const selectedFee = feeRecord.feeBreakdown.find(f => f.name === paymentFor);
+    const selectedFee = outstandingFeeHeads.find(f => f.name === paymentFor);
     if (!selectedFee) {
       toast({
         variant: 'destructive',
         title: 'Invalid Fee Category',
-        description: `Please select a fee category to pay.`,
+        description: `This student does not have an outstanding balance for ${paymentFor}.`,
       });
       return;
     }
@@ -184,7 +187,7 @@ export function RecordPaymentDialog({
               <Button type="button" variant="outline" onClick={resetAndClose}>
                 Cancel
               </Button>
-              <Button type="button" onClick={handleSubmit} disabled={!paymentFor}>Confirm Payment</Button>
+              <Button type="button" onClick={handleSubmit} disabled={!paymentFor || outstandingFeeHeads.length === 0}>Confirm Payment</Button>
             </DialogFooter>
           </>
         ) : (

@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Bot, Printer } from 'lucide-react';
-import { Suspense, useState, useEffect } from 'react';
+import { Suspense } from 'react';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 const DetailItem = ({ label, value }: { label: string; value?: string | null }) => (
   <div className="flex justify-between items-baseline">
@@ -17,7 +18,6 @@ const DetailItem = ({ label, value }: { label: string; value?: string | null }) 
 
 function ReceiptContent() {
     const searchParams = useSearchParams();
-    const [formattedDate, setFormattedDate] = useState<string | null>(null);
 
     const studentName = searchParams.get('studentName');
     const studentClass = searchParams.get('studentClass');
@@ -25,15 +25,8 @@ function ReceiptContent() {
     const transactionDate = searchParams.get('date');
     const paymentId = searchParams.get('id');
     const paymentFor = searchParams.get('for');
-
-    useEffect(() => {
-        if (transactionDate) {
-            setFormattedDate(new Date(transactionDate).toLocaleDateString());
-        } else {
-            setFormattedDate('N/A');
-        }
-    }, [transactionDate]);
-
+    
+    const formattedDate = transactionDate ? new Date(transactionDate).toLocaleDateString() : 'N/A';
 
     return (
          <div className="flex min-h-screen flex-col items-center justify-center bg-muted p-4 sm:p-8 print:bg-white print:p-0">
@@ -54,35 +47,40 @@ function ReceiptContent() {
                 <CardContent className="space-y-6">
                     <Separator />
                     <div className="space-y-3">
-                        <h3 className="font-semibold">Payment Details</h3>
-                        <div className="space-y-2">
+                        <h3 className="font-semibold">Billed To</h3>
+                        <div className="grid grid-cols-2 gap-x-8 gap-y-2">
                             <DetailItem label="Student Name" value={studentName} />
                             <DetailItem label="Class" value={studentClass} />
                             <DetailItem label="Date of Payment" value={formattedDate} />
                         </div>
                     </div>
                     <Separator />
-                    <div className="space-y-2">
-                        <div className="flex justify-between items-center">
-                            <span className="font-medium">Payment For</span>
-                            <span className="font-medium">Amount</span>
-                        </div>
-                        <Separator />
-                        <div className="flex justify-between items-center py-2">
-                            <span>{paymentFor}</span>
-                            <span>₹{Number(amountPaid).toLocaleString()}</span>
-                        </div>
+                     <div>
+                        <h3 className="font-semibold mb-2">Payment Details</h3>
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Description</TableHead>
+                                    <TableHead className="text-right">Amount Paid</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                <TableRow>
+                                    <TableCell>{`Payment for ${paymentFor}`}</TableCell>
+                                    <TableCell className="text-right font-mono">₹{Number(amountPaid).toLocaleString()}</TableCell>
+                                </TableRow>
+                            </TableBody>
+                        </Table>
                     </div>
-                    <Separator />
                     <div className="flex justify-end">
                         <div className="w-full max-w-xs space-y-2">
+                             <Separator />
                              <div className="flex justify-between font-semibold text-lg">
                                 <span>Total Paid</span>
                                 <span>₹{Number(amountPaid).toLocaleString()}</span>
                              </div>
                         </div>
                     </div>
-                     <Separator />
                 </CardContent>
                 <CardFooter className="flex-col items-center gap-4 text-center">
                     <p className="text-sm text-muted-foreground">Thank you for your payment!</p>

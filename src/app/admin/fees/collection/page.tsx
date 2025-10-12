@@ -42,10 +42,6 @@ type FeeStatus = 'Paid' | 'Pending' | 'Overdue';
 type SortKey = 'name' | 'balance' | 'status' | null;
 type SortDirection = 'asc' | 'desc';
 
-// Mock values that would come from a settings context/API in a real app
-const isHostelFeeEnabled = true;
-const isBusFeeEnabled = false;
-
 const getFeeStatus = (record: Omit<FeeRecord, 'status'>, today: Date): FeeStatus => {
   if (record.totalBalance <= 0) {
     return 'Paid';
@@ -71,8 +67,20 @@ export default function FeeCollectionPage() {
   const [selectedStudent, setSelectedStudent] = useState<{ student: Student; feeRecord: FeeRecord } | null>(null);
   const [sortKey, setSortKey] = useState<SortKey>('status');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
+  
+  const [isHostelFeeEnabled, setIsHostelFeeEnabled] = useState(true);
+  const [isBusFeeEnabled, setIsBusFeeEnabled] = useState(false);
 
   const { toast } = useToast();
+  
+  useEffect(() => {
+    const savedSettings = localStorage.getItem('feeSettings');
+    if (savedSettings) {
+      const { isHostelFeeEnabled, isBusFeeEnabled } = JSON.parse(savedSettings);
+      setIsHostelFeeEnabled(isHostelFeeEnabled);
+      setIsBusFeeEnabled(isBusFeeEnabled);
+    }
+  }, []);
 
   useEffect(() => {
     const today = new Date();
@@ -369,8 +377,8 @@ export default function FeeCollectionPage() {
                       <TableCell>{student.rollNumber}</TableCell>
                       <TableCell className="font-medium">{student.name}</TableCell>
                       <TableCell>₹{findBalance('Tuition').toLocaleString()}</TableCell>
-                      {isHostelFeeEnabled && <TableCell>₹{findBalance('Hostel Fee').toLocaleString()}</TableCell>}
-                      {isBusFeeEnabled && <TableCell>₹{findBalance('Bus Fee').toLocaleString()}</TableCell>}
+                      {isHostelFeeEnabled && <TableCell>{feeRecord.feeBreakdown.some(f => f.name === 'Hostel Fee') ? `₹${findBalance('Hostel Fee').toLocaleString()}` : '-'}</TableCell>}
+                      {isBusFeeEnabled && <TableCell>{feeRecord.feeBreakdown.some(f => f.name === 'Bus Fee') ? `₹${findBalance('Bus Fee').toLocaleString()}` : '-'}</TableCell>}
                       <TableCell>₹{feeRecord.totalBalance.toLocaleString()}</TableCell>
                       <TableCell>{new Date(feeRecord.dueDate).toLocaleDateString()}</TableCell>
                       <TableCell>
