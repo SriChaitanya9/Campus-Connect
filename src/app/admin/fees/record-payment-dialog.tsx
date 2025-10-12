@@ -51,15 +51,15 @@ export function RecordPaymentDialog({
   const { toast } = useToast();
 
   const outstandingFeeHeads = useMemo(() => {
-    if (!feeRecord) return [];
+    if (!feeRecord || !student) return [];
     return feeRecord.feeBreakdown.filter(f => {
         if (f.balance <= 0) return false;
         if (f.name === 'Tuition') return true;
-        if (f.name === 'Hostel Fee' && isHostelFeeEnabled) return true;
-        if (f.name === 'Bus Fee' && isBusFeeEnabled) return true;
+        if (f.name === 'Hostel Fee' && isHostelFeeEnabled && student.fees.isHostelOpted) return true;
+        if (f.name === 'Bus Fee' && isBusFeeEnabled && student.fees.isBusOpted) return true;
         return false;
     });
-  }, [feeRecord, isHostelFeeEnabled, isBusFeeEnabled]);
+  }, [feeRecord, student, isHostelFeeEnabled, isBusFeeEnabled]);
 
 
   useEffect(() => {
@@ -158,7 +158,7 @@ export function RecordPaymentDialog({
                <div className="space-y-2">
                 <Label htmlFor="payment-for">Payment For</Label>
                 <Select onValueChange={(value: FeeHead['name']) => setPaymentFor(value)} value={paymentFor}>
-                  <SelectTrigger id="payment-for">
+                  <SelectTrigger id="payment-for" disabled={outstandingFeeHeads.length === 0}>
                     <SelectValue placeholder="Select fee type" />
                   </SelectTrigger>
                   <SelectContent>
@@ -167,6 +167,8 @@ export function RecordPaymentDialog({
                     ))}
                   </SelectContent>
                 </Select>
+                 {outstandingFeeHeads.length === 0 && feeRecord.totalBalance > 0 && <p className="text-xs text-muted-foreground">All individual fee heads settled. This payment will go against the total balance.</p>}
+                 {feeRecord.totalBalance <= 0 && <p className="text-xs text-green-500">All dues are cleared.</p>}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="payment-amount">Payment Amount</Label>

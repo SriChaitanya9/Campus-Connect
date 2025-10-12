@@ -23,7 +23,10 @@ export let mockStudents: Student[] = [
     fees: {
       isHostelOpted: true,
       isBusOpted: false
-    }
+    },
+    payments: [
+      { id: 'TRXS001T', amount: 20000, date: new Date(new Date().setMonth(new Date().getMonth() - 1)).toISOString(), method: 'Online', for: 'Tuition' }
+    ]
   },
   { 
     id: 'S002', 
@@ -47,7 +50,11 @@ export let mockStudents: Student[] = [
     fees: {
       isHostelOpted: false,
       isBusOpted: true
-    }
+    },
+    payments: [
+      { id: 'TRXS002T', amount: 40000, date: new Date(new Date().setMonth(new Date().getMonth() - 2)).toISOString(), method: 'Card', for: 'Tuition' },
+      { id: 'TRXS002B', amount: 5000, date: new Date(new Date().setMonth(new Date().getMonth() - 2)).toISOString(), method: 'Card', for: 'Bus Fee' }
+    ]
   },
   { 
     id: 'S003', 
@@ -71,7 +78,8 @@ export let mockStudents: Student[] = [
     fees: {
       isHostelOpted: true,
       isBusOpted: true
-    }
+    },
+    payments: []
   },
   { 
     id: 'S004', 
@@ -95,7 +103,10 @@ export let mockStudents: Student[] = [
     fees: {
       isHostelOpted: false,
       isBusOpted: false
-    }
+    },
+    payments: [
+        { id: 'TRXS004T', amount: 40000, date: new Date(new Date().setMonth(new Date().getMonth() - 1)).toISOString(), method: 'Cash', for: 'Tuition' }
+    ]
   },
 ];
 
@@ -233,53 +244,47 @@ export let mockClasses = [
   { name: 'Class 10', sections: ['A', 'B', 'C'] },
 ];
 
-export let mockFeeRecords: FeeRecord[] = mockStudents.map((student, index) => {
-    let dueDate = new Date();
-    const paymentHistory: Payment[] = [];
+const FEE_STRUCTURE = {
+    'Tuition': 40000,
+    'Hostel Fee': 15000,
+    'Bus Fee': 5000,
+};
 
+export function getFeeRecordForStudent(student: Student): FeeRecord {
     const feeBreakdown: FeeHead[] = [];
 
     // All students have tuition
-    const tuition: FeeHead = { name: 'Tuition', total: 40000, paid: 0, balance: 40000 };
-    feeBreakdown.push(tuition);
+    feeBreakdown.push({ name: 'Tuition', total: FEE_STRUCTURE['Tuition'], paid: 0, balance: 0 });
 
-    // Conditionally add other fees
     if (student.fees.isHostelOpted) {
-        const hostel: FeeHead = { name: 'Hostel Fee', total: 15000, paid: 0, balance: 15000 };
-        feeBreakdown.push(hostel);
+        feeBreakdown.push({ name: 'Hostel Fee', total: FEE_STRUCTURE['Hostel Fee'], paid: 0, balance: 0 });
     }
     if (student.fees.isBusOpted) {
-        const bus: FeeHead = { name: 'Bus Fee', total: 5000, paid: 0, balance: 5000 };
-        feeBreakdown.push(bus);
+        feeBreakdown.push({ name: 'Bus Fee', total: FEE_STRUCTURE['Bus Fee'], paid: 0, balance: 0 });
     }
 
-    if (index % 3 === 0) { // Fully Paid
-        feeBreakdown.forEach(head => {
-            head.paid = head.total;
-            head.balance = 0;
-            paymentHistory.push({ id: `TRX${student.id}${head.name.replace(/\s/g, '')}1`, amount: head.total, date: new Date(new Date().setMonth(new Date().getMonth() - 1)).toISOString(), method: 'Online', for: head.name });
-        });
-        dueDate.setMonth(dueDate.getMonth() + 1); 
-    } else if (index % 3 === 1) { // Partially Paid (only tuition)
-        const tuitionFee = feeBreakdown.find(f => f.name === 'Tuition');
-        if (tuitionFee) {
-            tuitionFee.paid = tuitionFee.total / 2;
-            tuitionFee.balance = tuitionFee.total - tuitionFee.paid;
-            paymentHistory.push({ id: `TRX${student.id}T1`, amount: tuitionFee.paid, date: new Date(new Date().setMonth(new Date().getMonth() - 1)).toISOString(), method: 'Cash', for: 'Tuition'});
+    // Process payments
+    const paymentHistory = student.payments || [];
+    paymentHistory.forEach(payment => {
+        const feeHead = feeBreakdown.find(f => f.name === payment.for);
+        if (feeHead) {
+            feeHead.paid += payment.amount;
         }
-        dueDate.setMonth(dueDate.getMonth() + 2);
-    } else { // Overdue (partially paid tuition)
-        const tuitionFee = feeBreakdown.find(f => f.name === 'Tuition');
-         if (tuitionFee) {
-            tuitionFee.paid = 10000;
-            tuitionFee.balance = tuitionFee.total - tuitionFee.paid;
-            paymentHistory.push({ id: `TRX${student.id}T1`, amount: tuitionFee.paid, date: new Date(new Date().setMonth(new Date().getMonth() - 2)).toISOString(), method: 'Online', for: 'Tuition' });
-         }
-        dueDate.setDate(dueDate.getDate() - 30); // 30 days ago
-    }
+    });
+
+    feeBreakdown.forEach(head => {
+        head.balance = head.total - head.paid;
+    });
 
     const totalFees = feeBreakdown.reduce((acc, head) => acc + head.total, 0);
     const totalPaid = feeBreakdown.reduce((acc, head) => acc + head.paid, 0);
+
+    let dueDate = new Date();
+    if (student.id === 'S003') { // Make Charlie Brown overdue
+        dueDate.setDate(dueDate.getDate() - 30);
+    } else {
+        dueDate.setMonth(dueDate.getMonth() + 2);
+    }
 
     return {
         studentId: student.id,
@@ -290,5 +295,10 @@ export let mockFeeRecords: FeeRecord[] = mockStudents.map((student, index) => {
         status: 'Pending', // This will be recalculated dynamically in the component
         dueDate: dueDate.toISOString().split('T')[0],
         paymentHistory,
-    }
-});
+    };
+}
+
+
+export function generateFeeRecords(students: Student[]): FeeRecord[] {
+    return students.map(getFeeRecordForStudent);
+}

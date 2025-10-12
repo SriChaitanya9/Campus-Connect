@@ -54,6 +54,8 @@ export default function BillingPage() {
         description: "Your fee structure settings have been updated.",
     });
     console.log({ isHostelFeeEnabled, isBusFeeEnabled });
+    // Force a reload to ensure all components get the new props
+    window.location.reload();
   };
   
   // In a real app, you'd fetch this from a user settings/context API.
@@ -61,9 +63,13 @@ export default function BillingPage() {
   useEffect(() => {
     const savedSettings = localStorage.getItem('feeSettings');
     if (savedSettings) {
-      const { isHostelFeeEnabled, isBusFeeEnabled } = JSON.parse(savedSettings);
-      setIsHostelFeeEnabled(isHostelFeeEnabled);
-      setIsBusFeeEnabled(isBusFeeEnabled);
+      try {
+        const { isHostelFeeEnabled: hostel, isBusFeeEnabled: bus } = JSON.parse(savedSettings);
+        setIsHostelFeeEnabled(hostel);
+        setIsBusFeeEnabled(bus);
+      } catch (e) {
+        console.error("Failed to parse fee settings from localStorage", e);
+      }
     }
   }, []);
 
@@ -139,9 +145,9 @@ export default function BillingPage() {
              {isMasterAdmin && (
               <Card>
                 <CardHeader>
-                  <CardTitle>Fee Structure Settings</CardTitle>
+                  <CardTitle>Master Fee Module Controls</CardTitle>
                   <CardDescription>
-                    Enable optional fee modules for the school.
+                    Globally enable or disable optional fee modules. This will affect all students.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -167,7 +173,7 @@ export default function BillingPage() {
                   </div>
                 </CardContent>
                 <CardFooter>
-                    <Button className="w-full" onClick={handleSaveSettings}>Save Fee Settings</Button>
+                    <Button className="w-full" onClick={handleSaveSettings}>Save Global Settings</Button>
                 </CardFooter>
               </Card>
             )}

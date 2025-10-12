@@ -29,7 +29,10 @@ export type Student = {
   fees: {
     isHostelOpted: boolean;
     isBusOpted: boolean;
-  }
+  },
+
+  // Payments made by the student
+  payments?: Payment[];
 };
 
 export type Teacher = {

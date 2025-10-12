@@ -30,7 +30,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Search, Filter, FileDown, Printer, History, ArrowUpDown } from 'lucide-react';
-import { mockStudents, mockFeeRecords as defaultFeeRecords } from '@/lib/mock-data';
+import { mockStudents as defaultStudents, generateFeeRecords } from '@/lib/mock-data';
 import { Badge } from '@/components/ui/badge';
 import type { Student, FeeRecord, Payment, FeeHead } from '@/lib/types';
 import { RecordPaymentDialog } from '../record-payment-dialog';
@@ -57,9 +57,9 @@ const getFeeStatus = (record: Omit<FeeRecord, 'status'>, today: Date): FeeStatus
 
 
 export default function FeeCollectionPage() {
-  const [feeRecords, setFeeRecords] = useState<FeeRecord[]>(defaultFeeRecords);
-  const [processedFeeRecords, setProcessedFeeRecords] = useState<FeeRecord[]>([]);
-
+  const [students, setStudents] = useState<Student[]>(defaultStudents);
+  const [feeRecords, setFeeRecords] = useState<FeeRecord[]>([]);
+  
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false);
@@ -76,27 +76,32 @@ export default function FeeCollectionPage() {
   useEffect(() => {
     const savedSettings = localStorage.getItem('feeSettings');
     if (savedSettings) {
-      const { isHostelFeeEnabled, isBusFeeEnabled } = JSON.parse(savedSettings);
-      setIsHostelFeeEnabled(isHostelFeeEnabled);
-      setIsBusFeeEnabled(isBusFeeEnabled);
+      try {
+        const { isHostelFeeEnabled: hostel, isBusFeeEnabled: bus } = JSON.parse(savedSettings);
+        setIsHostelFeeEnabled(hostel);
+        setIsBusFeeEnabled(bus);
+      } catch (e) {
+        console.error("Failed to parse fee settings from localStorage", e);
+      }
     }
   }, []);
 
   useEffect(() => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    setProcessedFeeRecords(
-      feeRecords.map(r => ({ ...r, status: getFeeStatus(r, today) }))
+    const records = generateFeeRecords(students);
+    setFeeRecords(
+      records.map(r => ({ ...r, status: getFeeStatus(r, today) }))
     );
-  }, [feeRecords]);
+  }, [students]);
 
 
   const getFeeRecord = (studentId: string): FeeRecord | undefined => {
-    return processedFeeRecords.find(record => record.studentId === studentId);
+    return feeRecords.find(record => record.studentId === studentId);
   };
   
   const sortedAndFilteredStudentsWithFees = useMemo(() => {
-    let filtered = mockStudents
+    let filtered = students
       .map(student => {
         const feeRecord = getFeeRecord(student.id);
         if (!feeRecord) return null;
@@ -146,7 +151,7 @@ export default function FeeCollectionPage() {
     }
 
     return filtered;
-  }, [searchQuery, statusFilter, processedFeeRecords, sortKey, sortDirection]);
+  }, [searchQuery, statusFilter, feeRecords, sortKey, sortDirection, students]);
 
   const handleOpenPaymentDialog = (student: Student) => {
     const feeRecord = getFeeRecord(student.id);
@@ -165,101 +170,77 @@ export default function FeeCollectionPage() {
   }
 
   const handlePaymentRecorded = (studentId: string, payment: Payment) => {
-    setFeeRecords(prevRecords => 
-      prevRecords.map(record => {
-        if (record.studentId === studentId) {
-          const newBreakdown = record.feeBreakdown.map(head => {
+     setStudents(prevStudents => {
+        const studentIndex = prevStudents.findIndex(s => s.id === studentId);
+        if (studentIndex === -1) return prevStudents;
+
+        const student = prevStudents[studentIndex];
+        const record = getFeeRecord(studentId);
+        if (!record) return prevStudents;
+
+        const newPaymentHistory = [...record.paymentHistory, payment];
+        
+        // This logic should ideally be in mock-data but since we need to update state, we do it here
+        const newBreakdown = record.feeBreakdown.map(head => {
             if (head.name === payment.for) {
               const newPaid = head.paid + payment.amount;
               return { ...head, paid: newPaid, balance: head.total - newPaid };
             }
             return head;
           });
-          
-          const newTotalPaid = newBreakdown.reduce((acc, head) => acc + head.paid, 0);
-          const newTotalBalance = record.totalFees - newTotalPaid;
+        
+        const newTotalPaid = newBreakdown.reduce((acc, head) => acc + head.paid, 0);
+        const newTotalBalance = record.totalFees - newTotalPaid;
 
-          const updatedRecord = {
+        const newRecord = {
             ...record,
             feeBreakdown: newBreakdown,
             totalPaid: newTotalPaid,
             totalBalance: newTotalBalance,
-            paymentHistory: [...record.paymentHistory, payment],
-          };
-          const today = new Date();
-          today.setHours(0,0,0,0);
-          return {
-            ...updatedRecord,
-            status: getFeeStatus(updatedRecord, today)
-          };
+            paymentHistory: newPaymentHistory
+        };
+
+        // We don't directly update the student object but we need to re-generate fee records
+        // by updating the `students` state which triggers the useEffect.
+        // For mock data, we find the "master" record and update it's payments.
+        const masterStudent = defaultStudents.find(s => s.id === studentId);
+        if (masterStudent) {
+            masterStudent.payments = newPaymentHistory;
         }
-        return record;
-      })
-    );
+
+        // Just re-trigger the fee record generation
+        setStudents(prev => [...prev]);
+        return prevStudents;
+    });
   };
   
   const handlePaymentReverted = (studentId: string, payment: Payment) => {
-    setFeeRecords(prevRecords =>
-      prevRecords.map(record => {
-        if (record.studentId === studentId) {
-            const newBreakdown = record.feeBreakdown.map(head => {
-                if (head.name === payment.for) {
-                    const newPaid = head.paid - payment.amount;
-                    return { ...head, paid: newPaid, balance: head.total - newPaid };
-                }
-                return head;
-            });
-            const newTotalPaid = newBreakdown.reduce((acc, head) => acc + head.paid, 0);
-            const newTotalBalance = record.totalFees - newTotalPaid;
-            
-            const updatedRecord = {
-                ...record,
-                feeBreakdown: newBreakdown,
-                totalPaid: newTotalPaid,
-                totalBalance: newTotalBalance,
-                paymentHistory: record.paymentHistory.filter(p => p.id !== payment.id),
-            };
-            const today = new Date();
-            today.setHours(0,0,0,0);
-            return {
-                ...updatedRecord,
-                status: getFeeStatus(updatedRecord, today),
-            };
-        }
-        return record;
-      })
-    );
+    const student = students.find(s => s.id === studentId);
+    if (!student) return;
 
+    const masterStudent = defaultStudents.find(s => s.id === studentId);
+    if (masterStudent) {
+        masterStudent.payments = masterStudent.payments?.filter(p => p.id !== payment.id);
+    }
+    
+    // Re-trigger fee record generation
+    setStudents(prev => [...prev]);
+
+    // Manually close and update the history dialog if it's open
     if (selectedStudent?.student.id === studentId) {
-       const feeRecord = feeRecords.find(r => r.studentId === studentId);
-       if (feeRecord) {
-            const newBreakdown = feeRecord.feeBreakdown.map(head => {
-                if (head.name === payment.for) {
-                    const newPaid = head.paid - payment.amount;
-                    return { ...head, paid: newPaid, balance: head.total - newPaid };
-                }
-                return head;
-            });
-            const newTotalPaid = newBreakdown.reduce((acc, head) => acc + head.paid, 0);
-            const newTotalBalance = feeRecord.totalFees - newTotalPaid;
-            
-            const updatedFeeRecord = {
-                ...feeRecord,
-                feeBreakdown: newBreakdown,
-                totalPaid: newTotalPaid,
-                totalBalance: newTotalBalance,
-                paymentHistory: feeRecord.paymentHistory.filter(p => p.id !== payment.id),
-            };
+        const updatedRecords = generateFeeRecords(defaultStudents);
+        const newRecord = updatedRecords.find(r => r.studentId === studentId);
+        if (newRecord) {
             const today = new Date();
             today.setHours(0,0,0,0);
             setSelectedStudent({
                 student: selectedStudent.student,
                 feeRecord: {
-                    ...updatedFeeRecord,
-                    status: getFeeStatus(updatedFeeRecord, today)
+                    ...newRecord,
+                    status: getFeeStatus(newRecord, today)
                 }
             })
-       }
+        }
     }
 
 
@@ -377,8 +358,8 @@ export default function FeeCollectionPage() {
                       <TableCell>{student.rollNumber}</TableCell>
                       <TableCell className="font-medium">{student.name}</TableCell>
                       <TableCell>₹{findBalance('Tuition').toLocaleString()}</TableCell>
-                      {isHostelFeeEnabled && <TableCell>{feeRecord.feeBreakdown.some(f => f.name === 'Hostel Fee') ? `₹${findBalance('Hostel Fee').toLocaleString()}` : '-'}</TableCell>}
-                      {isBusFeeEnabled && <TableCell>{feeRecord.feeBreakdown.some(f => f.name === 'Bus Fee') ? `₹${findBalance('Bus Fee').toLocaleString()}` : '-'}</TableCell>}
+                      {isHostelFeeEnabled && <TableCell>{student.fees.isHostelOpted ? `₹${findBalance('Hostel Fee').toLocaleString()}` : '-'}</TableCell>}
+                      {isBusFeeEnabled && <TableCell>{student.fees.isBusOpted ? `₹${findBalance('Bus Fee').toLocaleString()}` : '-'}</TableCell>}
                       <TableCell>₹{feeRecord.totalBalance.toLocaleString()}</TableCell>
                       <TableCell>{new Date(feeRecord.dueDate).toLocaleDateString()}</TableCell>
                       <TableCell>
