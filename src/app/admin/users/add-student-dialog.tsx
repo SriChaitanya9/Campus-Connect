@@ -54,7 +54,7 @@ const parentDetailsSchema = z.object({
 });
 
 const officialDetailsSchema = z.object({
-  email: z.string().email('Please enter a valid email address.'),
+  email: z.string().email('Please enter a valid email address.').or(z.literal('')).optional(),
   rollNumber: z.string().min(1, 'Roll number is required'),
   caste: z.string().optional(),
   subCaste: z.string().optional(),
@@ -210,7 +210,7 @@ export function AddStudentDialog({
             <div className={currentStep === 2 ? 'block' : 'hidden'}>
               <h3 className="text-lg font-medium mb-4">Official Details</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                 <FormField control={form.control} name="email" render={({ field }) => ( <FormItem><FormLabel>Student Email</FormLabel><FormControl><Input type="email" placeholder="john.doe@example.com" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                 <FormField control={form.control} name="email" render={({ field }) => ( <FormItem><FormLabel>Student Email</FormLabel><FormControl><Input type="email" placeholder="john.doe@example.com (Optional)" {...field} /></FormControl><FormMessage /></FormItem> )} />
                  <FormField control={form.control} name="rollNumber" render={({ field }) => ( <FormItem><FormLabel>Roll Number</FormLabel><FormControl><Input placeholder="e.g., 10A24" {...field} /></FormControl><FormMessage /></FormItem> )} />
                  <FormField control={form.control} name="caste" render={({ field }) => ( <FormItem><FormLabel>Caste</FormLabel><FormControl><Input placeholder="(Optional)" {...field} /></FormControl><FormMessage /></FormItem> )} />
                  <FormField control={form.control} name="subCaste" render={({ field }) => ( <FormItem><FormLabel>Sub-caste</FormLabel><FormControl><Input placeholder="(Optional)" {...field} /></FormControl><FormMessage /></FormItem> )} />
