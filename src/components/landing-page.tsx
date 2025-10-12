@@ -1,28 +1,7 @@
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, User, UserCog, GraduationCap } from 'lucide-react';
-
-const roles = [
-  {
-    name: 'Student',
-    description: 'Access your grades, notices, and quizzes.',
-    href: '/student/dashboard',
-    icon: <GraduationCap className="h-8 w-8 text-primary" />,
-  },
-  {
-    name: 'Teacher',
-    description: 'Manage classes, attendance, and broadcast notices.',
-    href: '/teacher/dashboard',
-    icon: <User className="h-8 w-8 text-primary" />,
-  },
-  {
-    name: 'Admin',
-    description: 'Oversee school operations and manage accounts.',
-    href: '/admin/dashboard',
-    icon: <UserCog className="h-8 w-8 text-primary" />,
-  },
-];
+import { ArrowRight, LogIn } from 'lucide-react';
 
 export function LandingPage() {
   return (
@@ -36,28 +15,24 @@ export function LandingPage() {
         </p>
       </div>
 
-      <div className="w-full max-w-4xl">
-        <h2 className="mb-6 text-center font-headline text-2xl font-semibold">
-          Select your role to continue
-        </h2>
-        <div className="grid gap-6 md:grid-cols-3">
-          {roles.map((role) => (
-            <Card key={role.name} className="flex transform flex-col transition-transform duration-300 hover:scale-105 hover:shadow-2xl">
-              <CardHeader className="items-center text-center">
-                {role.icon}
-                <CardTitle className="font-headline text-xl">{role.name}</CardTitle>
-                <CardDescription>{role.description}</CardDescription>
-              </CardHeader>
-              <CardContent className="mt-auto flex">
-                <Link href={role.href} passHref className="w-full">
-                  <Button className="w-full">
-                    Go to Dashboard <ArrowRight className="ml-2" />
-                  </Button>
-                </Link>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+      <div className="w-full max-w-sm">
+        <Card className="flex transform flex-col transition-transform duration-300 hover:scale-105 hover:shadow-2xl">
+          <CardHeader className="items-center text-center">
+            <LogIn className="h-12 w-12 text-primary" />
+            <CardTitle className="font-headline text-2xl">Login</CardTitle>
+            <CardDescription>
+              Access your dashboard to get started.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="mt-auto flex">
+            {/* This would typically lead to a unified login page */}
+            <Link href="/student/dashboard" passHref className="w-full">
+              <Button className="w-full h-12 text-lg">
+                Login <ArrowRight className="ml-2" />
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
       </div>
 
       <footer className="mt-20 text-center text-sm text-muted-foreground">

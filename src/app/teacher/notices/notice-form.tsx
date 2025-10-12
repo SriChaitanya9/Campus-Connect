@@ -15,51 +15,40 @@ import {
 } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { generateWhatsAppNotice } from '@/ai/flows/generate-whatsapp-notice';
-import { Wand2, Copy, Loader2 } from 'lucide-react';
+import { Copy, Send } from 'lucide-react';
 
 const formSchema = z.object({
   noticeDescription: z
     .string()
     .min(20, { message: 'Notice must be at least 20 characters.' })
     .max(500, { message: 'Notice must not exceed 500 characters.' }),
+  whatsappMessage: z.string().optional(),
 });
 
 export function NoticeForm() {
   const { toast } = useToast();
-  const [generatedMessage, setGeneratedMessage] = useState('');
-  const [isGenerating, setIsGenerating] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       noticeDescription: '',
+      whatsappMessage: '',
     },
   });
 
-  async function handleGenerate(values: z.infer<typeof formSchema>) {
-    setIsGenerating(true);
-    setGeneratedMessage('');
-    try {
-      const result = await generateWhatsAppNotice({
-        noticeDescription: values.noticeDescription,
-      });
-      setGeneratedMessage(result.whatsappMessage);
-    } catch (error) {
-      console.error('Error generating message:', error);
-      toast({
-        title: 'Error',
-        description: 'Failed to generate WhatsApp message. Please try again.',
-        variant: 'destructive',
-      });
-    } finally {
-      setIsGenerating(false);
-    }
+  function handleSubmit(values: z.infer<typeof formSchema>) {
+    console.log(values);
+    toast({
+      title: 'Notice Sent!',
+      description: 'Your notice has been broadcast to the relevant students.',
+    });
+    form.reset();
   }
 
   const handleCopy = () => {
-    if (generatedMessage) {
-      navigator.clipboard.writeText(generatedMessage);
+    const message = form.getValues('whatsappMessage');
+    if (message) {
+      navigator.clipboard.writeText(message);
       toast({
         title: 'Copied!',
         description: 'WhatsApp message copied to clipboard.',
@@ -69,7 +58,7 @@ export function NoticeForm() {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(handleGenerate)} className="space-y-6">
+      <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
         <FormField
           control={form.control}
           name="noticeDescription"
@@ -87,37 +76,45 @@ export function NoticeForm() {
             </FormItem>
           )}
         />
-        <Button type="submit" disabled={isGenerating}>
-          {isGenerating ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          ) : (
-            <Wand2 className="mr-2 h-4 w-4" />
-          )}
-          Generate WhatsApp Message
+
+        <div className="space-y-2">
+          <FormField
+            control={form.control}
+            name="whatsappMessage"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Optional: WhatsApp Message</FormLabel>
+                <div className="relative">
+                  <FormControl>
+                    <Textarea
+                      placeholder="Craft a short message for WhatsApp..."
+                      className="min-h-[100px] pr-12 font-code"
+                      {...field}
+                    />
+                  </FormControl>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="absolute right-2 top-2"
+                    onClick={handleCopy}
+                    disabled={!field.value}
+                  >
+                    <Copy className="h-4 w-4" />
+                    <span className="sr-only">Copy message</span>
+                  </Button>
+                </div>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+
+        <Button type="submit">
+          <Send className="mr-2 h-4 w-4" />
+          Send Notice
         </Button>
       </form>
-
-      {generatedMessage && (
-        <div className="mt-6 space-y-2">
-          <FormLabel>Generated WhatsApp Message</FormLabel>
-          <div className="relative">
-            <Textarea
-              readOnly
-              value={generatedMessage}
-              className="min-h-[100px] pr-12 font-code"
-            />
-            <Button
-              variant="ghost"
-              size="icon"
-              className="absolute right-2 top-2"
-              onClick={handleCopy}
-            >
-              <Copy className="h-4 w-4" />
-              <span className="sr-only">Copy message</span>
-            </Button>
-          </div>
-        </div>
-      )}
     </Form>
   );
 }

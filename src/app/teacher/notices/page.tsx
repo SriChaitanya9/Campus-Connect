@@ -15,8 +15,8 @@ export default function NoticesPage() {
         <CardHeader>
           <CardTitle>Create New Notice</CardTitle>
           <CardDescription>
-            Write a general notice, and our AI will help you craft a concise
-            WhatsApp message to send to students.
+            Write a general notice to send to students. You can also craft a
+            concise WhatsApp message.
           </CardDescription>
         </CardHeader>
         <CardContent>
