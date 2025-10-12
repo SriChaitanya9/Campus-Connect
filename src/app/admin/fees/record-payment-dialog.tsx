@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -14,16 +13,23 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import type { Student, FeeRecord } from '@/lib/types';
+import type { Student, FeeRecord, Payment } from '@/lib/types';
 import { IndianRupee, CheckCircle, Printer } from 'lucide-react';
 import Link from 'next/link';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 interface RecordPaymentDialogProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   student: Student | null;
   feeRecord: FeeRecord | null;
-  onPaymentRecorded: (studentId: string, amount: number) => void;
+  onPaymentRecorded: (studentId: string, payment: Payment) => void;
 }
 
 export function RecordPaymentDialog({
@@ -34,17 +40,18 @@ export function RecordPaymentDialog({
   onPaymentRecorded,
 }: RecordPaymentDialogProps) {
   const [amount, setAmount] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState<Payment['method']>('Cash');
   const [paymentSuccessful, setPaymentSuccessful] = useState(false);
-  const [lastPayment, setLastPayment] = useState<{amount: number, date: string, id: string} | null>(null);
+  const [lastPayment, setLastPayment] = useState<Payment | null>(null);
   const { toast } = useToast();
 
   const resetAndClose = () => {
     onOpenChange(false);
-    // Add a small delay to allow the dialog to close before resetting state
     setTimeout(() => {
         setPaymentSuccessful(false);
         setAmount('');
         setLastPayment(null);
+        setPaymentMethod('Cash');
     }, 300);
   }
 
@@ -67,13 +74,14 @@ export function RecordPaymentDialog({
       return;
     }
     
-    const paymentDetails = {
+    const paymentDetails: Payment = {
       amount: paymentAmount,
-      date: new Date().toLocaleDateString(),
-      id: `TRX${Date.now()}`
+      date: new Date().toISOString(),
+      id: `TRX${Date.now()}`,
+      method: paymentMethod,
     }
 
-    onPaymentRecorded(student.id, paymentAmount);
+    onPaymentRecorded(student.id, paymentDetails);
     setLastPayment(paymentDetails);
     setPaymentSuccessful(true);
     
@@ -85,7 +93,7 @@ export function RecordPaymentDialog({
 
   if (!student || !feeRecord) return null;
 
-  const receiptUrl = lastPayment ? `/admin/fees/receipt?studentName=${encodeURIComponent(student.name)}&studentClass=${encodeURIComponent(`Class ${student.class} - ${student.section}`)}&amount=${lastPayment.amount}&date=${encodeURIComponent(lastPayment.date)}&id=${lastPayment.id}` : '';
+  const receiptUrl = lastPayment ? `/admin/fees/receipt?studentName=${encodeURIComponent(student.name)}&studentClass=${encodeURIComponent(`Class ${student.class} - ${student.section}`)}&amount=${lastPayment.amount}&date=${encodeURIComponent(new Date(lastPayment.date).toLocaleDateString())}&id=${lastPayment.id}` : '';
 
   return (
     <Dialog open={isOpen} onOpenChange={resetAndClose}>
@@ -112,6 +120,19 @@ export function RecordPaymentDialog({
                     className="pl-9"
                   />
                 </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="payment-method">Payment Method</Label>
+                <Select onValueChange={(value: Payment['method']) => setPaymentMethod(value)} defaultValue={paymentMethod}>
+                  <SelectTrigger id="payment-method">
+                    <SelectValue placeholder="Select method" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Cash">Cash</SelectItem>
+                    <SelectItem value="Card">Card</SelectItem>
+                    <SelectItem value="Online">Online</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
             <DialogFooter>

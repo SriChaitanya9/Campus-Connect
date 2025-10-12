@@ -1,4 +1,4 @@
-import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord, Staff, FeeRecord } from './types';
+import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord, Staff, FeeRecord, Payment } from './types';
 
 export let mockStudents: Student[] = [
   { 
@@ -221,17 +221,21 @@ export let mockFeeRecords: FeeRecord[] = mockStudents.map((student, index) => {
     const totalFees = 50000;
     let paid = 0;
     let dueDate = new Date();
-    
-    // Set some due dates in the past and future for demonstration
+    const paymentHistory: Payment[] = [];
+
     if (index % 3 === 0) { // Paid
         paid = totalFees;
         dueDate.setMonth(dueDate.getMonth() + 1); 
+        paymentHistory.push({ id: `TRX${student.id}1`, amount: 30000, date: new Date(new Date().setMonth(new Date().getMonth() - 2)).toISOString(), method: 'Online'});
+        paymentHistory.push({ id: `TRX${student.id}2`, amount: 20000, date: new Date(new Date().setMonth(new Date().getMonth() - 1)).toISOString(), method: 'Cash'});
     } else if (index % 3 === 1) { // Pending
         paid = totalFees / 2;
         dueDate.setMonth(dueDate.getMonth() + 2);
+        paymentHistory.push({ id: `TRX${student.id}1`, amount: paid, date: new Date(new Date().setMonth(new Date().getMonth() - 1)).toISOString(), method: 'Cash'});
     } else { // Overdue
         paid = 20000;
         dueDate.setDate(dueDate.getDate() - 30); // 30 days ago
+        paymentHistory.push({ id: `TRX${student.id}1`, amount: paid, date: new Date(new Date().setMonth(new Date().getMonth() - 2)).toISOString(), method: 'Online'});
     }
 
     return {
@@ -241,7 +245,6 @@ export let mockFeeRecords: FeeRecord[] = mockStudents.map((student, index) => {
         balance: totalFees - paid,
         status: 'Pending', // This will be recalculated dynamically in the component
         dueDate: dueDate.toISOString().split('T')[0],
+        paymentHistory,
     }
 });
-
-    

@@ -1,9 +1,3 @@
-
-
-
-
-
-
 export type Student = {
   id: string;
   rollNumber: string;
@@ -69,6 +63,13 @@ export type Staff = {
   address: string;
 };
 
+export type Payment = {
+  id: string;
+  amount: number;
+  date: string;
+  method: 'Cash' | 'Card' | 'Online';
+}
+
 export type FeeRecord = {
     studentId: string;
     totalFees: number;
@@ -76,6 +77,7 @@ export type FeeRecord = {
     balance: number;
     status: 'Paid' | 'Pending' | 'Overdue';
     dueDate: string;
+    paymentHistory: Payment[];
 };
 
 export type Notice = {
