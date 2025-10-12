@@ -32,7 +32,7 @@ const DetailItem = ({ label, value }: { label: string; value?: string | null }) 
   </div>
 );
 
-const FeeEditableItem = ({ label, value, onChange, isModuleEnabled, isOptedIn, onOptInChange, icon }: { label: string; value: number; onChange: (value: number) => void; isModuleEnabled: boolean; isOptedIn?: boolean; onOptInChange?: (checked: boolean) => void; icon: React.ReactNode }) => (
+const FeeEditableItem = ({ label, value, onChange, isModuleEnabled, isOptedIn, onOptInChange, icon }: { label:string; value: string | number; onChange: (value: string) => void; isModuleEnabled: boolean; isOptedIn?: boolean; onOptInChange?: (checked: boolean) => void; icon: React.ReactNode }) => (
     <div className={cn("flex items-center justify-between rounded-lg border p-3", !isModuleEnabled && "opacity-50")}>
         <div className="flex items-center gap-3">
              <div className="text-muted-foreground">{icon}</div>
@@ -45,7 +45,7 @@ const FeeEditableItem = ({ label, value, onChange, isModuleEnabled, isOptedIn, o
                     id={`fee-${label.toLowerCase()}`}
                     type="number"
                     value={value}
-                    onChange={(e) => onChange(Number(e.target.value))}
+                    onChange={(e) => onChange(e.target.value)}
                     className="w-32 pl-8 font-mono"
                     disabled={!isModuleEnabled || (onOptInChange !== undefined && isOptedIn === false)}
                 />
@@ -69,6 +69,7 @@ export default function StudentProfilePage() {
 
   const [student, setStudent] = useState<Student | undefined>(() => defaultStudents.find((s) => s.id === id));
   const [feeRecord, setFeeRecord] = useState<FeeRecord | undefined>(undefined);
+  const [editableFees, setEditableFees] = useState<Student['fees'] | null>(null);
   
   const [isHostelFeeEnabled, setIsHostelFeeEnabled] = useState(true);
   const [isBusFeeEnabled, setIsBusFeeEnabled] = useState(false);
@@ -88,6 +89,7 @@ export default function StudentProfilePage() {
     if (student) {
       const record = getFeeRecordForStudent(student);
       setFeeRecord(record);
+      setEditableFees(student.fees);
     }
   }, [student]);
 
@@ -121,32 +123,39 @@ export default function StudentProfilePage() {
   };
   
   const handleFeeOptionChange = (feeType: 'hostel' | 'bus', checked: boolean) => {
-    if (!student) return;
+    if (!editableFees) return;
     const updatedFees = {
-        ...student.fees,
+        ...editableFees,
         [feeType === 'hostel' ? 'isHostelOpted' : 'isBusOpted']: checked,
     };
+    setEditableFees(updatedFees);
     handleSaveFeeChanges(updatedFees);
   }
 
-  const handleFeeAmountChange = (feeType: 'tuition' | 'hostel' | 'bus', value: number) => {
-      if (!student) return;
-      const updatedFees = {
-          ...student.fees,
+  const handleFeeAmountChange = (feeType: 'tuition' | 'hostel' | 'bus', value: string) => {
+      if (!editableFees) return;
+      
+      const newEditableFees = {
+          ...editableFees,
           [feeType]: value,
       };
-      handleSaveFeeChanges(updatedFees);
+      setEditableFees(newEditableFees as any); // Keep as string for UI
+
+      const numericValue = Number(value);
+      const updatedFeesForSave = {
+        ...editableFees,
+        [feeType]: isNaN(numericValue) ? 0 : numericValue,
+      }
+      handleSaveFeeChanges(updatedFeesForSave);
   };
 
-  if (!student) {
+  if (!student || !editableFees) {
     return (
       <div className="flex h-full items-center justify-center">
         <p>Student not found.</p>
       </div>
     );
   }
-
-  const editableFees = student.fees;
 
   return (
     <div className="space-y-6">
