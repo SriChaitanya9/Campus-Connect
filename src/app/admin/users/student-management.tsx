@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   Card,
   CardContent,
@@ -33,7 +33,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { MoreHorizontal, PlusCircle, Users, Search, FileDown, Camera } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, Users, Search, FileDown, Camera, X, ArrowRight } from 'lucide-react';
 import { mockClasses, mockStudents as defaultStudents } from '@/lib/mock-data';
 import Image from 'next/image';
 import type { Student } from '@/lib/types';
@@ -41,20 +41,40 @@ import { AddStudentDialog, AddStudentFormValues } from './add-student-dialog';
 import { ChangeSectionDialog } from './change-section-dialog';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
+import { Checkbox } from '@/components/ui/checkbox';
+import { BulkChangeSectionDialog } from './bulk-change-section-dialog';
 
 export function StudentManagement() {
-  // Use mockStudents from mock-data.ts as the source of truth
   const [students, setStudents] = useState<Student[]>(defaultStudents);
   const [studentSearch, setStudentSearch] = useState('');
   const [isStudentFormOpen, setIsStudentFormOpen] = useState(false);
   const [isChangeSectionDialogOpen, setIsChangeSectionDialogOpen] = useState(false);
+  const [isBulkChangeSectionDialogOpen, setIsBulkChangeSectionDialogOpen] = useState(false);
   const [selectedClassSection, setSelectedClassSection] = useState<{
     className: string;
     section: string;
   } | null>(null);
   const [studentToMove, setStudentToMove] = useState<Student | null>(null);
   const [studentToEdit, setStudentToEdit] = useState<Student | null>(null);
+  const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>([]);
   const { toast } = useToast();
+
+  const activeStudents = useMemo(() => {
+    if (studentSearch) {
+      const searchLower = studentSearch.toLowerCase();
+      return students.filter(s => 
+        s.firstName.toLowerCase().includes(searchLower) ||
+        s.lastName.toLowerCase().includes(searchLower) ||
+        (s.email && s.email.toLowerCase().includes(searchLower))
+      );
+    }
+    return students;
+  }, [studentSearch, students]);
+
+  useEffect(() => {
+    setSelectedStudentIds([]);
+  }, [studentSearch]);
+
 
   const handleOpenAddStudentDialog = (className: string, section: string) => {
     setStudentToEdit(null);
@@ -147,26 +167,16 @@ export function StudentManagement() {
 
   const handleExport = (
     format: 'csv' | 'pdf',
-    level: 'all' | 'class' | 'section',
-    data?: { className?: string; section?: string; students?: Student[] }
+    studentsToExport: Student[]
   ) => {
-    let description = '';
-    const formatUpper = format.toUpperCase();
-    switch (level) {
-      case 'all':
-        description = `A ${formatUpper} file with all students is being generated.`;
-        console.log('Exporting all students:', students);
-        break;
-      case 'class':
-        description = `A ${formatUpper} file for ${data?.className} is being generated.`;
-        console.log(`Exporting students for ${data?.className}:`, data?.students);
-        break;
-      case 'section':
-        description = `A ${formatUpper} file for ${data?.className}, Section ${data?.section} is being generated.`;
-        console.log(`Exporting students for ${data?.className}, Section ${data?.section}:`, data?.students);
-        break;
+    if (studentsToExport.length === 0) {
+      toast({ variant: 'destructive', title: 'Export Failed', description: 'No students to export.' });
+      return;
     }
+    const formatUpper = format.toUpperCase();
+    const description = `A ${formatUpper} file with ${studentsToExport.length} student(s) is being generated.`;
     toast({ title: `Exporting Students as ${formatUpper}`, description });
+    console.log(`Exporting ${studentsToExport.length} students:`, studentsToExport);
   };
 
   const handleResetPassword = (studentName: string) => {
@@ -197,19 +207,62 @@ export function StudentManagement() {
     return classB - classA;
   });
 
-  const filteredStudents = useMemo(() => {
-    if (!studentSearch) return [];
-    const searchLower = studentSearch.toLowerCase();
-    return students.filter(s => 
-      s.firstName.toLowerCase().includes(searchLower) ||
-      s.lastName.toLowerCase().includes(searchLower) ||
-      (s.email && s.email.toLowerCase().includes(searchLower))
-    );
-  }, [studentSearch, students]);
+  const toggleSelectAll = (sectionStudents: Student[]) => {
+    const allSelected = sectionStudents.every(s => selectedStudentIds.includes(s.id));
+    if (allSelected) {
+      setSelectedStudentIds(prev => prev.filter(id => !sectionStudents.some(s => s.id === id)));
+    } else {
+      setSelectedStudentIds(prev => [...new Set([...prev, ...sectionStudents.map(s => s.id)])]);
+    }
+  };
 
-  const renderStudentRow = (student: Student) => (
-    <TableRow key={student.id}>
-      <TableCell className="hidden sm:table-cell">
+  const handleBulkDelete = () => {
+    const updatedStudents = students.filter(s => !selectedStudentIds.includes(s.id));
+    setStudents(updatedStudents);
+    selectedStudentIds.forEach(id => {
+      const index = defaultStudents.findIndex(s => s.id === id);
+      if(index !== -1) defaultStudents.splice(index, 1);
+    });
+    toast({ title: `${selectedStudentIds.length} Students Deleted`, description: 'The selected students have been removed.' });
+    setSelectedStudentIds([]);
+  };
+
+  const handleBulkSectionChange = (newClass: string, newSection: string) => {
+    const updatedStudents = students.map(s => 
+      selectedStudentIds.includes(s.id)
+        ? { ...s, class: newClass.split(' ')[1], section: newSection } 
+        : s
+    );
+    setStudents(updatedStudents);
+    selectedStudentIds.forEach(id => {
+      const studentIndex = defaultStudents.findIndex(s => s.id === id);
+      if(studentIndex !== -1) {
+        defaultStudents[studentIndex].class = newClass.split(' ')[1];
+        defaultStudents[studentIndex].section = newSection;
+      }
+    });
+    toast({ title: 'Students Moved', description: `${selectedStudentIds.length} students moved to ${newClass}, Section ${newSection}.` });
+    setSelectedStudentIds([]);
+  };
+  
+  const renderStudentRow = (student: Student, isBulk: boolean) => (
+    <TableRow key={student.id} data-state={selectedStudentIds.includes(student.id) ? 'selected' : ''}>
+      {isBulk && (
+        <TableCell className="p-2">
+          <Checkbox
+            checked={selectedStudentIds.includes(student.id)}
+            onCheckedChange={() => {
+              setSelectedStudentIds(prev => 
+                prev.includes(student.id) 
+                ? prev.filter(id => id !== student.id)
+                : [...prev, student.id]
+              );
+            }}
+            aria-label={`Select student ${student.name}`}
+          />
+        </TableCell>
+      )}
+      <TableCell className="p-2 hidden sm:table-cell">
         <div className="relative group w-16 h-16">
             <Image
             alt="Student avatar"
@@ -230,16 +283,16 @@ export function StudentManagement() {
             </Button>
         </div>
       </TableCell>
-      <TableCell className="font-medium">
+      <TableCell className="font-medium p-2">
         {student.firstName} {student.lastName}
       </TableCell>
-       <TableCell className="hidden md:table-cell">
+      <TableCell className="hidden md:table-cell p-2">
         Class {student.class} - {student.section}
       </TableCell>
-      <TableCell className="hidden md:table-cell">
+      <TableCell className="hidden md:table-cell p-2">
         {student.email}
       </TableCell>
-      <TableCell>
+      <TableCell className="p-2">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -282,6 +335,31 @@ export function StudentManagement() {
     </TableRow>
   );
 
+  const BulkActionsToolbar = () => (
+    <div className="flex items-center justify-between gap-4 mb-4 border rounded-lg p-2 bg-muted/50">
+        <div className="flex items-center gap-2">
+            <span className="font-medium text-sm">{selectedStudentIds.length} selected</span>
+        </div>
+        <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={() => setIsBulkChangeSectionDialogOpen(true)}>
+                <ArrowRight className="mr-2 h-4 w-4" /> Change Section
+            </Button>
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm"><FileDown className="mr-2 h-4 w-4" />Export</Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                <DropdownMenuItem onClick={() => handleExport('csv', students.filter(s => selectedStudentIds.includes(s.id)))}>Export as CSV</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleExport('pdf', students.filter(s => selectedStudentIds.includes(s.id)))}>Export as PDF</DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+            <Button variant="destructive" size="sm" onClick={handleBulkDelete}>
+                <X className="mr-2 h-4 w-4" /> Delete
+            </Button>
+        </div>
+    </div>
+  );
+
   return (
     <>
       <Card>
@@ -310,29 +388,44 @@ export function StudentManagement() {
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
-                    <DropdownMenuItem onClick={() => handleExport('csv', 'all')}>Export as CSV</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleExport('pdf', 'all')}>Export as PDF</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleExport('csv', students)}>Export as CSV</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleExport('pdf', students)}>Export as PDF</DropdownMenuItem>
                 </DropdownMenuContent>
             </DropdownMenu>
           </div>
+
+          {selectedStudentIds.length > 0 && <BulkActionsToolbar />}
 
           {studentSearch ? (
             <>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="hidden w-[100px] sm:table-cell">Image</TableHead>
-                    <TableHead>Name</TableHead>
-                    <TableHead className="hidden md:table-cell">Class</TableHead>
-                    <TableHead className="hidden md:table-cell">Email</TableHead>
-                    <TableHead><span className="sr-only">Actions</span></TableHead>
+                    <TableHead className="p-2 w-10">
+                      <Checkbox
+                        checked={activeStudents.length > 0 && selectedStudentIds.length === activeStudents.length}
+                        onCheckedChange={() => {
+                          const allSelected = selectedStudentIds.length === activeStudents.length;
+                          if (allSelected) {
+                            setSelectedStudentIds([]);
+                          } else {
+                            setSelectedStudentIds(activeStudents.map(s => s.id));
+                          }
+                        }}
+                      />
+                    </TableHead>
+                    <TableHead className="hidden w-[100px] sm:table-cell p-2">Image</TableHead>
+                    <TableHead className="p-2">Name</TableHead>
+                    <TableHead className="hidden md:table-cell p-2">Class</TableHead>
+                    <TableHead className="hidden md:table-cell p-2">Email</TableHead>
+                    <TableHead className="p-2"><span className="sr-only">Actions</span></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredStudents.map(renderStudentRow)}
+                  {activeStudents.map(student => renderStudentRow(student, true))}
                 </TableBody>
               </Table>
-              {filteredStudents.length === 0 && (
+              {activeStudents.length === 0 && (
                 <div className="text-center text-muted-foreground p-8">
                   No students found matching your search.
                 </div>
@@ -362,8 +455,8 @@ export function StudentManagement() {
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent onClick={(e) => e.stopPropagation()}>
-                            <DropdownMenuItem onClick={() => handleExport('csv', 'class', { className: classInfo.name, students: getStudentsByClass(classInfo.name) })}>Export as CSV</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleExport('pdf', 'class', { className: classInfo.name, students: getStudentsByClass(classInfo.name) })}>Export as PDF</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleExport('csv', getStudentsByClass(classInfo.name))}>Export as CSV</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleExport('pdf', getStudentsByClass(classInfo.name))}>Export as PDF</DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
                   </div>
@@ -374,6 +467,8 @@ export function StudentManagement() {
                           classInfo.name,
                           section
                         );
+                        const allInSectionSelected = sectionStudents.length > 0 && sectionStudents.every(s => selectedStudentIds.includes(s.id));
+                        const someInSectionSelected = sectionStudents.some(s => selectedStudentIds.includes(s.id));
                         return (
                           <AccordionItem value={section} key={section}>
                              <div className="flex w-full items-center">
@@ -393,8 +488,8 @@ export function StudentManagement() {
                                         </Button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent onClick={(e) => e.stopPropagation()}>
-                                        <DropdownMenuItem onClick={() => handleExport('csv', 'section', { className: classInfo.name, section, students: sectionStudents })}>Export as CSV</DropdownMenuItem>
-                                        <DropdownMenuItem onClick={() => handleExport('pdf', 'section', { className: classInfo.name, section, students: sectionStudents })}>Export as PDF</DropdownMenuItem>
+                                        <DropdownMenuItem onClick={() => handleExport('csv', sectionStudents)}>Export as CSV</DropdownMenuItem>
+                                        <DropdownMenuItem onClick={() => handleExport('pdf', sectionStudents)}>Export as PDF</DropdownMenuItem>
                                     </DropdownMenuContent>
                                   </DropdownMenu>
                                   <Button
@@ -416,84 +511,20 @@ export function StudentManagement() {
                               <Table>
                                 <TableHeader>
                                   <TableRow>
-                                    <TableHead className="hidden w-[100px] sm:table-cell">Image</TableHead>
-                                    <TableHead>Name</TableHead>
-                                    <TableHead className="hidden md:table-cell">Email</TableHead>
-                                    <TableHead><span className="sr-only">Actions</span></TableHead>
+                                    <TableHead className="p-2 w-10">
+                                      <Checkbox 
+                                        checked={allInSectionSelected}
+                                        onCheckedChange={() => toggleSelectAll(sectionStudents)}
+                                      />
+                                    </TableHead>
+                                    <TableHead className="hidden w-[100px] sm:table-cell p-2">Image</TableHead>
+                                    <TableHead className="p-2">Name</TableHead>
+                                    <TableHead className="hidden md:table-cell p-2">Email</TableHead>
+                                    <TableHead className="p-2"><span className="sr-only">Actions</span></TableHead>
                                   </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                  {sectionStudents.map((student) => (
-                                    <TableRow key={student.id}>
-                                      <TableCell className="hidden sm:table-cell">
-                                        <div className="relative group w-16 h-16">
-                                            <Image
-                                            alt="Student avatar"
-                                            className="aspect-square rounded-md object-cover"
-                                            height="64"
-                                            src={student.avatar}
-                                            width="64"
-                                            data-ai-hint="person portrait"
-                                            />
-                                            <Button
-                                                variant="outline"
-                                                size="icon"
-                                                className="absolute inset-0 m-auto h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 transition-opacity bg-background/70 hover:bg-background"
-                                                onClick={() => handlePhotoChange(student.id)}
-                                            >
-                                                <Camera className="h-4 w-4" />
-                                                <span className="sr-only">Change Photo</span>
-                                            </Button>
-                                        </div>
-                                      </TableCell>
-                                      <TableCell className="font-medium">
-                                        {student.firstName} {student.lastName}
-                                      </TableCell>
-                                      <TableCell className="hidden md:table-cell">
-                                        {student.email}
-                                      </TableCell>
-                                      <TableCell>
-                                        <DropdownMenu>
-                                          <DropdownMenuTrigger asChild>
-                                            <Button
-                                              aria-haspopup="true"
-                                              size="icon"
-                                              variant="ghost"
-                                            >
-                                              <MoreHorizontal className="h-4 w-4" />
-                                              <span className="sr-only">
-                                                Toggle menu
-                                              </span>
-                                            </Button>
-                                          </DropdownMenuTrigger>
-                                          <DropdownMenuContent align="end">
-                                            <DropdownMenuLabel>
-                                              Actions
-                                            </DropdownMenuLabel>
-                                            <DropdownMenuItem asChild>
-                                              <Link href={`/admin/users/${student.id}`}>View Profile</Link>
-                                            </DropdownMenuItem>
-                                            <DropdownMenuItem onClick={() => handleOpenEditStudentDialog(student)}>
-                                              Edit
-                                            </DropdownMenuItem>
-                                            <DropdownMenuItem onClick={() => handleOpenChangeSectionDialog(student)}>
-                                              Change Section
-                                            </DropdownMenuItem>
-                                            <DropdownMenuItem
-                                              className="text-destructive focus:text-destructive-foreground"
-                                              onClick={() => handleDeleteStudent(student.id)}
-                                            >
-                                              Delete
-                                            </DropdownMenuItem>
-                                            <DropdownMenuSeparator />
-                                            <DropdownMenuItem onClick={() => handleResetPassword(`${student.firstName} ${student.lastName}`)}>
-                                              Reset Password
-                                            </DropdownMenuItem>
-                                          </DropdownMenuContent>
-                                        </DropdownMenu>
-                                      </TableCell>
-                                    </TableRow>
-                                  ))}
+                                  {sectionStudents.map((student) => renderStudentRow(student, true))}
                                 </TableBody>
                               </Table>
                               {sectionStudents.length === 0 && (
@@ -526,6 +557,15 @@ export function StudentManagement() {
           onOpenChange={setIsChangeSectionDialogOpen}
           onSectionChange={handleSectionChange}
           student={studentToMove}
+          classes={mockClasses}
+        />
+      )}
+      {selectedStudentIds.length > 0 && (
+        <BulkChangeSectionDialog 
+          isOpen={isBulkChangeSectionDialogOpen}
+          onOpenChange={setIsBulkChangeSectionDialogOpen}
+          onSectionChange={handleBulkSectionChange}
+          studentCount={selectedStudentIds.length}
           classes={mockClasses}
         />
       )}
