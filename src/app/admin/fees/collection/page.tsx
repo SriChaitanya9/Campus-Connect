@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import {
   Card,
@@ -61,7 +61,9 @@ const getFeeStatus = (record: Omit<FeeRecord, 'status'>): FeeStatus => {
 
 
 export default function FeeCollectionPage() {
-  const [feeRecords, setFeeRecords] = useState(() => defaultFeeRecords.map(r => ({...r, status: getFeeStatus(r)})));
+  const [feeRecords, setFeeRecords] = useState<FeeRecord[]>(defaultFeeRecords);
+  const [processedFeeRecords, setProcessedFeeRecords] = useState<FeeRecord[]>([]);
+
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false);
@@ -72,8 +74,15 @@ export default function FeeCollectionPage() {
 
   const { toast } = useToast();
 
+  useEffect(() => {
+    setProcessedFeeRecords(
+      feeRecords.map(r => ({ ...r, status: getFeeStatus(r) }))
+    );
+  }, [feeRecords]);
+
+
   const getFeeRecord = (studentId: string): FeeRecord | undefined => {
-    return feeRecords.find(record => record.studentId === studentId);
+    return processedFeeRecords.find(record => record.studentId === studentId);
   };
   
   const sortedAndFilteredStudentsWithFees = useMemo(() => {
@@ -127,7 +136,7 @@ export default function FeeCollectionPage() {
     }
 
     return filtered;
-  }, [searchQuery, statusFilter, feeRecords, sortKey, sortDirection]);
+  }, [searchQuery, statusFilter, processedFeeRecords, sortKey, sortDirection]);
 
   const handleOpenPaymentDialog = (student: Student) => {
     const feeRecord = getFeeRecord(student.id);
@@ -395,3 +404,5 @@ export default function FeeCollectionPage() {
     </>
   );
 }
+
+    
