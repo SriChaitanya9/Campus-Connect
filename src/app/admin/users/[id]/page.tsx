@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
@@ -75,8 +76,8 @@ export default function StudentProfilePage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="space-y-6 print:space-y-0">
+      <div className="flex items-center justify-between print:hidden">
         <h1 className="font-headline text-3xl font-bold">Student Profile</h1>
         <div className="flex items-center gap-2">
             <Button variant="outline" onClick={() => router.back()}>
@@ -90,9 +91,9 @@ export default function StudentProfilePage() {
         </div>
       </div>
       
-      <Card>
+      <Card className="print:shadow-none print:border-none print:rounded-none print:m-0 print:p-0">
         <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center">
-          <div className="relative group">
+          <div className="relative group print:hidden">
             <Avatar className="h-24 w-24 border-2 border-primary">
                 <AvatarImage src={student.avatar} alt={student.name} data-ai-hint="person portrait" />
                 <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
@@ -112,14 +113,14 @@ export default function StudentProfilePage() {
             <CardDescription>
               Class {student.class} - Section {student.section} | Roll No: {student.rollNumber}
             </CardDescription>
-            <div className="flex flex-wrap gap-2 pt-2">
+            <div className="flex flex-wrap gap-2 pt-2 print:hidden">
                 <Badge variant="secondary">{student.email}</Badge>
                 <Badge variant="outline">{student.gender}</Badge>
                 {student.bloodGroup && <Badge variant="outline">Blood Group: {student.bloodGroup}</Badge>}
             </div>
           </div>
         </CardHeader>
-        <CardContent className="space-y-8">
+        <CardContent className="space-y-8 print:p-0">
             <div>
                 <h3 className="mb-4 text-lg font-semibold text-primary">Personal Information</h3>
                 <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
@@ -183,7 +184,7 @@ export default function StudentProfilePage() {
                                         <p className="font-mono">₹{feeRecord.totalBalance.toLocaleString()}</p>
                                     </div>
                                 </div>
-                                 <Button className="w-full" asChild>
+                                 <Button className="w-full print:hidden" asChild>
                                     <Link href="/admin/fees/collection">
                                         Go to Fee Collection <ArrowRight className="ml-2" />
                                     </Link>

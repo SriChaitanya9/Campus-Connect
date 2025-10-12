@@ -78,3 +78,17 @@
       @apply bg-card/20 backdrop-blur-lg border border-white/10;
   }
 }
+
+@media print {
+  body {
+    background: none;
+  }
+  
+  [data-sidebar="sidebar"], [data-sidebar="trigger"], header {
+    display: none;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+}
