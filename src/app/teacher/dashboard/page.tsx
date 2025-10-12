@@ -1,0 +1,81 @@
+import Link from 'next/link';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { ArrowRight, ClipboardCheck, FileText, PenSquare, Users } from 'lucide-react';
+import { mockClasses, mockNotices } from '@/lib/mock-data';
+import { Badge } from '@/components/ui/badge';
+
+const quickLinks = [
+  { title: 'Mark Attendance', href: '/teacher/attendance', icon: <ClipboardCheck /> },
+  { title: 'Send a Notice', href: '/teacher/notices', icon: <FileText /> },
+  { title: 'Create a Quiz', href: '/teacher/quizzes', icon: <PenSquare /> },
+];
+
+export default function TeacherDashboardPage() {
+  return (
+    <div className="space-y-6">
+      <h1 className="font-headline text-3xl font-bold">Teacher Dashboard</h1>
+
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle>Quick Actions</CardTitle>
+            <CardDescription>
+              Access your most common tasks with a single click.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+            {quickLinks.map((link) => (
+              <Link href={link.href} key={link.title} passHref>
+                <Button variant="outline" className="w-full justify-start h-12 text-base">
+                  {link.icon}
+                  <span>{link.title}</span>
+                  <ArrowRight className="ml-auto" />
+                </Button>
+              </Link>
+            ))}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>My Classes</CardTitle>
+            <CardDescription>Classes you are assigned to.</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-wrap gap-2">
+            {mockClasses.map((className) => (
+              <Badge key={className} variant="secondary" className="text-sm">
+                {className}
+              </Badge>
+            ))}
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Recent Communications</CardTitle>
+          <CardDescription>Your latest notices and announcements.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {mockNotices.slice(0, 2).map((notice) => (
+            <div key={notice.id} className="space-y-1 rounded-lg border p-3">
+              <p className="font-medium">{notice.title}</p>
+              <p className="text-sm text-muted-foreground">{notice.content}</p>
+              <div className="flex items-center justify-between pt-2 text-xs text-muted-foreground">
+                <span>By: {notice.author}</span>
+                <span>Date: {notice.date}</span>
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
