@@ -34,7 +34,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { MoreHorizontal, PlusCircle, Users, Search, FileDown, Camera, X, ArrowRight } from 'lucide-react';
-import { mockClasses, mockStudents as defaultStudents } from '@/lib/mock-data';
+import { mockClasses as defaultClasses, mockStudents as defaultStudents } from '@/lib/mock-data';
 import Image from 'next/image';
 import type { Student } from '@/lib/types';
 import { AddStudentDialog, AddStudentFormValues } from './add-student-dialog';
@@ -43,11 +43,14 @@ import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { Checkbox } from '@/components/ui/checkbox';
 import { BulkChangeSectionDialog } from './bulk-change-section-dialog';
+import { AddClassDialog, AddClassFormValues } from './add-class-dialog';
 
 export function StudentManagement() {
   const [students, setStudents] = useState<Student[]>(defaultStudents);
+  const [mockClasses, setMockClasses] = useState(defaultClasses);
   const [studentSearch, setStudentSearch] = useState('');
   const [isStudentFormOpen, setIsStudentFormOpen] = useState(false);
+  const [isAddClassDialogOpen, setIsAddClassDialogOpen] = useState(false);
   const [isChangeSectionDialogOpen, setIsChangeSectionDialogOpen] = useState(false);
   const [isBulkChangeSectionDialogOpen, setIsBulkChangeSectionDialogOpen] = useState(false);
   const [selectedClassSection, setSelectedClassSection] = useState<{
@@ -94,7 +97,7 @@ export function StudentManagement() {
     setIsChangeSectionDialogOpen(true);
   };
 
-  const handleFormSubmit = (formData: AddStudentFormValues) => {
+  const handleStudentFormSubmit = (formData: AddStudentFormValues) => {
     if (studentToEdit) {
       // Edit existing student
       const updatedStudents = students.map(s => s.id === studentToEdit.id ? { ...s, name: `${formData.firstName} ${formData.lastName}`, ...formData } : s);
@@ -121,6 +124,30 @@ export function StudentManagement() {
       toast({ title: 'Student Added', description: 'The new student has been added to the roster.' });
     }
     setStudentToEdit(null);
+  };
+
+  const handleAddClassSubmit = (data: AddClassFormValues) => {
+    const newClass = {
+        name: data.name,
+        sections: data.sections.split(',').map(s => s.trim()).filter(s => s)
+    };
+
+    if (mockClasses.some(c => c.name === newClass.name)) {
+        toast({
+            variant: 'destructive',
+            title: 'Class Exists',
+            description: `${newClass.name} already exists.`,
+        });
+        return;
+    }
+
+    setMockClasses(prev => [...prev, newClass]);
+    defaultClasses.push(newClass);
+
+    toast({
+        title: 'Class Added',
+        description: `${newClass.name} with sections ${newClass.sections.join(', ')} has been created.`
+    });
   };
   
   const handleDeleteStudent = (studentId: string) => {
@@ -365,10 +392,18 @@ export function StudentManagement() {
     <>
       <Card>
         <CardHeader>
-          <CardTitle>Student Roster</CardTitle>
-          <CardDescription>
-            Manage student accounts, either by class or through search.
-          </CardDescription>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>Student Roster</CardTitle>
+              <CardDescription>
+                Manage student accounts, either by class or through search.
+              </CardDescription>
+            </div>
+            <Button onClick={() => setIsAddClassDialogOpen(true)}>
+              <PlusCircle className="mr-2" />
+              Add Class
+            </Button>
+          </div>
         </CardHeader>
         <CardContent>
           <div className="flex items-center gap-4 mb-6">
@@ -545,10 +580,15 @@ export function StudentManagement() {
           )}
         </CardContent>
       </Card>
+      <AddClassDialog 
+        isOpen={isAddClassDialogOpen}
+        onOpenChange={setIsAddClassDialogOpen}
+        onSubmit={handleAddClassSubmit}
+      />
       <AddStudentDialog
         isOpen={isStudentFormOpen}
         onOpenChange={setIsStudentFormOpen}
-        onSubmit={handleFormSubmit}
+        onSubmit={handleStudentFormSubmit}
         classSection={selectedClassSection}
         student={studentToEdit}
       />

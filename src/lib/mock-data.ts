@@ -227,7 +227,7 @@ export const mockQuizzes: Quiz[] = [
   },
 ];
 
-export const mockClasses = [
+export let mockClasses = [
   { name: 'Class 8', sections: ['A'] },
   { name: 'Class 9', sections: ['A', 'B'] },
   { name: 'Class 10', sections: ['A', 'B', 'C'] },
