@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import Link from 'next/link';
 import {
   Card,
   CardContent,
@@ -29,7 +30,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Search, Filter, FileDown } from 'lucide-react';
+import { Search, Filter, FileDown, Printer } from 'lucide-react';
 import { mockStudents, mockFeeRecords as defaultFeeRecords } from '@/lib/mock-data';
 import { Badge } from '@/components/ui/badge';
 import type { Student, FeeRecord } from '@/lib/types';
@@ -43,7 +44,14 @@ const getFeeStatus = (record: FeeRecord): FeeStatus => {
   if (record.balance <= 0) {
     return 'Paid';
   }
-  if (new Date(record.dueDate) < new Date()) {
+  // Check if today's date has passed the due date.
+  // We compare just the date part, ignoring time.
+  const today = new Date();
+  today.setHours(0, 0, 0, 0); 
+  const dueDate = new Date(record.dueDate);
+  dueDate.setHours(0, 0, 0, 0);
+
+  if (dueDate < today) {
     return 'Overdue';
   }
   return 'Pending';
@@ -51,7 +59,7 @@ const getFeeStatus = (record: FeeRecord): FeeStatus => {
 
 
 export default function FeeCollectionPage() {
-  const [feeRecords, setFeeRecords] = useState(defaultFeeRecords);
+  const [feeRecords, setFeeRecords] = useState(defaultFeeRecords.map(r => ({...r, status: getFeeStatus(r)})));
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false);
@@ -68,8 +76,7 @@ export default function FeeCollectionPage() {
         const feeRecord = getFeeRecord(student.id);
         if (!feeRecord) return null;
         
-        const status = getFeeStatus(feeRecord);
-        return { student, feeRecord: { ...feeRecord, status } };
+        return { student, feeRecord };
       })
       .filter((item): item is { student: Student, feeRecord: FeeRecord & { status: FeeStatus } } => 
         item !== null
@@ -77,7 +84,7 @@ export default function FeeCollectionPage() {
       .filter(({ student, feeRecord }) => {
         const searchMatch = student.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                             student.rollNumber.toLowerCase().includes(searchQuery.toLowerCase());
-        const statusMatch = statusFilter === 'all' || feeRecord.status === statusFilter;
+        const statusMatch = statusFilter === 'all' || feeRecord.status.toLowerCase() === statusFilter.toLowerCase();
         return searchMatch && statusMatch;
       });
   }, [searchQuery, statusFilter, feeRecords]);
@@ -96,10 +103,15 @@ export default function FeeCollectionPage() {
         if (record.studentId === studentId) {
           const newPaid = record.paid + amount;
           const newBalance = record.totalFees - newPaid;
-          return {
+          const updatedRecord = {
             ...record,
             paid: newPaid,
             balance: newBalance,
+          };
+          // Recalculate status immediately
+          return {
+            ...updatedRecord,
+            status: getFeeStatus(updatedRecord)
           };
         }
         return record;
@@ -209,14 +221,22 @@ export default function FeeCollectionPage() {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
-                      <Button 
-                        variant="outline" 
-                        size="sm"
-                        disabled={feeRecord.status === 'Paid'}
-                        onClick={() => handleOpenPaymentDialog(student)}
-                      >
-                        Record Payment
-                      </Button>
+                       {feeRecord.status === 'Paid' ? (
+                        <Button variant="outline" size="sm" asChild>
+                          <Link href={`/admin/fees/receipt?studentName=${encodeURIComponent(student.name)}&studentClass=${encodeURIComponent(`Class ${student.class} - ${student.section}`)}&amount=${feeRecord.paid}&date=${encodeURIComponent(new Date().toLocaleDateString())}&id=${`TRX${student.id.slice(-4)}`}`} target="_blank">
+                            <Printer className="mr-2 h-4 w-4" />
+                            Print
+                          </Link>
+                        </Button>
+                      ) : (
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                          onClick={() => handleOpenPaymentDialog(student)}
+                        >
+                          Record Payment
+                        </Button>
+                      )}
                     </TableCell>
                   </TableRow>
               ))}
@@ -242,3 +262,5 @@ export default function FeeCollectionPage() {
     </>
   );
 }
+
+    

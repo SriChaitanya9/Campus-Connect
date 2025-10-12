@@ -212,9 +212,9 @@ export const mockQuizzes: Quiz[] = [
 ];
 
 export const mockClasses = [
-    { name: 'Class 8', sections: ['A'] },
-    { name: 'Class 9', sections: ['A', 'B'] },
-    { name: 'Class 10', sections: ['A', 'B', 'C'] },
+  { name: 'Class 8', sections: ['A'] },
+  { name: 'Class 9', sections: ['A', 'B'] },
+  { name: 'Class 10', sections: ['A', 'B', 'C'] },
 ];
 
 export let mockFeeRecords: FeeRecord[] = mockStudents.map((student, index) => {
@@ -222,16 +222,16 @@ export let mockFeeRecords: FeeRecord[] = mockStudents.map((student, index) => {
     let paid = 0;
     let dueDate = new Date();
     
-    // Set some due dates in the past and future
+    // Set some due dates in the past and future for demonstration
     if (index % 3 === 0) { // Paid
         paid = totalFees;
-        dueDate.setMonth(dueDate.getMonth() + 1); // Due in the future, but paid
+        dueDate.setMonth(dueDate.getMonth() + 1); 
     } else if (index % 3 === 1) { // Pending
         paid = totalFees / 2;
-        dueDate.setMonth(dueDate.getMonth() + 2); // Due in the future
+        dueDate.setMonth(dueDate.getMonth() + 2);
     } else { // Overdue
         paid = 20000;
-        dueDate.setMonth(dueDate.getMonth() - 1); // Due in the past
+        dueDate.setDate(dueDate.getDate() - 30); // 30 days ago
     }
 
     return {
@@ -243,3 +243,5 @@ export let mockFeeRecords: FeeRecord[] = mockStudents.map((student, index) => {
         dueDate: dueDate.toISOString().split('T')[0],
     }
 });
+
+    
