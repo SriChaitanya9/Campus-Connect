@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -312,7 +313,7 @@ export default function FeeCollectionPage() {
             </TableHeader>
             <TableBody>
               {sortedAndFilteredStudentsWithFees.map(({ student, feeRecord }) => {
-                  const lastPayment = feeRecord.paymentHistory.at(-1);
+                  const lastPayment = feeRecord.paymentHistory[feeRecord.paymentHistory.length - 1];
                   const receiptUrl = lastPayment ? `/admin/fees/receipt?studentName=${encodeURIComponent(student.name)}&studentClass=${encodeURIComponent(`Class ${student.class} - ${student.section}`)}&amount=${lastPayment.amount}&date=${encodeURIComponent(lastPayment.date)}&id=${lastPayment.id}` : '';
 
                   return (
