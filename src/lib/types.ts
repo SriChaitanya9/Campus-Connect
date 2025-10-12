@@ -1,5 +1,6 @@
 
 
+
 export type Student = {
   id: string;
   rollNumber: string;
@@ -31,9 +32,18 @@ export type Student = {
 export type Teacher = {
   id: string;
   name: string;
+  firstName: string;
+  lastName: string;
   avatar: string;
   email: string;
+  contactNumber: string;
+  dateOfJoining: string;
+  qualifications: string;
+  experience: number;
+  salary: number;
   subjects: string[];
+  address: string;
+  assignedClasses: { className: string; section: string }[];
 };
 
 export type Admin = {

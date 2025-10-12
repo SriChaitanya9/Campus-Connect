@@ -1,4 +1,5 @@
 
+
 import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord } from './types';
 
 export const mockStudents: Student[] = [
@@ -85,8 +86,44 @@ export const mockStudents: Student[] = [
 ];
 
 export const mockTeachers: Teacher[] = [
-  { id: 'T01', name: 'Mr. John Smith', subjects: ['Math', 'Physics'], avatar: 'https://picsum.photos/seed/t1/100/100', email: 'john.smith@example.com' },
-  { id: 'T02', name: 'Ms. Emily Clark', subjects: ['English', 'History'], avatar: 'https://picsum.photos/seed/t2/100/100', email: 'emily.clark@example.com' },
+  { 
+    id: 'T01', 
+    name: 'Mr. John Smith',
+    firstName: 'John',
+    lastName: 'Smith',
+    subjects: ['Math', 'Physics'], 
+    avatar: 'https://picsum.photos/seed/t1/100/100', 
+    email: 'john.smith@example.com',
+    contactNumber: '9988776655',
+    dateOfJoining: '2018-07-15',
+    qualifications: 'M.Sc. Physics, B.Ed.',
+    experience: 6,
+    salary: 60000,
+    address: 'A-1, Teachers Colony, Anytown',
+    assignedClasses: [
+        { className: 'Class 10', section: 'A'},
+        { className: 'Class 10', section: 'B'},
+    ]
+  },
+  { 
+    id: 'T02', 
+    name: 'Ms. Emily Clark',
+    firstName: 'Emily',
+    lastName: 'Clark',
+    subjects: ['English', 'History'], 
+    avatar: 'https://picsum.photos/seed/t2/100/100', 
+    email: 'emily.clark@example.com',
+    contactNumber: '9988776644',
+    dateOfJoining: '2020-03-01',
+    qualifications: 'M.A. English, B.Ed.',
+    experience: 4,
+    salary: 50000,
+    address: 'B-2, Harmony Apartments, Anytown',
+    assignedClasses: [
+        { className: 'Class 9', section: 'A'},
+        { className: 'Class 9', section: 'B'},
+    ]
+  },
 ];
 
 export const mockAdmins: Admin[] = [
