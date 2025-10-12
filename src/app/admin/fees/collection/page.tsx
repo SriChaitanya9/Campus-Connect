@@ -46,12 +46,10 @@ type SortDirection = 'asc' | 'desc';
 const isHostelFeeEnabled = true;
 const isBusFeeEnabled = false;
 
-const getFeeStatus = (record: Omit<FeeRecord, 'status'>): FeeStatus => {
+const getFeeStatus = (record: Omit<FeeRecord, 'status'>, today: Date): FeeStatus => {
   if (record.totalBalance <= 0) {
     return 'Paid';
   }
-  const today = new Date();
-  today.setHours(0, 0, 0, 0); 
   const dueDate = new Date(record.dueDate);
   dueDate.setHours(0, 0, 0, 0);
 
@@ -77,8 +75,10 @@ export default function FeeCollectionPage() {
   const { toast } = useToast();
 
   useEffect(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
     setProcessedFeeRecords(
-      feeRecords.map(r => ({ ...r, status: getFeeStatus(r) }))
+      feeRecords.map(r => ({ ...r, status: getFeeStatus(r, today) }))
     );
   }, [feeRecords]);
 
@@ -178,9 +178,11 @@ export default function FeeCollectionPage() {
             totalBalance: newTotalBalance,
             paymentHistory: [...record.paymentHistory, payment],
           };
+          const today = new Date();
+          today.setHours(0,0,0,0);
           return {
             ...updatedRecord,
-            status: getFeeStatus(updatedRecord)
+            status: getFeeStatus(updatedRecord, today)
           };
         }
         return record;
@@ -209,10 +211,11 @@ export default function FeeCollectionPage() {
                 totalBalance: newTotalBalance,
                 paymentHistory: record.paymentHistory.filter(p => p.id !== payment.id),
             };
-
+            const today = new Date();
+            today.setHours(0,0,0,0);
             return {
                 ...updatedRecord,
-                status: getFeeStatus(updatedRecord),
+                status: getFeeStatus(updatedRecord, today),
             };
         }
         return record;
@@ -239,11 +242,13 @@ export default function FeeCollectionPage() {
                 totalBalance: newTotalBalance,
                 paymentHistory: feeRecord.paymentHistory.filter(p => p.id !== payment.id),
             };
+            const today = new Date();
+            today.setHours(0,0,0,0);
             setSelectedStudent({
                 student: selectedStudent.student,
                 feeRecord: {
                     ...updatedFeeRecord,
-                    status: getFeeStatus(updatedFeeRecord)
+                    status: getFeeStatus(updatedFeeRecord, today)
                 }
             })
        }
@@ -355,7 +360,7 @@ export default function FeeCollectionPage() {
             </TableHeader>
             <TableBody>
               {sortedAndFilteredStudentsWithFees.map(({ student, feeRecord }) => {
-                  const lastPayment = feeRecord.paymentHistory[feeRecord.paymentHistory.length - 1];
+                  const lastPayment = feeRecord.paymentHistory.length > 0 ? feeRecord.paymentHistory[feeRecord.paymentHistory.length - 1] : null;
                   const receiptUrl = lastPayment ? `/admin/fees/receipt?studentName=${encodeURIComponent(student.name)}&studentClass=${encodeURIComponent(`Class ${student.class} - ${student.section}`)}&amount=${lastPayment.amount}&date=${encodeURIComponent(lastPayment.date)}&id=${lastPayment.id}&for=${encodeURIComponent(lastPayment.for)}` : '';
                   const findBalance = (name: FeeHead['name']) => feeRecord.feeBreakdown.find(f => f.name === name)?.balance ?? '-';
 
@@ -386,7 +391,7 @@ export default function FeeCollectionPage() {
                             <History className="h-4 w-4" />
                             <span className="sr-only">View Payment History</span>
                           </Button>
-                          {feeRecord.status === 'Paid' ? (
+                          {feeRecord.status === 'Paid' && lastPayment ? (
                             <Button variant="outline" size="sm" asChild>
                               <Link href={receiptUrl} target="_blank">
                                 <Printer className="mr-2 h-4 w-4" />
@@ -398,6 +403,7 @@ export default function FeeCollectionPage() {
                               variant="outline" 
                               size="sm"
                               onClick={() => handleOpenPaymentDialog(student)}
+                              disabled={feeRecord.totalBalance <= 0}
                             >
                               Record Payment
                             </Button>
