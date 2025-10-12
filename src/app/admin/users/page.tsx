@@ -306,7 +306,7 @@ export default function ManageUsersPage() {
         isOpen={isTeacherFormOpen}
         onOpenChange={setIsTeacherFormOpen}
         onSubmit={handleTeacherFormSubmit}
-        teacher={teacherToedit}
+        teacher={teacherToEdit}
       />
     </>
   );
