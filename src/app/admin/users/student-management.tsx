@@ -40,6 +40,7 @@ import type { Student } from '@/lib/types';
 import { AddStudentDialog, AddStudentFormValues } from './add-student-dialog';
 import { ChangeSectionDialog } from './change-section-dialog';
 import { useToast } from '@/hooks/use-toast';
+import Link from 'next/link';
 
 export function StudentManagement() {
   const [students, setStudents] = useState<Student[]>(mockStudents);
@@ -200,6 +201,9 @@ export function StudentManagement() {
             <DropdownMenuLabel>
               Actions
             </DropdownMenuLabel>
+            <DropdownMenuItem asChild>
+              <Link href={`/admin/users/${student.id}`}>View Profile</Link>
+            </DropdownMenuItem>
             <DropdownMenuItem onClick={() => handleOpenEditStudentDialog(student)}>
               Edit
             </DropdownMenuItem>
@@ -388,6 +392,9 @@ export function StudentManagement() {
                                             <DropdownMenuLabel>
                                               Actions
                                             </DropdownMenuLabel>
+                                            <DropdownMenuItem asChild>
+                                              <Link href={`/admin/users/${student.id}`}>View Profile</Link>
+                                            </DropdownMenuItem>
                                             <DropdownMenuItem onClick={() => handleOpenEditStudentDialog(student)}>
                                               Edit
                                             </DropdownMenuItem>
