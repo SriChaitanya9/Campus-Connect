@@ -1,7 +1,9 @@
 
+
 export type Student = {
   id: string;
   rollNumber: string;
+  name: string;
   firstName: string;
   middleName?: string;
   lastName: string;

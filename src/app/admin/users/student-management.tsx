@@ -74,7 +74,7 @@ export function StudentManagement() {
   const handleFormSubmit = (formData: AddStudentFormValues) => {
     if (studentToEdit) {
       // Edit existing student
-      setStudents(prev => prev.map(s => s.id === studentToEdit.id ? { ...s, ...formData } : s));
+      setStudents(prev => prev.map(s => s.id === studentToEdit.id ? { ...s, name: `${formData.firstName} ${formData.lastName}`, ...formData } : s));
       toast({ title: 'Student Updated', description: 'Student details have been saved.' });
     } else {
       // Add new student
@@ -82,6 +82,7 @@ export function StudentManagement() {
       const newStudent: Student = {
         id: `S${Math.random().toString(36).substring(2, 7)}`,
         ...formData,
+        name: `${formData.firstName} ${formData.lastName}`,
         class: selectedClassSection.className.split(' ')[1],
         section: selectedClassSection.section,
         avatar: `https://picsum.photos/seed/${Math.random()}/100/100`,
@@ -305,10 +306,13 @@ export function StudentManagement() {
                         );
                         return (
                           <AccordionItem value={section} key={section}>
-                            <AccordionTrigger className="text-lg hover:no-underline">
-                              <div className="w-full flex justify-between items-center pr-2">
-                                <span className="text-left">Section {section} ({sectionStudents.length} students)</span>
-                                <div className="flex items-center gap-2">
+                             <div className="flex items-center pr-2">
+                              <AccordionTrigger className="flex-1 text-lg hover:no-underline">
+                                <div className="w-full flex justify-between items-center pr-2">
+                                  <span className="text-left">Section {section} ({sectionStudents.length} students)</span>
+                                </div>
+                              </AccordionTrigger>
+                               <div className="flex items-center gap-2 pl-2">
                                   <Button
                                     size="sm"
                                     variant="outline"
@@ -338,8 +342,7 @@ export function StudentManagement() {
                                     Add Student
                                   </Button>
                                 </div>
-                              </div>
-                            </AccordionTrigger>
+                            </div>
                             <AccordionContent>
                               <Table>
                                 <TableHeader>

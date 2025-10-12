@@ -4,6 +4,7 @@ import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord } from './ty
 export const mockStudents: Student[] = [
   { 
     id: 'S001', 
+    name: 'Alice Johnson',
     firstName: 'Alice', 
     lastName: 'Johnson', 
     class: '10', 
@@ -23,6 +24,7 @@ export const mockStudents: Student[] = [
   },
   { 
     id: 'S002', 
+    name: 'Bob Williams',
     firstName: 'Bob', 
     lastName: 'Williams', 
     class: '10', 
@@ -42,6 +44,7 @@ export const mockStudents: Student[] = [
   },
   { 
     id: 'S003', 
+    name: 'Charlie Brown',
     firstName: 'Charlie', 
     lastName: 'Brown', 
     class: '10', 
@@ -61,6 +64,7 @@ export const mockStudents: Student[] = [
   },
   { 
     id: 'S004', 
+    name: 'Diana Miller',
     firstName: 'Diana', 
     lastName: 'Miller', 
     class: '9', 

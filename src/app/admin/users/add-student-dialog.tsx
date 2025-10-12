@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -88,16 +89,7 @@ export function AddStudentDialog({
 
   const form = useForm<AddStudentFormValues>({
     resolver: zodResolver(addStudentSchema),
-  });
-  
-  useEffect(() => {
-    if (student) {
-      form.reset({
-        ...student,
-        dateOfBirth: student.dateOfBirth ? new Date(student.dateOfBirth).toISOString().split('T')[0] : ''
-      });
-    } else {
-      form.reset({
+    defaultValues: {
         firstName: '',
         middleName: '',
         lastName: '',
@@ -114,15 +106,43 @@ export function AddStudentDialog({
         rollNumber: '',
         caste: '',
         subCaste: '',
-      });
+      },
+  });
+  
+  useEffect(() => {
+    if (isOpen) {
+      if (student) {
+        form.reset({
+          ...student,
+          dateOfBirth: student.dateOfBirth ? new Date(student.dateOfBirth).toISOString().split('T')[0] : ''
+        });
+      } else {
+        form.reset({
+          firstName: '',
+          middleName: '',
+          lastName: '',
+          dateOfBirth: '',
+          gender: 'Male',
+          bloodGroup: '',
+          fatherName: '',
+          fatherOccupation: '',
+          motherName: '',
+          motherOccupation: '',
+          parentContact: '',
+          address: '',
+          email: '',
+          rollNumber: '',
+          caste: '',
+          subCaste: '',
+        });
+      }
+      setCurrentStep(0);
     }
   }, [student, form, isOpen]);
 
 
   const handleSubmit = (data: AddStudentFormValues) => {
     onSubmit(data);
-    form.reset();
-    setCurrentStep(0);
     onOpenChange(false);
   };
 
@@ -144,7 +164,7 @@ export function AddStudentDialog({
   };
 
   const title = student ? 'Edit Student Details' : 'Add New Student';
-  const description = student ? `Editing details for ${student.firstName}` : 
+  const description = student ? `Editing details for ${student.name}` : 
     (classSection ? `Adding student to ${classSection.className}, Section ${classSection.section}` : '');
   const submitButtonText = student ? 'Save Changes' : 'Add Student';
 
