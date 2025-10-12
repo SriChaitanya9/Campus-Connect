@@ -114,10 +114,9 @@ export default function StudentProfilePage() {
           defaultStudents[studentIndex] = updatedStudent;
       }
       
-      // 3. Update the local state for this page to re-render
+      // 3. Update the local state for this page to re-render, which will
+      // trigger the useEffect to recalculate the feeRecord
       setStudent(updatedStudent);
-      
-      // 4. (Implicit) The useEffect watching `student` will now re-run and recalculate the feeRecord
       
       toast({
           title: 'Fee Structure Saved',
