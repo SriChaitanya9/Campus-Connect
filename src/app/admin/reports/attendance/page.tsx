@@ -19,7 +19,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, FileDown, Calendar as CalendarIcon, ArrowRight, ArrowUpDown } from 'lucide-react';
+import { ArrowLeft, FileDown, Calendar as CalendarIcon, ArrowRight, ArrowUpDown, RotateCcw } from 'lucide-react';
 import { mockClasses, mockStudents, getStudentAttendanceForMonth } from '@/lib/mock-data';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
@@ -116,6 +116,12 @@ export default function AttendanceReportPage() {
     }
   };
 
+  const handleReset = () => {
+    setDate(new Date());
+    setSortKey('className');
+    setSortDirection('asc');
+  };
+
   const SortableHeader = ({ sortKey: key, children }: { sortKey: SortKey, children: React.ReactNode }) => (
     <TableHead>
       <Button variant="ghost" onClick={() => handleSort(key)} className="px-0">
@@ -159,10 +165,16 @@ export default function AttendanceReportPage() {
               </PopoverContent>
             </Popover>
 
-            <Button variant="outline" className="ml-auto">
-              <FileDown className="mr-2" />
-              Export Summary
-            </Button>
+            <div className="ml-auto flex items-center gap-2">
+              <Button variant="ghost" onClick={handleReset}>
+                <RotateCcw className="mr-2" />
+                Reset
+              </Button>
+              <Button variant="outline">
+                <FileDown className="mr-2" />
+                Export Summary
+              </Button>
+            </div>
           </div>
 
           <Table>
