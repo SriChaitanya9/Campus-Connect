@@ -855,6 +855,7 @@ export default function ManageUsersPage() {
         onOpenChange={setIsStaffFormOpen}
         onSubmit={handleStaffFormSubmit}
         staff={staffToEdit}
+        roles={roles}
       />
       {teacherToPromote && (
         <PromoteTeacherDialog

@@ -23,7 +23,14 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import type { Staff } from '@/lib/types';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import type { Staff, Role } from '@/lib/types';
 
 const addStaffSchema = z.object({
   firstName: z.string().min(2, 'First name is required'),
@@ -42,6 +49,7 @@ interface AddStaffDialogProps {
   onOpenChange: (isOpen: boolean) => void;
   onSubmit: (data: AddStaffFormValues) => void;
   staff?: Staff | null;
+  roles: Role[];
 }
 
 export function AddStaffDialog({
@@ -49,6 +57,7 @@ export function AddStaffDialog({
   onOpenChange,
   onSubmit,
   staff,
+  roles,
 }: AddStaffDialogProps) {
   const form = useForm<AddStaffFormValues>({
     resolver: zodResolver(addStaffSchema),
@@ -106,7 +115,35 @@ export function AddStaffDialog({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField control={form.control} name="firstName" render={({ field }) => ( <FormItem><FormLabel>First Name</FormLabel><FormControl><Input placeholder="Ram" {...field} /></FormControl><FormMessage /></FormItem> )} />
                 <FormField control={form.control} name="lastName" render={({ field }) => ( <FormItem><FormLabel>Last Name</FormLabel><FormControl><Input placeholder="Singh" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                <FormField control={form.control} name="role" render={({ field }) => ( <FormItem><FormLabel>Role</FormLabel><FormControl><Input placeholder="Bus Driver" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                
+                <FormField
+                  control={form.control}
+                  name="role"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Role</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a role" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {roles.map((role) => (
+                            <SelectItem key={role.name} value={role.name}>
+                              {role.name}
+                            </SelectItem>
+                          ))}
+                           <SelectItem value="Bus Driver">Bus Driver</SelectItem>
+                           <SelectItem value="Cleaner">Cleaner</SelectItem>
+                           <SelectItem value="Watchman">Watchman</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
                 <FormField control={form.control} name="contactNumber" render={({ field }) => ( <FormItem><FormLabel>Contact Number</FormLabel><FormControl><Input type="tel" {...field} /></FormControl><FormMessage /></FormItem> )} />
                 <FormField control={form.control} name="dateOfJoining" render={({ field }) => ( <FormItem><FormLabel>Date of Joining</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem> )} />
                 <FormField control={form.control} name="salary" render={({ field }) => ( <FormItem><FormLabel>Salary (per month)</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem> )} />
