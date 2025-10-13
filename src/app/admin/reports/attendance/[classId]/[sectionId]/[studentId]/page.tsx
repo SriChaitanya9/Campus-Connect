@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo, useEffect, Suspense } from 'react';
@@ -25,8 +26,8 @@ import {
   parseISO,
 } from 'date-fns';
 import { cn } from '@/lib/utils';
-import { mockStudents, getStudentAttendanceForMonth } from '@/lib/mock-data';
-import type { DailyAttendance, AttendanceStatus } from '@/lib/types';
+import { mockStudents, getStudentAttendanceForMonth, mockEvents } from '@/lib/mock-data';
+import type { DailyAttendance, AttendanceStatus, SchoolEvent } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -37,7 +38,7 @@ const attendanceStatusMap: Record<AttendanceStatus, { color: string; label: stri
   Holiday: { color: 'bg-gray-500/50 text-white', label: 'Holiday' },
 };
 
-const attendanceOptions: AttendanceStatus[] = ['Present', 'Absent', 'Holiday'];
+const attendanceOptions: AttendanceStatus[] = ['Present', 'Absent'];
 
 function StudentAttendanceDetailContent() {
   const params = useParams();
@@ -57,6 +58,10 @@ function StudentAttendanceDetailContent() {
   const [attendanceData, setAttendanceData] = useState<DailyAttendance[]>([]);
   const [openPopoverDate, setOpenPopoverDate] = useState<Date | null>(null);
   
+  const holidays = useMemo(() => {
+    return new Set(mockEvents.filter(e => e.type === 'Holiday').map(e => format(parseISO(e.date), 'yyyy-MM-dd')));
+  }, []);
+
   useEffect(() => {
     if (student) {
       setAttendanceData(getStudentAttendanceForMonth(student.id, currentMonth));
@@ -133,7 +138,7 @@ function StudentAttendanceDetailContent() {
                 ))}
             </div>
           </div>
-          <CardDescription>Click on a date to change its attendance status.</CardDescription>
+          <CardDescription>Click on a date to change its attendance status. Holidays are disabled.</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-7 gap-1">
@@ -146,19 +151,24 @@ function StudentAttendanceDetailContent() {
             ))}
 
             {daysInMonth.map((day) => {
+              const dateString = format(day, 'yyyy-MM-dd');
+              const isHoliday = holidays.has(dateString);
               const dayAttendance = attendanceData.find(d => isSameDay(new Date(d.date), day));
-              const status = dayAttendance?.status || 'Holiday';
+              const status = isHoliday ? 'Holiday' : (dayAttendance?.status || 'Present');
               const statusInfo = attendanceStatusMap[status];
 
               return (
                 <Popover key={day.toString()} open={openPopoverDate ? isSameDay(openPopoverDate, day) : false} onOpenChange={(isOpen) => setOpenPopoverDate(isOpen ? day : null)}>
                     <PopoverTrigger asChild>
                          <button
+                            disabled={isHoliday}
                             className={cn(
-                                'relative h-24 rounded-md border p-2 text-left transition-colors hover:bg-accent/50 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
+                                'relative h-24 rounded-md border p-2 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
+                                !isHoliday && 'hover:bg-accent/50',
                                 !isSameMonth(day, currentMonth) && 'text-muted-foreground/50',
                                 isToday(day) && 'border-primary',
-                                statusInfo.color
+                                statusInfo.color,
+                                isHoliday && 'cursor-not-allowed'
                             )}
                             >
                             <time dateTime={format(day, 'yyyy-MM-dd')} className="font-semibold">
@@ -177,7 +187,7 @@ function StudentAttendanceDetailContent() {
                                     className="justify-start"
                                     onClick={() => handleStatusChange(day, option)}
                                 >
-                                    <Badge className={cn("mr-2", attendanceStatusMap[option].color)}>{attendanceStatusMap[option].label}</Badge>
+                                    {option}
                                 </Button>
                             ))}
                         </div>
