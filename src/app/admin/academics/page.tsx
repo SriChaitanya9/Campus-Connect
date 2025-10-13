@@ -15,7 +15,7 @@ const academicFeatures = [
     title: 'Manage Classes',
     description: 'Organize classes, sections, and student allocations.',
     icon: <School2 className="h-8 w-8 text-primary" />,
-    href: '/admin/users',
+    href: '/admin/academics/classes',
   },
   {
     title: 'Manage Subjects',
