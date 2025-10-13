@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -37,8 +38,11 @@ export default function CommunicationPage() {
   const { toast } = useToast();
 
   const handleFormSubmit = (values: NoticeFormValues) => {
-    const attachmentName = values.attachment instanceof File ? values.attachment.name : (noticeToEdit?.attachment || undefined);
-    
+    // If attachment is a File object, get its name. If it's a string, keep it. Otherwise undefined.
+    const attachmentName = values.attachment instanceof File 
+        ? values.attachment.name 
+        : (typeof values.attachment === 'string' ? values.attachment : undefined);
+
     if (noticeToEdit) {
       // Edit existing notice
       const updatedNotices = notices.map((notice) =>
@@ -114,7 +118,7 @@ export default function CommunicationPage() {
           <CardDescription>
             {noticeToEdit 
               ? 'Modify the notice content below.'
-              : 'Write a general notice to send to students, teachers, or staff.'
+              : 'Write a general notice and optionally attach a file to send to students, teachers, or staff.'
             }
           </CardDescription>
         </CardHeader>
@@ -172,7 +176,7 @@ export default function CommunicationPage() {
                                             <Edit className="mr-2 h-4 w-4" />
                                             <span>Edit</span>
                                         </DropdownMenuItem>
-                                        <DropdownMenuItem onClick={() => handleDelete(notice.id)} className="text-destructive">
+                                        <DropdownMenuItem onClick={() => handleDelete(notice.id)} className="text-destructive focus:text-destructive-foreground">
                                             <Trash className="mr-2 h-4 w-4" />
                                             <span>Delete</span>
                                         </DropdownMenuItem>
