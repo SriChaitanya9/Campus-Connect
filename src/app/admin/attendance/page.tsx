@@ -27,7 +27,7 @@ const attendanceFeatures = [
     title: 'Attendance Reports',
     description: 'View and export daily, weekly, or monthly attendance data.',
     icon: <BarChart2 className="h-8 w-8 text-primary" />,
-    href: '#', // This would link to a dedicated reports page
+    href: '/admin/reports/attendance',
   },
 ];
 
@@ -45,7 +45,17 @@ export default function AttendanceManagementPage() {
       });
       return;
     }
-    const link = `${window.location.origin}/attendance/${selectedClass}`;
+    // The class name from mock data is "Class X", we want "X".
+    const classId = mockClasses.find(c => c.name === selectedClass)?.name.split(' ')[1];
+     if (!classId) {
+        toast({
+            title: 'Error',
+            description: 'Could not generate link for the selected class.',
+            variant: 'destructive',
+        });
+        return;
+    }
+    const link = `${window.location.origin}/attendance/${classId}`;
     setGeneratedLink(link);
   };
   
@@ -64,9 +74,9 @@ export default function AttendanceManagementPage() {
       <div className="flex items-center justify-between">
         <h1 className="font-headline text-3xl font-bold">Attendance Management</h1>
          <Button variant="outline" asChild>
-            <Link href="/admin/dashboard">
+            <Link href="/admin/academics">
               <ArrowLeft className="mr-2" />
-              Back to Dashboard
+              Back to Academics
             </Link>
         </Button>
       </div>
@@ -111,7 +121,7 @@ export default function AttendanceManagementPage() {
                     </SelectTrigger>
                     <SelectContent>
                         {mockClasses.map((c) => (
-                          <SelectItem key={c.name} value={c.name.split(' ')[1]}>
+                          <SelectItem key={c.name} value={c.name}>
                             {c.name}
                           </SelectItem>
                         ))}

@@ -40,9 +40,9 @@ import {
   Tooltip,
 } from 'recharts';
 import { mockStudents, mockTeachers, mockNotices } from '@/lib/mock-data';
-import { SendNoticeDialog, SendNoticeFormValues } from './send-notice-dialog';
+import { SendNoticeDialog } from './send-notice-dialog';
 import { useToast } from '@/hooks/use-toast';
-import type { Notice } from '@/lib/types';
+import type { Notice, SendNoticeFormValues } from '@/lib/types';
 
 
 const stats = [
@@ -65,6 +65,7 @@ const stats = [
     value: '94%',
     icon: <CalendarCheck className="h-6 w-6 text-green-500" />,
     description: 'Across all classes',
+    href: '/admin/reports/attendance'
   },
   {
     title: 'Upcoming Events',
