@@ -61,7 +61,7 @@ export default function AttendanceReportPage() {
 
     mockClasses.forEach(classInfo => {
       classInfo.sections.forEach(section => {
-        const sectionStudents = mockStudents.filter(s => s.class === classInfo.name.split(' ')[1] && s.section === section);
+        const sectionStudents = mockStudents.filter(s => s.class === classInfo.name.split(' ')[1] && s.section === section.name);
         if (sectionStudents.length === 0) return;
 
         let present = 0;
@@ -83,7 +83,7 @@ export default function AttendanceReportPage() {
 
         summaries.push({
           className: classInfo.name,
-          section: section,
+          section: section.name,
           totalStudents: sectionStudents.length,
           present,
           absent,

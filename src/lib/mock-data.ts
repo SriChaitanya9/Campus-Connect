@@ -254,9 +254,9 @@ export const mockQuizzes: Quiz[] = [
 ];
 
 export let mockClasses = [
-  { name: 'Class 8', sections: ['A'] },
-  { name: 'Class 9', sections: ['A', 'B'] },
-  { name: 'Class 10', sections: ['A', 'B', 'C'] },
+  { name: 'Class 8', sections: [{name: 'A', inchargeId: 'T02'}] },
+  { name: 'Class 9', sections: [{name: 'A', inchargeId: 'T02'}, {name: 'B', inchargeId: 'T02'}] },
+  { name: 'Class 10', sections: [{name: 'A', inchargeId: 'T01'}, {name: 'B', inchargeId: 'T01'}, {name: 'C', inchargeId: 'T01'}] },
 ];
 
 export function getFeeRecordForStudent(student: Student): FeeRecord {

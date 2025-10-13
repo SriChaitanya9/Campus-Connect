@@ -133,9 +133,12 @@ export function StudentManagement() {
   };
 
   const handleAddClassSubmit = (data: AddClassFormValues) => {
+    // For sections, we need to create them with a default null inchargeId
+    const newSections = data.sections.split(',').map(s => ({ name: s.trim(), inchargeId: null })).filter(s => s.name);
+    
     const newClass = {
         name: data.name,
-        sections: data.sections.split(',').map(s => s.trim()).filter(s => s)
+        sections: newSections
     };
 
     if (mockClasses.some(c => c.name === newClass.name)) {
@@ -152,7 +155,7 @@ export function StudentManagement() {
 
     toast({
         title: 'Class Added',
-        description: `${newClass.name} with sections ${newClass.sections.join(', ')} has been created.`
+        description: `${newClass.name} with sections ${newSections.map(s=>s.name).join(', ')} has been created.`
     });
   };
 
@@ -164,13 +167,13 @@ export function StudentManagement() {
   const handleAddSectionSubmit = (data: AddSectionFormValues) => {
     if (!classToAddTo) return;
 
-    const newSections = data.sections.split(',').map(s => s.trim()).filter(s => s);
+    const newSections = data.sections.split(',').map(s => ({ name: s.trim(), inchargeId: null })).filter(s => s.name);
     
     setMockClasses(prevClasses => {
         return prevClasses.map(c => {
             if (c.name === classToAddTo) {
-                const existingSections = new Set(c.sections);
-                const uniqueNewSections = newSections.filter(ns => !existingSections.has(ns));
+                const existingSectionNames = new Set(c.sections.map(s => s.name));
+                const uniqueNewSections = newSections.filter(ns => !existingSectionNames.has(ns.name));
                 
                 if (uniqueNewSections.length < newSections.length) {
                      toast({
@@ -183,11 +186,11 @@ export function StudentManagement() {
                 if(uniqueNewSections.length > 0) {
                     toast({
                         title: 'Sections Added',
-                        description: `Added sections: ${uniqueNewSections.join(', ')} to ${classToAddTo}.`
+                        description: `Added sections: ${uniqueNewSections.map(s => s.name).join(', ')} to ${classToAddTo}.`
                     });
                 }
                 
-                const updatedSections = [...c.sections, ...uniqueNewSections].sort();
+                const updatedSections = [...c.sections, ...uniqueNewSections].sort((a, b) => a.name.localeCompare(b.name));
                 
                 // Also update the default export
                 const defaultClassIndex = defaultClasses.findIndex(dc => dc.name === classToAddTo);
@@ -584,15 +587,15 @@ export function StudentManagement() {
                         {classInfo.sections.map((section) => {
                           const sectionStudents = getStudentsByClassAndSection(
                             classInfo.name,
-                            section
+                            section.name
                           );
                           const allInSectionSelected = sectionStudents.length > 0 && sectionStudents.every(s => selectedStudentIds.includes(s.id));
                           
                           return (
-                            <AccordionItem value={section} key={section}>
+                            <AccordionItem value={section.name} key={section.name}>
                                <div className="flex w-full items-center">
                                 <AccordionTrigger className="flex-1 text-lg hover:no-underline">
-                                  <div className="text-left">Section {section} ({sectionStudents.length} students)</div>
+                                  <div className="text-left">Section {section.name} ({sectionStudents.length} students)</div>
                                 </AccordionTrigger>
                                  <div className="flex items-center gap-2 pl-2 ml-auto">
                                     <DropdownMenu>
@@ -617,7 +620,7 @@ export function StudentManagement() {
                                         e.stopPropagation();
                                         handleOpenAddStudentDialog(
                                           classInfo.name,
-                                          section
+                                          section.name
                                         );
                                       }}
                                     >
@@ -688,7 +691,7 @@ export function StudentManagement() {
           onOpenChange={setIsChangeSectionDialogOpen}
           onSectionChange={handleSectionChange}
           student={studentToMove}
-          classes={mockClasses}
+          classes={mockClasses.map(c => ({ name: c.name, sections: c.sections.map(s => s.name) }))}
         />
       )}
       {selectedStudentIds.length > 0 && (
@@ -697,7 +700,7 @@ export function StudentManagement() {
           onOpenChange={setIsBulkChangeSectionDialogOpen}
           onSectionChange={handleBulkSectionChange}
           studentCount={selectedStudentIds.length}
-          classes={mockClasses}
+          classes={mockClasses.map(c => ({ name: c.name, sections: c.sections.map(s => s.name) }))}
         />
       )}
     </>
