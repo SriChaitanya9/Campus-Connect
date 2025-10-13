@@ -63,9 +63,6 @@ export default function TimetablePage() {
   const [selectedClass, setSelectedClass] = useState<SchoolClass | null>(null);
   const [selectedSection, setSelectedSection] = useState<string | null>(null);
   const [mockTimetables, setMockTimetables] = useState(defaultTimetables);
-  const [currentTimetable, setCurrentTimetable] = useState<Timetable | null>(
-    null
-  );
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [periodToEdit, setPeriodToEdit] = useState<Period | null>(null);
   const [dayToEdit, setDayToEdit] = useState<string | null>(null);
@@ -76,20 +73,20 @@ export default function TimetablePage() {
     const classData = mockClasses.find((c) => c.name === className);
     setSelectedClass(classData || null);
     setSelectedSection(null);
-    setCurrentTimetable(null);
   };
 
   const handleSectionSelect = (sectionName: string) => {
     setSelectedSection(sectionName);
-    if (selectedClass) {
-      const timetable = mockTimetables.find(
-        (t) =>
-          t.classId === selectedClass.name.split(' ')[1] &&
-          t.sectionId === sectionName
-      );
-      setCurrentTimetable(timetable || null);
-    }
   };
+
+  const currentTimetable =
+    selectedClass && selectedSection
+      ? mockTimetables.find(
+          (t) =>
+            t.classId === selectedClass.name.split(' ')[1] &&
+            t.sectionId === selectedSection
+        ) || null
+      : null;
 
   const handleEditPeriod = (day: string, period: Period | null) => {
     setDayToEdit(day);
@@ -97,84 +94,99 @@ export default function TimetablePage() {
     setIsEditDialogOpen(true);
   };
 
-  const handleSavePeriod = (day: string, periodString: string, subject: string, teacherId: string) => {
+  const handleSavePeriod = (
+    day: string,
+    periodString: string,
+    subject: string,
+    teacherId: string
+  ) => {
     if (!selectedClass || !selectedSection) return;
-
     const classId = selectedClass.name.split(' ')[1];
-    
-    let updatedTimetables = [...mockTimetables];
-    let timetableToUpdate = updatedTimetables.find(t => t.classId === classId && t.sectionId === selectedSection);
-    
-    if (!timetableToUpdate) {
+
+    setMockTimetables((prevTimetables) => {
+      const timetableExists = prevTimetables.some(
+        (t) => t.classId === classId && t.sectionId === selectedSection
+      );
+
+      let updatedTimetables;
+
+      if (!timetableExists) {
         const newTimetable: Timetable = {
-            id: `TT-${classId}-${selectedSection}`,
-            classId: classId,
-            sectionId: selectedSection,
-            schedule: {},
+          id: `TT-${classId}-${selectedSection}`,
+          classId: classId,
+          sectionId: selectedSection,
+          schedule: {
+            [day]: [{ period: periodString, subject, teacherId }],
+          },
         };
-        updatedTimetables.push(newTimetable);
-        timetableToUpdate = newTimetable;
-    }
+        updatedTimetables = [...prevTimetables, newTimetable];
+      } else {
+        updatedTimetables = prevTimetables.map((timetable) => {
+          if (
+            timetable.classId === classId &&
+            timetable.sectionId === selectedSection
+          ) {
+            const newSchedule = { ...timetable.schedule };
+            const daySchedule = newSchedule[day] ? [...newSchedule[day]] : [];
+            const existingPeriodIndex = daySchedule.findIndex(
+              (p) => p.period === periodString
+            );
 
-    const newSchedule = { ...timetableToUpdate.schedule };
+            if (existingPeriodIndex > -1) {
+              daySchedule[existingPeriodIndex] = {
+                ...daySchedule[existingPeriodIndex],
+                subject,
+                teacherId,
+              };
+            } else {
+              daySchedule.push({ period: periodString, subject, teacherId });
+            }
+            newSchedule[day] = daySchedule;
+            return { ...timetable, schedule: newSchedule };
+          }
+          return timetable;
+        });
+      }
+      // Also update the "master" mock data if you need persistence across navigations
+      const masterIndex = defaultTimetables.findIndex(t => t.id === `TT-${classId}-${selectedSection}`);
+      if (masterIndex !== -1) {
+        const tt = updatedTimetables.find(t => t.id === `TT-${classId}-${selectedSection}`);
+        if(tt) defaultTimetables[masterIndex] = tt;
+      } else {
+         const tt = updatedTimetables.find(t => t.id === `TT-${classId}-${selectedSection}`);
+         if(tt) defaultTimetables.push(tt);
+      }
 
-    if (!newSchedule[day]) {
-        newSchedule[day] = [];
-    }
-    
-    const daySchedule = [...newSchedule[day]];
-    const existingPeriodIndex = daySchedule.findIndex(p => p.period === periodString);
 
-    if (existingPeriodIndex > -1) {
-        daySchedule[existingPeriodIndex] = { ...daySchedule[existingPeriodIndex], subject, teacherId };
-    } else {
-        daySchedule.push({ period: periodString, subject, teacherId });
-    }
-    
-    newSchedule[day] = daySchedule;
-
-    const updatedTimetable = { ...timetableToUpdate, schedule: newSchedule };
-    
-    updatedTimetables = updatedTimetables.map(t => t.id === updatedTimetable.id ? updatedTimetable : t);
-
-    setMockTimetables(updatedTimetables);
-    setCurrentTimetable(updatedTimetable);
+      return updatedTimetables;
+    });
 
     toast({
-        title: "Timetable Updated",
-        description: `Schedule for ${day}, ${periodString} has been saved.`
+      title: 'Timetable Updated',
+      description: `Schedule for ${day}, ${periodString} has been saved.`,
     });
   };
-  
+
   const handleDeletePeriod = (day: string, periodString: string) => {
     if (!currentTimetable) return;
-  
-    // Create a deep copy of the schedule to avoid direct mutation
+
     const newSchedule = JSON.parse(JSON.stringify(currentTimetable.schedule));
-    
     if (newSchedule[day]) {
-      // Filter out the period to be deleted
-      newSchedule[day] = newSchedule[day].filter((p: Period) => p.period !== periodString);
+      newSchedule[day] = newSchedule[day].filter(
+        (p: Period) => p.period !== periodString
+      );
     }
-  
-    // Create a new timetable object with the updated schedule
-    const newTimetable = {
-      ...currentTimetable,
-      schedule: newSchedule,
-    };
-  
-    // Update the master list immutably
-    setMockTimetables(prev => prev.map(t => t.id === newTimetable.id ? newTimetable : t));
-    
-    // Set the new state for the current view
-    setCurrentTimetable(newTimetable);
-  
+    const newTimetable = { ...currentTimetable, schedule: newSchedule };
+    setMockTimetables((prev) =>
+      prev.map((t) => (t.id === newTimetable.id ? newTimetable : t))
+    );
+
     toast({
-        variant: "destructive",
-        title: "Period Removed",
-        description: `The period has been removed from the schedule for ${day}.`
+      variant: 'destructive',
+      title: 'Period Removed',
+      description: `The period has been removed from the schedule for ${day}.`,
     });
-  }
+  };
 
   return (
     <>
