@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   Card,
@@ -50,13 +50,19 @@ const generateMockAttendance = () => {
     })
 }
 
+type MockAttendanceData = ReturnType<typeof generateMockAttendance>;
+
 export default function AttendanceReportPage() {
   const [filteredClass, setFilteredClass] = useState('all');
   const [date, setDate] = useState<Date | undefined>(new Date());
+  const [attendanceData, setAttendanceData] = useState<MockAttendanceData>([]);
   
-  const mockAttendanceData = generateMockAttendance();
+  useEffect(() => {
+    // Generate data on the client to avoid hydration mismatch
+    setAttendanceData(generateMockAttendance());
+  }, []);
   
-  const filteredData = mockAttendanceData.filter(student => 
+  const filteredData = attendanceData.filter(student => 
     filteredClass === 'all' || `Class ${student.class}` === filteredClass
   );
 
