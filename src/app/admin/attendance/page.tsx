@@ -11,7 +11,7 @@ import {
   CardDescription,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, ArrowLeft, BarChart2, CalendarCheck, Copy, Send, UserCheck } from 'lucide-react';
+import { ArrowRight, ArrowLeft, BarChart2, CalendarCheck, Copy, Send, UserCheck, ChevronsUpDown } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -23,7 +23,11 @@ import {
 } from '@/components/ui/select';
 import { mockClasses, mockTeachers } from '@/lib/mock-data';
 import { useToast } from '@/hooks/use-toast';
-import { Badge } from '@/components/ui/badge';
+import type { Teacher } from '@/lib/types';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+import { cn } from '@/lib/utils';
+
 
 const attendanceFeatures = [
   {
@@ -37,7 +41,10 @@ const attendanceFeatures = [
 export default function AttendanceManagementPage() {
   const [selectedClassAndSection, setSelectedClassAndSection] = useState('');
   const [generatedLink, setGeneratedLink] = useState('');
-  const [classIncharge, setClassIncharge] = useState<typeof mockTeachers[0] | null>(null);
+  const [classIncharge, setClassIncharge] = useState<Teacher | null>(null);
+  const [selectedTeacher, setSelectedTeacher] = useState<Teacher | null>(null);
+  const [isTeacherPopoverOpen, setIsTeacherPopoverOpen] = useState(false);
+
   const { toast } = useToast();
 
   const handleClassSelect = (value: string) => {
@@ -51,16 +58,18 @@ export default function AttendanceManagementPage() {
     if (sectionData?.inchargeId) {
         const teacher = mockTeachers.find(t => t.id === sectionData.inchargeId);
         setClassIncharge(teacher || null);
+        setSelectedTeacher(teacher || null); // Default to the class incharge
     } else {
         setClassIncharge(null);
+        setSelectedTeacher(null);
     }
   };
 
   const handleSendLink = () => {
-    if (!selectedClassAndSection || !classIncharge) {
+    if (!selectedClassAndSection || !selectedTeacher) {
       toast({
         title: 'Error',
-        description: 'Please select a class with an assigned incharge.',
+        description: 'Please select a class and a teacher.',
         variant: 'destructive',
       });
       return;
@@ -71,7 +80,7 @@ export default function AttendanceManagementPage() {
 
     toast({
         title: 'Link Sent!',
-        description: `Attendance link for ${selectedClassAndSection} sent to ${classIncharge.name}.`,
+        description: `Attendance link for ${selectedClassAndSection} sent to ${selectedTeacher.name}.`,
     });
   };
   
@@ -130,36 +139,86 @@ export default function AttendanceManagementPage() {
               <CalendarCheck className="h-8 w-8 text-primary" />
             </CardHeader>
             <CardContent className="space-y-4">
-                <div className="flex items-center space-x-4">
-                    <Select onValueChange={handleClassSelect} value={selectedClassAndSection}>
-                        <SelectTrigger className="w-[280px]">
-                            <SelectValue placeholder="Select a class & section" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {mockClasses.map((c) => (
-                                <SelectGroup key={c.name}>
-                                <SelectLabel>{c.name}</SelectLabel>
-                                {c.sections.map(s => (
-                                    <SelectItem key={`${c.name}-${s.name}`} value={`${c.name}-${s.name}`}>
-                                        Section {s.name}
-                                    </SelectItem>
+                <div className="flex flex-wrap items-end gap-4">
+                    <div className="space-y-2">
+                        <label className="text-sm font-medium">Class & Section</label>
+                        <Select onValueChange={handleClassSelect} value={selectedClassAndSection}>
+                            <SelectTrigger className="w-[240px]">
+                                <SelectValue placeholder="Select a class & section" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {mockClasses.map((c) => (
+                                    <SelectGroup key={c.name}>
+                                    <SelectLabel>{c.name}</SelectLabel>
+                                    {c.sections.map(s => (
+                                        <SelectItem key={`${c.name}-${s.name}`} value={`${c.name}-${s.name}`}>
+                                            Section {s.name}
+                                        </SelectItem>
+                                    ))}
+                                    </SelectGroup>
                                 ))}
-                                </SelectGroup>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                    <Button onClick={handleSendLink} disabled={!classIncharge}>
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    <div className="space-y-2">
+                        <label className="text-sm font-medium">Send to Teacher</label>
+                        <Popover open={isTeacherPopoverOpen} onOpenChange={setIsTeacherPopoverOpen}>
+                            <PopoverTrigger asChild>
+                                <Button
+                                variant="outline"
+                                role="combobox"
+                                aria-expanded={isTeacherPopoverOpen}
+                                className="w-[240px] justify-between"
+                                disabled={!selectedClassAndSection}
+                                >
+                                {selectedTeacher ? selectedTeacher.name : "Select a teacher..."}
+                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-[240px] p-0">
+                                <Command>
+                                <CommandInput placeholder="Search teacher..." />
+                                <CommandList>
+                                    <CommandEmpty>No teacher found.</CommandEmpty>
+                                    <CommandGroup>
+                                    {mockTeachers.map((teacher) => (
+                                        <CommandItem
+                                        key={teacher.id}
+                                        value={teacher.name}
+                                        onSelect={() => {
+                                            setSelectedTeacher(teacher);
+                                            setIsTeacherPopoverOpen(false);
+                                        }}
+                                        >
+                                        <UserCheck
+                                            className={cn(
+                                            "mr-2 h-4 w-4",
+                                            selectedTeacher?.id === teacher.id ? "opacity-100" : "opacity-0"
+                                            )}
+                                        />
+                                        {teacher.name}
+                                        </CommandItem>
+                                    ))}
+                                    </CommandGroup>
+                                </CommandList>
+                                </Command>
+                            </PopoverContent>
+                        </Popover>
+                    </div>
+
+                    <Button onClick={handleSendLink} disabled={!selectedTeacher}>
                         <Send className="mr-2" />
                         Send Link
                     </Button>
                 </div>
                  
                  {classIncharge && (
-                    <Card className="bg-muted/50 p-4">
+                    <Card className="bg-muted/50 p-3">
                         <div className="flex items-center gap-3">
                             <UserCheck className="h-5 w-5 text-muted-foreground" />
                             <div>
-                                <p className="text-sm font-medium">Class Incharge: {classIncharge.name}</p>
+                                <p className="text-sm font-medium">Default Incharge: {classIncharge.name}</p>
                                 <p className="text-xs text-muted-foreground">{classIncharge.email}</p>
                             </div>
                         </div>
@@ -190,3 +249,4 @@ export default function AttendanceManagementPage() {
     </div>
   );
 }
+
