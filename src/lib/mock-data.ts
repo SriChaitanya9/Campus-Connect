@@ -1,7 +1,8 @@
 
 
-import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord, Staff, FeeRecord, Payment, FeeHead, DailyAttendance, AttendanceStatus, SchoolEvent, ReportedIssue } from './types';
+import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord, Staff, FeeRecord, Payment, FeeHead, DailyAttendance, AttendanceStatus, SchoolEvent, ReportedIssue, Role } from './types';
 import { eachDayOfInterval, format, getDaysInMonth, isSunday, isWeekend } from 'date-fns';
+import { adminNavLinks } from './nav-links';
 
 
 export const mockStudents: Student[] = [
@@ -162,7 +163,19 @@ export const mockTeachers: Teacher[] = [
 ];
 
 export const mockAdmins: Admin[] = [
-  { id: 'A01', name: 'Principal Davis', avatar: 'https://picsum.photos/seed/a1/100/100', email: 'principal.davis@example.com' },
+  { id: 'A01', name: 'Principal Davis', avatar: 'https://picsum.photos/seed/a1/100/100', email: 'principal.davis@example.com', role: 'Administrator' },
+  { id: 'A02', name: 'Gita Sharma', avatar: 'https://picsum.photos/seed/a2/100/100', email: 'gita.sharma@example.com', role: 'Accountant' },
+];
+
+export const mockRoles: Role[] = [
+    {
+        name: 'Administrator',
+        permissions: adminNavLinks.map(link => link.href) // Full permissions
+    },
+    {
+        name: 'Accountant',
+        permissions: ['/admin/dashboard', '/admin/fees', '/admin/reports', '/admin/billing']
+    }
 ];
 
 export const mockStaff: Staff[] = [

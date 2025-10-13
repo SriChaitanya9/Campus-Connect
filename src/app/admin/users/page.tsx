@@ -18,8 +18,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, PlusCircle, Search, FileDown, Megaphone, ArrowLeft } from 'lucide-react';
-import { mockTeachers as defaultTeachers, mockAdmins as defaultAdmins, mockStaff as defaultStaff } from '@/lib/mock-data';
+import { MoreHorizontal, PlusCircle, Search, FileDown, Megaphone, ArrowLeft, ShieldCheck, UserCog } from 'lucide-react';
+import { mockTeachers as defaultTeachers, mockAdmins as defaultAdmins, mockStaff as defaultStaff, mockRoles as defaultRoles } from '@/lib/mock-data';
 import Image from 'next/image';
 import {
   DropdownMenu,
@@ -34,12 +34,14 @@ import { StudentManagement } from './student-management';
 import { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import type { Teacher, Admin, Staff } from '@/lib/types';
+import type { Teacher, Admin, Staff, Role } from '@/lib/types';
 import { AddTeacherDialog, AddTeacherFormValues } from './add-teacher-dialog';
 import { AddAdminDialog, AddAdminFormValues } from './add-admin-dialog';
 import Link from 'next/link';
 import { PromoteTeacherDialog } from './promote-teacher-dialog';
 import { AddStaffDialog, AddStaffFormValues } from './add-staff-dialog';
+import { ManageRoleDialog } from './manage-role-dialog';
+import { adminNavLinks } from '@/lib/nav-links';
 
 // Simulate a logged-in user. In a real app, this would come from an auth context.
 const MOCK_LOGGED_IN_USER_EMAIL = 'principal.davis@example.com';
@@ -49,6 +51,8 @@ export default function ManageUsersPage() {
   const [teachers, setTeachers] = useState<Teacher[]>(defaultTeachers);
   const [admins, setAdmins] = useState<Admin[]>(defaultAdmins);
   const [staff, setStaff] = useState<Staff[]>(defaultStaff);
+  const [roles, setRoles] = useState<Role[]>(defaultRoles);
+
   const [teacherSearch, setTeacherSearch] = useState('');
   const [staffSearch, setStaffSearch] = useState('');
   const { toast } = useToast();
@@ -60,6 +64,8 @@ export default function ManageUsersPage() {
   const [staffToEdit, setStaffToEdit] = useState<Staff | null>(null);
   const [isPromoteDialogOpen, setIsPromoteDialogOpen] = useState(false);
   const [teacherToPromote, setTeacherToPromote] = useState<Teacher | null>(null);
+  const [isRoleDialogOpen, setIsRoleDialogOpen] = useState(false);
+  const [roleToManage, setRoleToManage] = useState<Role | null>(null);
 
   const isMasterAdmin = MOCK_LOGGED_IN_USER_EMAIL === MASTER_ADMIN_EMAIL;
 
@@ -181,7 +187,7 @@ export default function ManageUsersPage() {
     if (adminToEdit) {
       // Edit existing admin
       setAdmins((prev) =>
-        prev.map((a) => (a.id === adminToEdit.id ? { ...a, ...formData } : a))
+        prev.map((a) => (a.id === adminToEdit.id ? { ...a, ...formData, role: adminToEdit.role } : a))
       );
       toast({
         title: 'Admin Updated',
@@ -193,6 +199,7 @@ export default function ManageUsersPage() {
         id: `A${Math.random().toString(36).substring(2, 7)}`,
         avatar: `https://picsum.photos/seed/${Math.random()}/100/100`,
         ...formData,
+        role: 'Administrator', // Default role
       };
       setAdmins((prev) => [...prev, newAdmin]);
       toast({
@@ -226,6 +233,7 @@ export default function ManageUsersPage() {
       name: teacherToPromote.name,
       avatar: teacherToPromote.avatar,
       email: teacherToPromote.email,
+      role: 'Administrator'
     };
     setAdmins(prevAdmins => [...prevAdmins, newAdmin]);
     toast({
@@ -286,6 +294,24 @@ export default function ManageUsersPage() {
     setStaffToEdit(null);
   };
 
+  const handleOpenRoleDialog = (role: Role) => {
+    setRoleToManage(role);
+    setIsRoleDialogOpen(true);
+  }
+
+  const handleSaveRolePermissions = (roleName: Role['name'], newPermissions: string[]) => {
+    setRoles(prevRoles => prevRoles.map(r => r.name === roleName ? { ...r, permissions: newPermissions } : r));
+    const roleIndex = defaultRoles.findIndex(r => r.name === roleName);
+    if(roleIndex !== -1) {
+      defaultRoles[roleIndex].permissions = newPermissions;
+    }
+    toast({
+      title: 'Role Updated',
+      description: `Permissions for ${roleName} have been updated.`
+    });
+    setIsRoleDialogOpen(false);
+  }
+
 
   return (
     <>
@@ -301,11 +327,12 @@ export default function ManageUsersPage() {
         </div>
 
         <Tabs defaultValue="students">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="students">Students</TabsTrigger>
             <TabsTrigger value="teachers">Teachers</TabsTrigger>
             <TabsTrigger value="staff">Staff</TabsTrigger>
             <TabsTrigger value="admins">Admins</TabsTrigger>
+            <TabsTrigger value="roles">Roles &amp; Permissions</TabsTrigger>
           </TabsList>
           <TabsContent value="students">
             <StudentManagement />
@@ -579,7 +606,7 @@ export default function ManageUsersPage() {
                     <div>
                         <CardTitle>Administrators</CardTitle>
                         <CardDescription>
-                            Manage users with administrative access. The Master Admin can add or remove other admins.
+                            Manage users with administrative access.
                         </CardDescription>
                     </div>
                     <div className="flex items-center gap-2">
@@ -607,6 +634,7 @@ export default function ManageUsersPage() {
                       </TableHead>
                       <TableHead>Name</TableHead>
                       <TableHead>Email</TableHead>
+                      <TableHead>Role</TableHead>
                       <TableHead>
                         <span className="sr-only">Actions</span>
                       </TableHead>
@@ -627,6 +655,7 @@ export default function ManageUsersPage() {
                         </TableCell>
                         <TableCell className="font-medium">{admin.name} {admin.email === MASTER_ADMIN_EMAIL && <Badge className="ml-2">Master</Badge>}</TableCell>
                         <TableCell>{admin.email}</TableCell>
+                        <TableCell><Badge variant={admin.role === 'Administrator' ? 'default' : 'secondary'}>{admin.role}</Badge></TableCell>
                         <TableCell className="text-right">
                           {isMasterAdmin && admin.email !== MASTER_ADMIN_EMAIL ? (
                             <DropdownMenu>
@@ -672,6 +701,48 @@ export default function ManageUsersPage() {
               </CardContent>
             </Card>
           </TabsContent>
+          <TabsContent value="roles">
+            <Card>
+              <CardHeader>
+                <CardTitle>Roles &amp; Permissions</CardTitle>
+                <CardDescription>Define roles and manage which sections of the application they can access. Changes are applied upon the user's next login.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Role</TableHead>
+                      <TableHead>Permissions</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {roles.map(role => (
+                      <TableRow key={role.name}>
+                        <TableCell className="font-medium flex items-center gap-2">
+                            {role.name === 'Administrator' ? <ShieldCheck className="h-5 w-5 text-primary"/> : <UserCog className="h-5 w-5 text-primary"/>}
+                            {role.name}
+                        </TableCell>
+                        <TableCell>
+                          <p className="text-sm text-muted-foreground">{role.permissions.length} permissions granted</p>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Button 
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleOpenRoleDialog(role)}
+                            disabled={!isMasterAdmin}
+                           >
+                            Manage Permissions
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </TabsContent>
         </Tabs>
       </div>
       <AddTeacherDialog
@@ -698,6 +769,15 @@ export default function ManageUsersPage() {
           onOpenChange={setIsPromoteDialogOpen}
           onConfirm={handleConfirmPromotion}
           teacherName={teacherToPromote.name}
+        />
+      )}
+      {roleToManage && (
+        <ManageRoleDialog
+          isOpen={isRoleDialogOpen}
+          onOpenChange={setIsRoleDialogOpen}
+          role={roleToManage}
+          allPermissions={adminNavLinks}
+          onSave={handleSaveRolePermissions}
         />
       )}
     </>

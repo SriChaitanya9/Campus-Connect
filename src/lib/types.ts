@@ -62,6 +62,12 @@ export type Admin = {
   name: string;
   avatar: string;
   email: string;
+  role: 'Administrator' | 'Accountant';
+};
+
+export type Role = {
+  name: 'Administrator' | 'Accountant';
+  permissions: string[]; // Array of href strings
 };
 
 export type Staff = {

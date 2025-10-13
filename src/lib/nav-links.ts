@@ -11,6 +11,8 @@ import {
   Users,
   BarChart3,
   Calendar,
+  Receipt,
+  CreditCard
 } from 'lucide-react';
 
 export const studentNavLinks = [
@@ -23,4 +25,16 @@ export const teacherNavLinks = [
   { href: '/teacher/attendance', label: 'Attendance', icon: ClipboardCheck },
   { href: '/teacher/notices', label: 'Notices', icon: FileText },
   { href: '/teacher/quizzes', label: 'Quizzes', icon: PenSquare },
+];
+
+export const adminNavLinks = [
+  { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/admin/academics', label: 'Academics', icon: BookOpen },
+  { href: '/admin/users', label: 'Users', icon: Users },
+  { href: '/admin/events', label: 'Events', icon: Calendar },
+  { href: '/admin/fees', label: 'Fees', icon: Receipt },
+  { href: '/admin/communication', label: 'Communication', icon: Megaphone },
+  { href: '/admin/reports', label: 'Reports', icon: BarChart3 },
+  { href: '/admin/archive', label: 'Archive', icon: Archive },
+  { href: '/admin/billing', label: 'Billing', icon: CreditCard },
 ];
