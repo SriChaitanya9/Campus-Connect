@@ -137,9 +137,9 @@ export default function AttendanceReportPage() {
       <div className="flex items-center justify-between">
         <h1 className="font-headline text-3xl font-bold">Attendance Reports</h1>
         <Button variant="outline" asChild>
-          <Link href="/admin/reports">
+          <Link href="/admin/academics">
             <ArrowLeft className="mr-2" />
-            Back to Reports
+            Back to Academics
           </Link>
         </Button>
       </div>
