@@ -19,7 +19,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, FileDown, Calendar as CalendarIcon, ArrowRight } from 'lucide-react';
+import { ArrowLeft, FileDown, Calendar as CalendarIcon, ArrowRight, ArrowUpDown } from 'lucide-react';
 import { mockClasses, mockStudents, getStudentAttendanceForMonth } from '@/lib/mock-data';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
@@ -37,9 +37,14 @@ type SectionSummary = {
   attendancePercentage: number;
 };
 
+type SortKey = keyof Omit<SectionSummary, 'section' | 'holidays'>;
+type SortDirection = 'asc' | 'desc';
+
 export default function AttendanceReportPage() {
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [attendanceSummary, setAttendanceSummary] = useState<SectionSummary[]>([]);
+  const [sortKey, setSortKey] = useState<SortKey>('className');
+  const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
 
   useEffect(() => {
     if (!date) return;
@@ -83,6 +88,43 @@ export default function AttendanceReportPage() {
     setAttendanceSummary(summaries);
     
   }, [date]);
+  
+  const sortedSummary = useMemo(() => {
+    let sorted = [...attendanceSummary];
+    sorted.sort((a, b) => {
+        const valA = a[sortKey];
+        const valB = b[sortKey];
+
+        let comparison = 0;
+        if (valA > valB) {
+            comparison = 1;
+        } else if (valA < valB) {
+            comparison = -1;
+        }
+        
+        return sortDirection === 'desc' ? comparison * -1 : comparison;
+    });
+    return sorted;
+  }, [attendanceSummary, sortKey, sortDirection]);
+
+  const handleSort = (key: SortKey) => {
+    if (sortKey === key) {
+        setSortDirection(prev => prev === 'asc' ? 'desc' : 'asc');
+    } else {
+        setSortKey(key);
+        setSortDirection('asc');
+    }
+  };
+
+  const SortableHeader = ({ sortKey: key, children }: { sortKey: SortKey, children: React.ReactNode }) => (
+    <TableHead>
+      <Button variant="ghost" onClick={() => handleSort(key)} className="px-0">
+        {children}
+        <ArrowUpDown className="ml-2 h-4 w-4" />
+      </Button>
+    </TableHead>
+  );
+
 
   return (
     <div className="space-y-6">
@@ -126,17 +168,17 @@ export default function AttendanceReportPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Class</TableHead>
+                <SortableHeader sortKey="className">Class</SortableHeader>
                 <TableHead>Section</TableHead>
-                <TableHead>Total Students</TableHead>
-                <TableHead>Present</TableHead>
-                <TableHead>Absent</TableHead>
-                <TableHead>Attendance %</TableHead>
+                <SortableHeader sortKey="totalStudents">Total Students</SortableHeader>
+                <SortableHeader sortKey="present">Present</SortableHeader>
+                <SortableHeader sortKey="absent">Absent</SortableHeader>
+                <SortableHeader sortKey="attendancePercentage">Attendance %</SortableHeader>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {attendanceSummary.map((summary) => (
+              {sortedSummary.map((summary) => (
                 <TableRow key={`${summary.className}-${summary.section}`}>
                   <TableCell className="font-medium">{summary.className}</TableCell>
                   <TableCell>Section {summary.section}</TableCell>
