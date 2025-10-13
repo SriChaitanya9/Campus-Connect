@@ -106,20 +106,24 @@ export default function StudentProfilePage() {
   }, [student]);
   
   const handleSaveFeeChanges = (updatedFees: Student['fees']) => {
-      if (!student) return;
-
-      const studentIndex = defaultStudents.findIndex(s => s.id === student.id);
-      if(studentIndex !== -1) {
-          const updatedStudent: Student = { ...defaultStudents[studentIndex], fees: updatedFees };
-          defaultStudents[studentIndex] = updatedStudent;
-          setStudent(updatedStudent);
-      }
+    if (!student) return;
+  
+    // Update the master list
+    const studentIndex = defaultStudents.findIndex(s => s.id === student.id);
+    if (studentIndex !== -1) {
+      const updatedStudentData = { ...defaultStudents[studentIndex], fees: updatedFees };
+      defaultStudents[studentIndex] = updatedStudentData;
       
-      toast({
-          title: 'Fee Structure Saved',
-          description: `The fee structure for ${student.name} has been updated.`
-      });
-  }
+      // Update the local state to trigger re-render
+      setStudent(updatedStudentData);
+    }
+    
+    toast({
+        title: 'Fee Structure Saved',
+        description: `The fee structure for ${student.name} has been updated.`
+    });
+  };
+  
 
   const handlePhotoChange = () => {
     if (!student) return;
@@ -144,17 +148,18 @@ export default function StudentProfilePage() {
   }
 
   const handleFeeAmountChange = (feeType: 'tuition' | 'hostel' | 'bus', value: string) => {
-      if (!student) return;
-      
-      setEditableFees(prev => ({ ...prev, [feeType]: value }));
-
-      const numericValue = Number(value);
-      const updatedFeesForSave = {
-        ...student.fees,
-        [feeType]: isNaN(numericValue) ? 0 : numericValue,
-      }
-      handleSaveFeeChanges(updatedFeesForSave);
+    if (!student) return;
+    
+    setEditableFees(prev => ({ ...prev, [feeType]: value }));
+  
+    const numericValue = Number(value);
+    const updatedFeesForSave = {
+      ...student.fees,
+      [feeType]: isNaN(numericValue) ? 0 : numericValue,
+    }
+    handleSaveFeeChanges(updatedFeesForSave);
   };
+  
 
   const handlePaymentReverted = () => {
       if (!student) return;
@@ -376,5 +381,3 @@ export default function StudentProfilePage() {
     </>
   );
 }
-
-    
