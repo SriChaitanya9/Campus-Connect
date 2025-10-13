@@ -337,13 +337,13 @@ export default function ManageUsersPage() {
     }
     const newRole: Role = {
         name: data.name,
-        permissions: [], // Start with no permissions
+        permissions: data.permissions || [],
     };
     setRoles(prev => [...prev, newRole]);
     defaultRoles.push(newRole);
     toast({
         title: 'Role Created',
-        description: `The "${data.name}" role has been created. You can now manage its permissions.`,
+        description: `The "${data.name}" role has been created.`,
     });
   };
 
@@ -878,6 +878,7 @@ export default function ManageUsersPage() {
         isOpen={isAddRoleDialogOpen}
         onOpenChange={setIsAddRoleDialogOpen}
         onSubmit={handleAddRoleSubmit}
+        allPermissions={adminNavLinks}
       />
     </>
   );
