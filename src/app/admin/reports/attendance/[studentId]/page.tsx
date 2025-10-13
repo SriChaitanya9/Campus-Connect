@@ -1,9 +1,8 @@
-
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, Suspense } from 'react';
 import Link from 'next/link';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import {
   Card,
   CardContent,
@@ -23,6 +22,7 @@ import {
   isSameMonth,
   isToday,
   isSameDay,
+  parseISO,
 } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { mockStudents, getStudentAttendanceForMonth } from '@/lib/mock-data';
@@ -39,18 +39,25 @@ const attendanceStatusMap: Record<AttendanceStatus, { color: string; label: stri
 
 const attendanceOptions: AttendanceStatus[] = ['Present', 'Absent', 'Holiday'];
 
-export default function StudentAttendanceDetailPage() {
+function StudentAttendanceDetailContent() {
   const params = useParams();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { toast } = useToast();
   const studentId = params.studentId as string;
+  const classId = params.classId as string;
+  const sectionId = params.sectionId as string;
 
   const [student] = useState(() => mockStudents.find(s => s.id === studentId));
-  const [currentMonth, setCurrentMonth] = useState(startOfMonth(new Date()));
+  
+  const dateFromParams = searchParams.get('date');
+  const initialDate = dateFromParams ? parseISO(dateFromParams) : new Date();
+
+  const [currentMonth, setCurrentMonth] = useState(startOfMonth(initialDate));
   const [attendanceData, setAttendanceData] = useState<DailyAttendance[]>([]);
   const [openPopoverDate, setOpenPopoverDate] = useState<Date | null>(null);
-
-  useMemo(() => {
+  
+  useEffect(() => {
     if (student) {
       setAttendanceData(getStudentAttendanceForMonth(student.id, currentMonth));
     }
@@ -74,7 +81,6 @@ export default function StudentAttendanceDetailPage() {
         if (dayIndex !== -1) {
             newData[dayIndex] = { ...newData[dayIndex], status: newStatus };
         } else {
-            // This case might happen if the mock data didn't generate an entry for a day
             newData.push({ date: dateString, status: newStatus });
         }
 
@@ -102,9 +108,9 @@ export default function StudentAttendanceDetailPage() {
             <p className="text-muted-foreground">Editing attendance for {student.name}</p>
         </div>
         <Button variant="outline" asChild>
-          <Link href="/admin/reports/attendance">
+          <Link href={`/admin/reports/attendance/${classId}/${sectionId}?date=${format(initialDate, 'yyyy-MM-dd')}`}>
             <ArrowLeft className="mr-2" />
-            Back to Reports
+            Back to Section Report
           </Link>
         </Button>
       </div>
@@ -184,4 +190,13 @@ export default function StudentAttendanceDetailPage() {
       </Card>
     </div>
   );
+}
+
+
+export default function StudentAttendanceDetailPage() {
+    return (
+        <Suspense fallback={<div>Loading...</div>}>
+            <StudentAttendanceDetailContent />
+        </Suspense>
+    )
 }

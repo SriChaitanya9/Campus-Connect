@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import {
   Card,
@@ -18,63 +18,71 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, FileDown, Calendar as CalendarIcon, Edit } from 'lucide-react';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { ArrowLeft, FileDown, Calendar as CalendarIcon, ArrowRight } from 'lucide-react';
 import { mockClasses, mockStudents, getStudentAttendanceForMonth } from '@/lib/mock-data';
-import { Badge } from '@/components/ui/badge';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { format, isSameDay } from 'date-fns';
 import { DailyAttendance, Student, AttendanceStatus } from '@/lib/types';
-import { cn } from '@/lib/utils';
+import { Progress } from '@/components/ui/progress';
 
-type StudentWithAttendance = Student & { attendanceStatus: AttendanceStatus };
+type SectionSummary = {
+  className: string;
+  section: string;
+  totalStudents: number;
+  present: number;
+  absent: number;
+  holidays: number;
+  attendancePercentage: number;
+};
 
 export default function AttendanceReportPage() {
-  const [filteredClass, setFilteredClass] = useState('all');
   const [date, setDate] = useState<Date | undefined>(new Date());
-  const [studentsWithAttendance, setStudentsWithAttendance] = useState<StudentWithAttendance[]>([]);
+  const [attendanceSummary, setAttendanceSummary] = useState<SectionSummary[]>([]);
 
   useEffect(() => {
     if (!date) return;
 
-    const allStudentsAttendance: StudentWithAttendance[] = mockStudents.map(student => {
-      const monthAttendance = getStudentAttendanceForMonth(student.id, date);
-      const dayAttendance = monthAttendance.find(att => isSameDay(new Date(att.date), date!));
-      
-      return {
-        ...student,
-        attendanceStatus: dayAttendance?.status || 'Holiday',
-      };
+    const summaries: SectionSummary[] = [];
+
+    mockClasses.forEach(classInfo => {
+      classInfo.sections.forEach(section => {
+        const sectionStudents = mockStudents.filter(s => s.class === classInfo.name.split(' ')[1] && s.section === section);
+        if (sectionStudents.length === 0) return;
+
+        let present = 0;
+        let absent = 0;
+        let holidays = 0;
+
+        sectionStudents.forEach(student => {
+          const monthAttendance = getStudentAttendanceForMonth(student.id, date);
+          const dayAttendance = monthAttendance.find(att => isSameDay(new Date(att.date), date!));
+          const status = dayAttendance?.status || 'Holiday';
+          
+          if (status === 'Present') present++;
+          else if (status === 'Absent') absent++;
+          else if (status === 'Holiday') holidays++;
+        });
+
+        const totalSchoolDays = present + absent;
+        const attendancePercentage = totalSchoolDays > 0 ? Math.round((present / totalSchoolDays) * 100) : 100;
+
+        summaries.push({
+          className: classInfo.name,
+          section: section,
+          totalStudents: sectionStudents.length,
+          present,
+          absent,
+          holidays,
+          attendancePercentage,
+        });
+      });
     });
-    
-    setStudentsWithAttendance(allStudentsAttendance);
+
+    setAttendanceSummary(summaries);
     
   }, [date]);
-  
-  const filteredData = studentsWithAttendance.filter(student => 
-    filteredClass === 'all' || `Class ${student.class}` === filteredClass
-  );
-  
-  const statusColors: Record<AttendanceStatus, string> = {
-    'Present': 'bg-green-600',
-    'Absent': 'bg-red-600',
-    'Holiday': 'bg-gray-500'
-  };
-
 
   return (
     <div className="space-y-6">
@@ -90,9 +98,9 @@ export default function AttendanceReportPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Class Attendance Summary</CardTitle>
+          <CardTitle>Daily Attendance Summary</CardTitle>
           <CardDescription>
-            View attendance status for students. Filter by class or date.
+            View attendance summary for all classes on a selected date.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -109,54 +117,43 @@ export default function AttendanceReportPage() {
               </PopoverContent>
             </Popover>
 
-            <Select value={filteredClass} onValueChange={setFilteredClass}>
-                <SelectTrigger className="w-[200px]">
-                    <SelectValue placeholder="Filter by class..." />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="all">All Classes</SelectItem>
-                    {mockClasses.map(c => <SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>)}
-                </SelectContent>
-            </Select>
-
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" className="ml-auto">
-                  <FileDown className="mr-2" />
-                  Export
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuItem>Export as CSV</DropdownMenuItem>
-                <DropdownMenuItem>Export as PDF</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <Button variant="outline" className="ml-auto">
+              <FileDown className="mr-2" />
+              Export Summary
+            </Button>
           </div>
 
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Student Name</TableHead>
                 <TableHead>Class</TableHead>
-                <TableHead>Status for selected date</TableHead>
+                <TableHead>Section</TableHead>
+                <TableHead>Total Students</TableHead>
+                <TableHead>Present</TableHead>
+                <TableHead>Absent</TableHead>
+                <TableHead>Attendance %</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredData.map((student) => (
-                <TableRow key={student.id}>
-                  <TableCell className="font-medium">{student.name}</TableCell>
-                  <TableCell>Class {student.class}-{student.section}</TableCell>
+              {attendanceSummary.map((summary) => (
+                <TableRow key={`${summary.className}-${summary.section}`}>
+                  <TableCell className="font-medium">{summary.className}</TableCell>
+                  <TableCell>Section {summary.section}</TableCell>
+                  <TableCell>{summary.totalStudents}</TableCell>
+                  <TableCell className="text-green-500 font-medium">{summary.present}</TableCell>
+                  <TableCell className="text-red-500 font-medium">{summary.absent}</TableCell>
                   <TableCell>
-                    <Badge variant={student.attendanceStatus === 'Absent' ? 'destructive' : 'default'} className={cn(statusColors[student.attendanceStatus])}>
-                      {student.attendanceStatus}
-                    </Badge>
+                    <div className="flex items-center gap-2">
+                        <Progress value={summary.attendancePercentage} className="w-20" />
+                        <span>{summary.attendancePercentage}%</span>
+                    </div>
                   </TableCell>
-                   <TableCell className="text-right">
+                  <TableCell className="text-right">
                     <Button variant="outline" size="sm" asChild>
-                      <Link href={`/admin/reports/attendance/${student.id}`}>
-                        <Edit className="mr-2 h-4 w-4" />
-                        Edit
+                      <Link href={`/admin/reports/attendance/${summary.className.split(' ')[1]}/${summary.section}?date=${date ? format(date, 'yyyy-MM-dd') : ''}`}>
+                        View Details
+                        <ArrowRight className="ml-2 h-4 w-4" />
                       </Link>
                     </Button>
                   </TableCell>
