@@ -2,7 +2,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import {
   Card,
   CardContent,
@@ -31,12 +30,12 @@ import { useToast } from '@/hooks/use-toast';
 import { mockNotices as defaultNotices } from '@/lib/mock-data';
 import type { Notice } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
 
 export default function CommunicationPage() {
   const [notices, setNotices] = useState<Notice[]>(defaultNotices);
   const [noticeToEdit, setNoticeToEdit] = useState<Notice | null>(null);
   const { toast } = useToast();
-  const router = useRouter();
 
   const handleFormSubmit = (values: NoticeFormValues) => {
     // If attachment is a File object, get its name. If it's a string, keep it. Otherwise undefined.
@@ -105,9 +104,11 @@ export default function CommunicationPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="font-headline text-3xl font-bold">Broadcast a Notice</h1>
-        <Button variant="outline" onClick={() => router.back()}>
-            <ArrowLeft className="mr-2" />
-            Back
+        <Button variant="outline" asChild>
+            <Link href="/admin/dashboard">
+              <ArrowLeft className="mr-2" />
+              Back to Dashboard
+            </Link>
         </Button>
       </div>
 

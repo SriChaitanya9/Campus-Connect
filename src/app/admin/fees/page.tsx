@@ -1,3 +1,4 @@
+
 import {
   Card,
   CardContent,
@@ -6,7 +7,7 @@ import {
   CardDescription,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, IndianRupee, PieChart, BellRing } from 'lucide-react';
+import { ArrowRight, IndianRupee, PieChart, BellRing, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 
 const feeFeatures = [
@@ -33,7 +34,15 @@ const feeFeatures = [
 export default function FeesPage() {
   return (
     <div className="space-y-6">
-      <h1 className="font-headline text-3xl font-bold">Fees Management</h1>
+       <div className="flex items-center justify-between">
+        <h1 className="font-headline text-3xl font-bold">Fees Management</h1>
+         <Button variant="outline" asChild>
+            <Link href="/admin/dashboard">
+              <ArrowLeft className="mr-2" />
+              Back to Dashboard
+            </Link>
+        </Button>
+      </div>
       <p className="text-muted-foreground">
         Handle all financial operations related to student fees.
       </p>

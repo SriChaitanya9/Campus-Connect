@@ -1,3 +1,5 @@
+
+import Link from 'next/link';
 import {
   Card,
   CardContent,
@@ -15,6 +17,7 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { mockStudents } from '@/lib/mock-data';
+import { ArrowLeft } from 'lucide-react';
 
 const archivedStudents = mockStudents.slice(0, 2).map(s => ({
   ...s,
@@ -25,7 +28,15 @@ const archivedStudents = mockStudents.slice(0, 2).map(s => ({
 export default function ArchivePage() {
   return (
     <div className="space-y-6">
-      <h1 className="font-headline text-3xl font-bold">Historical Data Archive</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="font-headline text-3xl font-bold">Historical Data Archive</h1>
+         <Button variant="outline" asChild>
+            <Link href="/admin/dashboard">
+              <ArrowLeft className="mr-2" />
+              Back to Dashboard
+            </Link>
+        </Button>
+      </div>
       <Card>
         <CardHeader>
           <CardTitle>Archived Students</CardTitle>

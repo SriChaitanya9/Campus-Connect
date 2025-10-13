@@ -1,3 +1,5 @@
+
+import Link from 'next/link';
 import {
   Card,
   CardContent,
@@ -6,7 +8,7 @@ import {
   CardDescription,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, BookCopy, CalendarClock, School2 } from 'lucide-react';
+import { ArrowRight, BookCopy, CalendarClock, School2, ArrowLeft } from 'lucide-react';
 
 const academicFeatures = [
   {
@@ -32,7 +34,15 @@ const academicFeatures = [
 export default function AcademicsPage() {
   return (
     <div className="space-y-6">
-      <h1 className="font-headline text-3xl font-bold">Academics Management</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="font-headline text-3xl font-bold">Academics Management</h1>
+         <Button variant="outline" asChild>
+            <Link href="/admin/dashboard">
+              <ArrowLeft className="mr-2" />
+              Back to Dashboard
+            </Link>
+        </Button>
+      </div>
       <p className="text-muted-foreground">
         Oversee all academic operations, from class structures to examination schedules.
       </p>

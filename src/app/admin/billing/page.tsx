@@ -1,5 +1,7 @@
+
 'use client';
 
+import Link from 'next/link';
 import {
   Card,
   CardContent,
@@ -9,7 +11,7 @@ import {
   CardFooter
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { CheckCircle, Zap, Users, MessageSquare } from 'lucide-react';
+import { CheckCircle, Zap, Users, MessageSquare, ArrowLeft } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
 import { Label } from '@/components/ui/label';
@@ -76,7 +78,15 @@ export default function BillingPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-headline text-3xl font-bold">Billing & Subscription</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="font-headline text-3xl font-bold">Billing & Subscription</h1>
+         <Button variant="outline" asChild>
+            <Link href="/admin/dashboard">
+              <ArrowLeft className="mr-2" />
+              Back to Dashboard
+            </Link>
+        </Button>
+      </div>
       <p className="text-muted-foreground">
         Manage your CampusConnect subscription and view usage details.
       </p>
