@@ -14,13 +14,15 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
-import { Send } from 'lucide-react';
+import { Send, FileUp } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 
 const formSchema = z.object({
   noticeDescription: z
     .string()
     .min(20, { message: 'Notice must be at least 20 characters.' })
     .max(500, { message: 'Notice must not exceed 500 characters.' }),
+  attachment: z.any().optional(),
 });
 
 export type NoticeFormValues = z.infer<typeof formSchema>;
@@ -36,11 +38,12 @@ export function NoticeForm({ onSubmit, initialValues, onCancel }: NoticeFormProp
     resolver: zodResolver(formSchema),
     defaultValues: initialValues || {
       noticeDescription: '',
+      attachment: null,
     },
   });
 
   useEffect(() => {
-    form.reset(initialValues || { noticeDescription: '' });
+    form.reset(initialValues || { noticeDescription: '', attachment: null });
   }, [initialValues, form]);
 
   function handleSubmit(values: NoticeFormValues) {
@@ -70,6 +73,25 @@ export function NoticeForm({ onSubmit, initialValues, onCancel }: NoticeFormProp
             </FormItem>
           )}
         />
+
+        <FormField
+          control={form.control}
+          name="attachment"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Attach File (Optional)</FormLabel>
+              <FormControl>
+                <Input 
+                  type="file" 
+                  className="file:text-foreground"
+                  onChange={(e) => field.onChange(e.target.files ? e.target.files[0] : null)}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
         <div className="flex gap-2">
             <Button type="submit">
               <Send className="mr-2 h-4 w-4" />

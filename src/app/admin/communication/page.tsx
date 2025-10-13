@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/card';
 import { NoticeForm, NoticeFormValues } from './notice-form';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, MoreHorizontal, Trash, Edit } from 'lucide-react';
+import { ArrowLeft, MoreHorizontal, Trash, Edit, Paperclip } from 'lucide-react';
 import Link from 'next/link';
 import {
   Table,
@@ -37,6 +37,8 @@ export default function CommunicationPage() {
   const { toast } = useToast();
 
   const handleFormSubmit = (values: NoticeFormValues) => {
+    const attachmentName = values.attachment instanceof File ? values.attachment.name : (noticeToEdit?.attachment || undefined);
+    
     if (noticeToEdit) {
       // Edit existing notice
       const updatedNotices = notices.map((notice) =>
@@ -44,6 +46,7 @@ export default function CommunicationPage() {
           ? {
               ...notice,
               content: values.noticeDescription,
+              attachment: attachmentName,
               // In a real app, author would come from the logged-in user
               author: notice.author,
               date: new Date().toLocaleDateString('en-CA'),
@@ -64,6 +67,7 @@ export default function CommunicationPage() {
         content: values.noticeDescription,
         author: 'Principal Davis', // Assuming the principal is sending
         date: new Date().toLocaleDateString('en-CA'),
+        attachment: attachmentName,
       };
       setNotices([newNotice, ...notices]);
       toast({
@@ -118,7 +122,7 @@ export default function CommunicationPage() {
           <NoticeForm 
             key={noticeToEdit?.id || 'new'}
             onSubmit={handleFormSubmit} 
-            initialValues={noticeToEdit ? { noticeDescription: noticeToEdit.content } : undefined}
+            initialValues={noticeToEdit ? { noticeDescription: noticeToEdit.content, attachment: noticeToEdit.attachment } : undefined}
             onCancel={noticeToEdit ? handleCancelEdit : undefined}
           />
         </CardContent>
@@ -136,6 +140,7 @@ export default function CommunicationPage() {
                         <TableHead className="w-[60%]">Content</TableHead>
                         <TableHead>Author</TableHead>
                         <TableHead>Date</TableHead>
+                        <TableHead>Attachment</TableHead>
                         <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
                 </TableHeader>
@@ -145,6 +150,16 @@ export default function CommunicationPage() {
                             <TableCell className="font-medium">{notice.content}</TableCell>
                             <TableCell><Badge variant="outline">{notice.author}</Badge></TableCell>
                             <TableCell>{new Date(notice.date).toLocaleDateString()}</TableCell>
+                             <TableCell>
+                                {notice.attachment ? (
+                                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                        <Paperclip className="h-4 w-4" />
+                                        <span className="truncate max-w-[150px]">{notice.attachment}</span>
+                                    </div>
+                                ) : (
+                                    <span className="text-sm text-muted-foreground">-</span>
+                                )}
+                            </TableCell>
                             <TableCell className="text-right">
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>

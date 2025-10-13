@@ -107,6 +107,7 @@ export type Notice = {
   content: string;
   date: string;
   author: string;
+  attachment?: string;
 };
 
 export type Mark = {
