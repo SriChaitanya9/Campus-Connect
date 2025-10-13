@@ -5,7 +5,7 @@ import {
   CardTitle,
   CardDescription,
 } from '@/components/ui/card';
-import { NoticeForm } from './notice-form';
+import { NoticeForm } from '@/app/admin/communication/notice-form';
 
 export default function NoticesPage() {
   return (
