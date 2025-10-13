@@ -147,7 +147,7 @@ function SectionAttendanceDetailContent() {
                   </TableCell>
                    <TableCell className="text-right">
                     <Button variant="outline" size="sm" asChild>
-                      <Link href={`/admin/reports/attendance/${student.id}?classId=${classId}&sectionId=${sectionId}&date=${format(selectedDate, 'yyyy-MM-dd')}`}>
+                      <Link href={`/admin/reports/attendance/${classId}/${sectionId}/${student.id}?date=${format(selectedDate, 'yyyy-MM-dd')}`}>
                         <Edit className="mr-2 h-4 w-4" />
                         Edit Calendar
                       </Link>
