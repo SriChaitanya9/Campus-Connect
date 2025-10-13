@@ -21,7 +21,7 @@ import {
   Megaphone,
   BookOpen,
   Paperclip,
-  KeyRound,
+  ShieldAlert,
 } from 'lucide-react';
 import {
   Table,
@@ -32,10 +32,10 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { mockStudents, mockTeachers, mockNotices, mockEvents, mockPasswordResetRequests } from '@/lib/mock-data';
+import { mockStudents, mockTeachers, mockNotices, mockEvents, mockReportedIssues } from '@/lib/mock-data';
 import { SendNoticeDialog } from './send-notice-dialog';
 import { useToast } from '@/hooks/use-toast';
-import type { Notice, SendNoticeFormValues, PasswordResetRequest } from '@/lib/types';
+import type { Notice, SendNoticeFormValues, ReportedIssue } from '@/lib/types';
 
 
 const stats = [
@@ -78,8 +78,9 @@ const quickLinks = [
 export default function AdminDashboardPage() {
   const [isNoticeDialogOpen, setIsNoticeDialogOpen] = useState(false);
   const [notices, setNotices] = useState<Notice[]>(mockNotices);
-  const [passwordRequests, setPasswordRequests] = useState<PasswordResetRequest[]>(mockPasswordResetRequests);
+  const [issues] = useState<ReportedIssue[]>(mockReportedIssues);
   const [clientLoaded, setClientLoaded] = useState(false);
+
   const { toast } = useToast();
   
   useEffect(() => {
@@ -111,30 +112,10 @@ export default function AdminDashboardPage() {
       description: `Your notice has been sent to: ${recipients}.`,
     });
   };
-  
-  const handleRequestClick = (request: PasswordResetRequest) => {
-    // Log the action
-    console.log(`ADMIN ACTION: Viewed password reset request ID ${request.id} for user ${request.userName}. Logged for security.`);
 
-    // Update status to 'Viewed' if it's 'Pending'
-    if (request.status === 'Pending') {
-      const updatedRequests = passwordRequests.map(r => 
-        r.id === request.id ? { ...r, status: 'Viewed' } : r
-      );
-      setPasswordRequests(updatedRequests);
-      
-      // Also update the master mock data so the change persists across navigation
-      const mockIndex = mockPasswordResetRequests.findIndex(r => r.id === request.id);
-      if (mockIndex !== -1) {
-        mockPasswordResetRequests[mockIndex].status = 'Viewed';
-      }
-    }
-  };
-
-
-  const statusColors: Record<PasswordResetRequest['status'], string> = {
-    'Pending': 'bg-blue-500/80',
-    'Viewed': 'bg-yellow-500/80',
+  const statusColors: Record<ReportedIssue['status'], string> = {
+    'New': 'bg-blue-500/80',
+    'In Progress': 'bg-yellow-500/80',
     'Resolved': 'bg-green-500/80'
   };
 
@@ -195,38 +176,35 @@ export default function AdminDashboardPage() {
                 </CardContent>
             </Card>
 
-           <Card>
+            <Card>
               <CardHeader>
                 <div className="flex items-start justify-between">
                     <div>
                         <CardTitle className="font-headline flex items-center gap-2">
-                            <KeyRound className="text-primary" />
-                            Password Reset Requests
+                            <ShieldAlert className="text-primary" />
+                            Issue Tracker
                         </CardTitle>
-                        <CardDescription>Recent password requests from users.</CardDescription>
+                        <CardDescription>Recent issues reported by students & teachers.</CardDescription>
                     </div>
-                     <Button variant="outline" size="sm" asChild><Link href="/admin/users">View All Users</Link></Button>
+                     <Button variant="outline" size="sm">View All</Button>
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
-                {passwordRequests.filter(r => r.status !== 'Resolved').slice(0, 3).map((request) => {
-                  const userProfileLink = `/admin/users/${request.userId}`;
-                  return (
-                    <Link href={userProfileLink} key={request.id} onClick={() => handleRequestClick(request)} className="block rounded-lg border p-3 transition-colors hover:bg-muted/50">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="font-medium">{request.userName} ({request.userRole})</p>
-                          <p className="text-sm text-muted-foreground">
-                            Requested on {clientLoaded ? new Date(request.date).toLocaleDateString() : '...'}
-                          </p>
-                        </div>
-                        <Badge className={statusColors[request.status]}>{request.status}</Badge>
+                {issues.slice(0, 3).map((issue) => (
+                  <div key={issue.id} className="rounded-lg border p-3 transition-colors hover:bg-muted/50">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="font-medium">{issue.title}</p>
+                        <p className="text-sm text-muted-foreground">
+                          Reported by {issue.reporter} on {clientLoaded ? new Date(issue.date).toLocaleDateString() : '...'}
+                        </p>
                       </div>
-                    </Link>
-                  )
-                })}
-                {passwordRequests.filter(r => r.status !== 'Resolved').length === 0 && (
-                    <div className="text-center p-4 text-muted-foreground">No pending password requests.</div>
+                      <Badge className={statusColors[issue.status]}>{issue.status}</Badge>
+                    </div>
+                  </div>
+                ))}
+                {issues.length === 0 && (
+                    <div className="text-center p-4 text-muted-foreground">No open issues. Great job!</div>
                 )}
               </CardContent>
             </Card>

@@ -3,7 +3,7 @@
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
-import { mockStudents as defaultStudents, getFeeRecordForStudent, mockPasswordResetRequests } from '@/lib/mock-data';
+import { mockStudents as defaultStudents, getFeeRecordForStudent } from '@/lib/mock-data';
 import {
   Card,
   CardContent,
@@ -161,24 +161,10 @@ export default function StudentProfilePage() {
   
   const handleResetPassword = () => {
     if (!student) return;
-
-    // Simulate resolving the request
-    const requestIndex = mockPasswordResetRequests.findIndex(r => r.userId === student.id && r.status !== 'Resolved');
-    if (requestIndex !== -1) {
-        mockPasswordResetRequests[requestIndex].status = 'Resolved';
-        console.log(`ADMIN ACTION: Password reset for ${student.name} processed and resolved. Request ID: ${mockPasswordResetRequests[requestIndex].id}. Logged for security.`);
-        toast({
-            title: 'Password Reset Resolved',
-            description: `The password reset request for ${student.name} has been marked as resolved. A notification link would be sent to the user.`,
-        });
-    } else {
-        // Handle case where admin resets password without a formal request
-        console.log(`ADMIN ACTION: Manual password reset for ${student.name}. Logged for security.`);
-        toast({
-            title: 'Password Reset Link Sent',
-            description: `A password reset link has been sent to ${student.name}.`,
-        });
-    }
+    toast({
+        title: 'Password Reset Link Sent',
+        description: `A password reset link has been sent to ${student.name}.`,
+    });
   };
 
   
@@ -402,3 +388,5 @@ export default function StudentProfilePage() {
     </>
   );
 }
+
+    

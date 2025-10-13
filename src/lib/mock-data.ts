@@ -1,10 +1,10 @@
 
 
-import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord, Staff, FeeRecord, Payment, FeeHead, DailyAttendance, AttendanceStatus, SchoolEvent, PasswordResetRequest } from './types';
+import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord, Staff, FeeRecord, Payment, FeeHead, DailyAttendance, AttendanceStatus, SchoolEvent, ReportedIssue } from './types';
 import { eachDayOfInterval, format, getDaysInMonth, isSunday, isWeekend } from 'date-fns';
 
 
-export let mockStudents: Student[] = [
+export const mockStudents: Student[] = [
   { 
     id: 'S001', 
     name: 'Alice Johnson',
@@ -126,7 +126,7 @@ export let mockStudents: Student[] = [
   },
 ];
 
-export let mockTeachers: Teacher[] = [
+export const mockTeachers: Teacher[] = [
   { 
     id: 'T01', 
     name: 'Mr. John Smith',
@@ -161,11 +161,11 @@ export let mockTeachers: Teacher[] = [
   },
 ];
 
-export let mockAdmins: Admin[] = [
+export const mockAdmins: Admin[] = [
   { id: 'A01', name: 'Principal Davis', avatar: 'https://picsum.photos/seed/a1/100/100', email: 'principal.davis@example.com' },
 ];
 
-export let mockStaff: Staff[] = [
+export const mockStaff: Staff[] = [
     {
         id: 'STF01',
         name: 'Ram Singh',
@@ -209,12 +209,19 @@ export const mockNotices: Notice[] = [
   { id: 'N02', title: 'Science Fair Announcement', content: 'The annual science fair will be held on June 5th. All students are encouraged to participate. Please submit your project ideas to Mr. Smith.', date: '2024-05-18', author: 'Mr. John Smith' },
 ];
 
-export let mockEvents: SchoolEvent[] = [
+export const mockEvents: SchoolEvent[] = [
   { id: 'EVT01', title: 'Mid-term Exams Start', date: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 15).toISOString().split('T')[0], type: 'Exam' },
   { id: 'EVT02', title: 'Annual Sports Day', date: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 25).toISOString().split('T')[0], type: 'Activity' },
   { id: 'EVT03', title: 'Republic Day', date: `${new Date().getFullYear()}-01-26`, type: 'Holiday' },
   { id: 'EVT04', title: 'Summer Vacation Starts', date: `${new Date().getFullYear()}-06-01`, type: 'Holiday' },
 ];
+
+export const mockReportedIssues: ReportedIssue[] = [
+    { id: 'ISS01', title: 'Broken faucet in boys washroom', reporter: 'Bob Williams (Student)', date: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(), status: 'New' },
+    { id: 'ISS02', title: 'Projector not working in Class 10-B', reporter: 'Mr. John Smith (Teacher)', date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), status: 'In Progress' },
+    { id: 'ISS03', title: 'Suggestion for more library books', reporter: 'Alice Johnson (Student)', date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(), status: 'Resolved' },
+]
+
 
 export const mockStudentMarks = [
   { subject: 'Math', score: 85 },
@@ -261,19 +268,37 @@ export const mockQuizzes: Quiz[] = [
   },
 ];
 
-export let mockClasses = [
-  { name: 'Class 8', sections: [{name: 'A', inchargeId: 'T02'}] },
-  { name: 'Class 9', sections: [{name: 'A', inchargeId: 'T02'}, {name: 'B', inchargeId: 'T02'}] },
-  { name: 'Class 10', sections: [{name: 'A', inchargeId: 'T01'}, {name: 'B', inchargeId: 'T01'}, {name: 'C', inchargeId: 'T01'}] },
-];
+export const mockClasses = ['8-A', '9-A', '9-B', '10-A', '10-B', '10-C'];
 
-export let mockPasswordResetRequests: PasswordResetRequest[] = [
-    { id: 'PRR01', userId: 'S003', userName: 'Charlie Brown', userRole: 'Student', date: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(), status: 'Pending' },
-    { id: 'PRR02', userId: 'T02', userName: 'Ms. Emily Clark', userRole: 'Teacher', date: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(), status: 'Pending' },
-    { id: 'PRR03', userId: 'S002', userName: 'Bob Williams', userRole: 'Student', date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), status: 'Viewed' },
-    { id: 'PRR04', userId: 'S004', userName: 'Diana Miller', userRole: 'Student', date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(), status: 'Resolved' },
-];
 
+export const generateFeeRecords = (students: Student[]): FeeRecord[] => {
+    return students.map(student => {
+        const totalFees = student.fees.tuition + (student.fees.isHostelOpted ? student.fees.hostel : 0) + (student.fees.isBusOpted ? student.fees.bus : 0);
+        const totalPaid = student.payments?.reduce((acc, p) => acc + p.amount, 0) || 0;
+        
+        let dueDate = new Date();
+        if (student.id === 'S003') { // Make Charlie Brown overdue
+            dueDate.setDate(dueDate.getDate() - 30);
+        } else {
+            dueDate.setMonth(dueDate.getMonth() + 2);
+        }
+
+        return {
+            studentId: student.id,
+            totalFees,
+            totalPaid,
+            totalBalance: totalFees - totalPaid,
+            status: 'Pending', // This will be calculated in the component
+            dueDate: dueDate.toISOString().split('T')[0],
+            paymentHistory: student.payments || [],
+            feeBreakdown: [
+                { name: 'Tuition', total: student.fees.tuition, paid: 0, balance: 0}, // simplified, detailed logic is in getFeeRecordForStudent
+                { name: 'Hostel Fee', total: student.fees.hostel, paid: 0, balance: 0},
+                { name: 'Bus Fee', total: student.fees.bus, paid: 0, balance: 0},
+            ]
+        };
+    });
+};
 
 export function getFeeRecordForStudent(student: Student): FeeRecord {
     const feeBreakdown: FeeHead[] = [];
@@ -342,11 +367,6 @@ export function getFeeRecordForStudent(student: Student): FeeRecord {
         dueDate: dueDate.toISOString().split('T')[0],
         paymentHistory,
     };
-}
-
-
-export function generateFeeRecords(students: Student[]): FeeRecord[] {
-    return students.map(getFeeRecordForStudent);
 }
 
 

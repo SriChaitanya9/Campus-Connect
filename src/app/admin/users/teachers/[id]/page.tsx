@@ -3,7 +3,7 @@
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
-import { mockTeachers, mockPasswordResetRequests } from '@/lib/mock-data';
+import { mockTeachers } from '@/lib/mock-data';
 import {
   Card,
   CardContent,
@@ -67,24 +67,10 @@ export default function TeacherProfilePage() {
   
   const handleResetPassword = () => {
     if (!teacher) return;
-
-    // Simulate resolving the request
-    const requestIndex = mockPasswordResetRequests.findIndex(r => r.userId === teacher.id && r.status !== 'Resolved');
-    if (requestIndex !== -1) {
-        mockPasswordResetRequests[requestIndex].status = 'Resolved';
-        console.log(`ADMIN ACTION: Password reset for ${teacher.name} processed and resolved. Request ID: ${mockPasswordResetRequests[requestIndex].id}. Logged for security.`);
-        toast({
-            title: 'Password Reset Resolved',
-            description: `The password reset request for ${teacher.name} has been marked as resolved. A notification link would be sent to the user.`,
-        });
-    } else {
-        // Handle case where admin resets password without a formal request
-        console.log(`ADMIN ACTION: Manual password reset for ${teacher.name}. Logged for security.`);
-        toast({
-            title: 'Password Reset Link Sent',
-            description: `A password reset link has been sent to ${teacher.name}.`,
-        });
-    }
+    toast({
+        title: 'Password Reset Link Sent',
+        description: `A password reset link has been sent to ${teacher.name}.`,
+    });
   };
 
 
@@ -169,3 +155,5 @@ export default function TeacherProfilePage() {
     </div>
   );
 }
+
+    

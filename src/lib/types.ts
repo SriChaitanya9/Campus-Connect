@@ -158,6 +158,14 @@ export type SchoolEvent = {
   type: EventType;
 };
 
+export type ReportedIssue = {
+  id: string;
+  title: string;
+  reporter: string;
+  date: string;
+  status: 'New' | 'In Progress' | 'Resolved';
+};
+
 export type SendNoticeFormValues = {
   noticeDescription: string;
   recipients: {
@@ -167,13 +175,4 @@ export type SendNoticeFormValues = {
       staff: boolean;
   };
   attachment?: File | string;
-};
-
-export type PasswordResetRequest = {
-  id: string;
-  userId: string;
-  userName: string;
-  userRole: 'Student' | 'Teacher';
-  date: string;
-  status: 'Pending' | 'Viewed' | 'Resolved';
 };
