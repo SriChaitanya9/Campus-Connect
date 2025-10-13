@@ -108,14 +108,12 @@ export default function StudentProfilePage() {
   const handleSaveFeeChanges = (updatedFees: Student['fees']) => {
     if (!student) return;
   
-    // Update the master list
     const studentIndex = defaultStudents.findIndex(s => s.id === student.id);
     if (studentIndex !== -1) {
-      const updatedStudentData = { ...defaultStudents[studentIndex], fees: updatedFees };
-      defaultStudents[studentIndex] = updatedStudentData;
-      
-      // Update the local state to trigger re-render
-      setStudent(updatedStudentData);
+        const currentStudent = defaultStudents[studentIndex];
+        const updatedStudentData = { ...currentStudent, fees: updatedFees };
+        defaultStudents.splice(studentIndex, 1, updatedStudentData); // Use splice to replace
+        setStudent(updatedStudentData);
     }
     
     toast({
@@ -163,7 +161,6 @@ export default function StudentProfilePage() {
 
   const handlePaymentReverted = () => {
       if (!student) return;
-      // Re-fetch the student and fee record to show updated data after reversion
       const updatedStudent = defaultStudents.find((s) => s.id === id);
       setStudent(updatedStudent);
       if (updatedStudent) {
@@ -381,3 +378,5 @@ export default function StudentProfilePage() {
     </>
   );
 }
+
+    
