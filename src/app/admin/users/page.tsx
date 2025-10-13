@@ -310,7 +310,9 @@ export default function ManageUsersPage() {
                 <div className="flex items-center justify-between">
                     <div>
                         <CardTitle>Teachers</CardTitle>
-                        <CardDescription>Manage teacher accounts and information.</CardDescription>
+                        <CardDescription>
+                            Manage all {teachers.length} teacher accounts and their information.
+                        </CardDescription>
                     </div>
                     <Button asChild>
                         <Link href="/admin/communication">
@@ -464,7 +466,9 @@ export default function ManageUsersPage() {
                 <div className="flex items-center justify-between">
                     <div>
                         <CardTitle>General Staff</CardTitle>
-                        <CardDescription>Manage non-teaching staff members.</CardDescription>
+                        <CardDescription>
+                            Manage all {staff.length} non-teaching staff members.
+                        </CardDescription>
                     </div>
                      <Button asChild>
                         <Link href="/admin/communication">

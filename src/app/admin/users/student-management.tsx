@@ -457,7 +457,7 @@ export function StudentManagement() {
             <div>
               <CardTitle>Student Roster</CardTitle>
               <CardDescription>
-                Manage student accounts, either by class or through search.
+                Managing {students.length} students across {mockClasses.length} classes.
               </CardDescription>
             </div>
             <div className="flex items-center gap-2">
@@ -538,126 +538,128 @@ export function StudentManagement() {
             </>
           ) : (
             <Accordion type="single" collapsible className="w-full">
-              {sortedClasses.map((classInfo) => (
-                <AccordionItem value={classInfo.name} key={classInfo.name}>
-                  <div className="flex w-full items-center pr-2">
-                    <AccordionTrigger className="flex-1 text-xl font-medium hover:no-underline">
-                      <div className="flex items-center gap-3">
-                        <Users className="h-6 w-6" />
-                        <span>{classInfo.name}</span>
-                      </div>
-                    </AccordionTrigger>
-                    <div className="flex items-center gap-2 pl-2 ml-auto">
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                handleOpenAddSectionDialog(classInfo.name);
-                            }}
-                        >
-                            <PlusCircle className="mr-2 h-4 w-4" />
-                            Add Section
-                        </Button>
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={(e) => e.stopPropagation()}
-                                >
-                                    <FileDown className="mr-2 h-4 w-4" />
-                                    Export Class
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent onClick={(e) => e.stopPropagation()}>
-                                <DropdownMenuItem onClick={() => handleExport('csv', getStudentsByClass(classInfo.name))}>Export as CSV</DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => handleExport('pdf', getStudentsByClass(classInfo.name))}>Export as PDF</DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-                    </div>
-                  </div>
-                  <AccordionContent className="pl-4">
-                    <Accordion type="single" collapsible className="w-full">
-                      {classInfo.sections.map((section) => {
-                        const sectionStudents = getStudentsByClassAndSection(
-                          classInfo.name,
-                          section
-                        );
-                        const allInSectionSelected = sectionStudents.length > 0 && sectionStudents.every(s => selectedStudentIds.includes(s.id));
-                        
-                        return (
-                          <AccordionItem value={section} key={section}>
-                             <div className="flex w-full items-center">
-                              <AccordionTrigger className="flex-1 text-lg hover:no-underline">
-                                <div className="text-left">Section {section} ({sectionStudents.length} students)</div>
-                              </AccordionTrigger>
-                               <div className="flex items-center gap-2 pl-2 ml-auto">
-                                  <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                        <Button
-                                            size="sm"
-                                            variant="outline"
-                                            onClick={(e) => e.stopPropagation()}
-                                        >
-                                            <FileDown className="mr-2 h-4 w-4" />
-                                            Export
-                                        </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent onClick={(e) => e.stopPropagation()}>
-                                        <DropdownMenuItem onClick={() => handleExport('csv', sectionStudents)}>Export as CSV</DropdownMenuItem>
-                                        <DropdownMenuItem onClick={() => handleExport('pdf', sectionStudents)}>Export as PDF</DropdownMenuItem>
-                                    </DropdownMenuContent>
-                                  </DropdownMenu>
+              {sortedClasses.map((classInfo) => {
+                const classStudents = getStudentsByClass(classInfo.name);
+                return (
+                  <AccordionItem value={classInfo.name} key={classInfo.name}>
+                    <div className="flex w-full items-center pr-2">
+                      <AccordionTrigger className="flex-1 text-xl font-medium hover:no-underline">
+                        <div className="flex items-center gap-3">
+                          <Users className="h-6 w-6" />
+                          <span>{classInfo.name} ({classStudents.length} students)</span>
+                        </div>
+                      </AccordionTrigger>
+                      <div className="flex items-center gap-2 pl-2 ml-auto">
+                          <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleOpenAddSectionDialog(classInfo.name);
+                              }}
+                          >
+                              <PlusCircle className="mr-2 h-4 w-4" />
+                              Add Section
+                          </Button>
+                          <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
                                   <Button
-                                    size="sm"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      handleOpenAddStudentDialog(
-                                        classInfo.name,
-                                        section
-                                      );
-                                    }}
+                                      variant="ghost"
+                                      size="sm"
+                                      onClick={(e) => e.stopPropagation()}
                                   >
-                                    <PlusCircle className="mr-2 h-4 w-4" />
-                                    Add Student
+                                      <FileDown className="mr-2 h-4 w-4" />
+                                      Export Class
                                   </Button>
-                                </div>
-                            </div>
-                            <AccordionContent>
-                              <Table>
-                                <TableHeader>
-                                  <TableRow>
-                                    <TableHead className="p-2 w-10">
-                                      <Checkbox 
-                                        checked={allInSectionSelected}
-                                        onCheckedChange={() => toggleSelectAll(sectionStudents)}
-                                      />
-                                    </TableHead>
-                                    <TableHead className="hidden w-[100px] sm:table-cell p-2">Image</TableHead>
-                                    <TableHead className="p-2">Name</TableHead>
-                                    <TableHead className="hidden md:table-cell p-2">Class</TableHead>
-                                    <TableHead className="hidden md:table-cell p-2">Email</TableHead>
-                                    <TableHead className="p-2 text-right"><span className="sr-only">Actions</span></TableHead>
-                                  </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                  {sectionStudents.map((student) => renderStudentRow(student, true))}
-                                </TableBody>
-                              </Table>
-                              {sectionStudents.length === 0 && (
-                                <div className="text-center text-muted-foreground p-8">
-                                  No students in this section yet.
-                                </div>
-                              )}
-                            </AccordionContent>
-                          </AccordionItem>
-                        );
-                      })}
-                    </Accordion>
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent onClick={(e) => e.stopPropagation()}>
+                                  <DropdownMenuItem onClick={() => handleExport('csv', getStudentsByClass(classInfo.name))}>Export as CSV</DropdownMenuItem>
+                                  <DropdownMenuItem onClick={() => handleExport('pdf', getStudentsByClass(classInfo.name))}>Export as PDF</DropdownMenuItem>
+                              </DropdownMenuContent>
+                          </DropdownMenu>
+                      </div>
+                    </div>
+                    <AccordionContent className="pl-4">
+                      <Accordion type="single" collapsible className="w-full">
+                        {classInfo.sections.map((section) => {
+                          const sectionStudents = getStudentsByClassAndSection(
+                            classInfo.name,
+                            section
+                          );
+                          const allInSectionSelected = sectionStudents.length > 0 && sectionStudents.every(s => selectedStudentIds.includes(s.id));
+                          
+                          return (
+                            <AccordionItem value={section} key={section}>
+                               <div className="flex w-full items-center">
+                                <AccordionTrigger className="flex-1 text-lg hover:no-underline">
+                                  <div className="text-left">Section {section} ({sectionStudents.length} students)</div>
+                                </AccordionTrigger>
+                                 <div className="flex items-center gap-2 pl-2 ml-auto">
+                                    <DropdownMenu>
+                                      <DropdownMenuTrigger asChild>
+                                          <Button
+                                              size="sm"
+                                              variant="outline"
+                                              onClick={(e) => e.stopPropagation()}
+                                          >
+                                              <FileDown className="mr-2 h-4 w-4" />
+                                              Export
+                                          </Button>
+                                      </DropdownMenuTrigger>
+                                      <DropdownMenuContent onClick={(e) => e.stopPropagation()}>
+                                          <DropdownMenuItem onClick={() => handleExport('csv', sectionStudents)}>Export as CSV</DropdownMenuItem>
+                                          <DropdownMenuItem onClick={() => handleExport('pdf', sectionStudents)}>Export as PDF</DropdownMenuItem>
+                                      </DropdownMenuContent>
+                                    </DropdownMenu>
+                                    <Button
+                                      size="sm"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleOpenAddStudentDialog(
+                                          classInfo.name,
+                                          section
+                                        );
+                                      }}
+                                    >
+                                      <PlusCircle className="mr-2 h-4 w-4" />
+                                      Add Student
+                                    </Button>
+                                  </div>
+                              </div>
+                              <AccordionContent>
+                                <Table>
+                                  <TableHeader>
+                                    <TableRow>
+                                      <TableHead className="p-2 w-10">
+                                        <Checkbox 
+                                          checked={allInSectionSelected}
+                                          onCheckedChange={() => toggleSelectAll(sectionStudents)}
+                                        />
+                                      </TableHead>
+                                      <TableHead className="hidden w-[100px] sm:table-cell p-2">Image</TableHead>
+                                      <TableHead className="p-2">Name</TableHead>
+                                      <TableHead className="hidden md:table-cell p-2">Class</TableHead>
+                                      <TableHead className="hidden md:table-cell p-2">Email</TableHead>
+                                      <TableHead className="p-2 text-right"><span className="sr-only">Actions</span></TableHead>
+                                    </TableRow>
+                                  </TableHeader>
+                                  <TableBody>
+                                    {sectionStudents.map((student) => renderStudentRow(student, true))}
+                                  </TableBody>
+                                </Table>
+                                {sectionStudents.length === 0 && (
+                                  <div className="text-center text-muted-foreground p-8">
+                                    No students in this section yet.
+                                  </div>
+                                )}
+                              </AccordionContent>
+                            </AccordionItem>
+                          );
+                        })}
+                      </Accordion>
+                    </AccordionContent>
+                  </AccordionItem>
+                )})}
             </Accordion>
           )}
         </CardContent>
@@ -701,5 +703,3 @@ export function StudentManagement() {
     </>
   );
 }
-
-    
