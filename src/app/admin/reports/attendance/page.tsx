@@ -33,38 +33,48 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { mockClasses, mockStudents } from '@/lib/mock-data';
+import { mockClasses, mockStudents, getStudentAttendanceForMonth } from '@/lib/mock-data';
 import { Badge } from '@/components/ui/badge';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
-import { format } from 'date-fns';
+import { format, isSameDay } from 'date-fns';
+import { DailyAttendance, Student, AttendanceStatus } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
-const generateMockAttendance = () => {
-    return mockStudents.map(student => {
-        const attendancePercentage = 80 + Math.floor(Math.random() * 21); // 80% to 100%
-        return {
-            ...student,
-            attendance: attendancePercentage,
-            status: attendancePercentage > 85 ? 'Good' : 'Low'
-        }
-    })
-}
-
-type MockAttendanceData = ReturnType<typeof generateMockAttendance>;
+type StudentWithAttendance = Student & { attendanceStatus: AttendanceStatus };
 
 export default function AttendanceReportPage() {
   const [filteredClass, setFilteredClass] = useState('all');
   const [date, setDate] = useState<Date | undefined>(new Date());
-  const [attendanceData, setAttendanceData] = useState<MockAttendanceData>([]);
-  
+  const [studentsWithAttendance, setStudentsWithAttendance] = useState<StudentWithAttendance[]>([]);
+
   useEffect(() => {
-    // Generate data on the client to avoid hydration mismatch
-    setAttendanceData(generateMockAttendance());
-  }, []);
+    if (!date) return;
+
+    const allStudentsAttendance: StudentWithAttendance[] = mockStudents.map(student => {
+      const monthAttendance = getStudentAttendanceForMonth(student.id, date);
+      const dayAttendance = monthAttendance.find(att => isSameDay(new Date(att.date), date!));
+      
+      return {
+        ...student,
+        attendanceStatus: dayAttendance?.status || 'Holiday',
+      };
+    });
+    
+    setStudentsWithAttendance(allStudentsAttendance);
+    
+  }, [date]);
   
-  const filteredData = attendanceData.filter(student => 
+  const filteredData = studentsWithAttendance.filter(student => 
     filteredClass === 'all' || `Class ${student.class}` === filteredClass
   );
+  
+  const statusColors: Record<AttendanceStatus, string> = {
+    'Present': 'bg-green-600',
+    'Absent': 'bg-red-600',
+    'Holiday': 'bg-gray-500'
+  };
+
 
   return (
     <div className="space-y-6">
@@ -82,7 +92,7 @@ export default function AttendanceReportPage() {
         <CardHeader>
           <CardTitle>Class Attendance Summary</CardTitle>
           <CardDescription>
-            View attendance percentages for students. Filter by class or date.
+            View attendance status for students. Filter by class or date.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -128,8 +138,7 @@ export default function AttendanceReportPage() {
               <TableRow>
                 <TableHead>Student Name</TableHead>
                 <TableHead>Class</TableHead>
-                <TableHead>Attendance (%)</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>Status for selected date</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -138,10 +147,9 @@ export default function AttendanceReportPage() {
                 <TableRow key={student.id}>
                   <TableCell className="font-medium">{student.name}</TableCell>
                   <TableCell>Class {student.class}-{student.section}</TableCell>
-                  <TableCell>{student.attendance}%</TableCell>
                   <TableCell>
-                    <Badge variant={student.status === 'Good' ? 'default' : 'destructive'} className={student.status === 'Good' ? 'bg-green-600' : ''}>
-                      {student.status}
+                    <Badge variant={student.attendanceStatus === 'Absent' ? 'destructive' : 'default'} className={cn(statusColors[student.attendanceStatus])}>
+                      {student.attendanceStatus}
                     </Badge>
                   </TableCell>
                    <TableCell className="text-right">
