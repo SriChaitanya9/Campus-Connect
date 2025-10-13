@@ -16,7 +16,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
-import { Printer, ArrowLeft, Camera, Wallet, Bus, BedDouble, IndianRupee } from 'lucide-react';
+import { Printer, ArrowLeft, Camera, Wallet, Bus, BedDouble, IndianRupee, History } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import type { Student, FeeRecord } from '@/lib/types';
@@ -24,6 +24,9 @@ import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
+import { PaymentHistoryDialog } from '../../fees/payment-history-dialog';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import Link from 'next/link';
 
 
 const DetailItem = ({ label, value }: { label: string; value?: string | null }) => (
@@ -78,6 +81,7 @@ export default function StudentProfilePage() {
   
   const [isHostelFeeEnabled, setIsHostelFeeEnabled] = useState(true);
   const [isBusFeeEnabled, setIsBusFeeEnabled] = useState(false);
+  const [isHistoryDialogOpen, setIsHistoryDialogOpen] = useState(false);
 
   useEffect(() => {
     const savedSettings = localStorage.getItem('feeSettings');
@@ -105,18 +109,12 @@ export default function StudentProfilePage() {
   const handleSaveFeeChanges = (updatedFees: Student['fees']) => {
       if (!student) return;
 
-      // 1. Create the fully updated student object
-      const updatedStudent: Student = { ...student, fees: updatedFees };
-      
-      // 2. Update the master student list in mock-data.ts
-      const studentIndex = defaultStudents.findIndex(s => s.id === updatedStudent.id);
+      const studentIndex = defaultStudents.findIndex(s => s.id === student.id);
       if(studentIndex !== -1) {
+          const updatedStudent: Student = { ...defaultStudents[studentIndex], fees: updatedFees };
           defaultStudents[studentIndex] = updatedStudent;
+          setStudent(updatedStudent);
       }
-      
-      // 3. Update the local state for this page to re-render, which will
-      // trigger the useEffect to recalculate the feeRecord
-      setStudent(updatedStudent);
       
       toast({
           title: 'Fee Structure Saved',
@@ -149,16 +147,24 @@ export default function StudentProfilePage() {
   const handleFeeAmountChange = (feeType: 'tuition' | 'hostel' | 'bus', value: string) => {
       if (!student) return;
       
-      // Update the local string state for the UI immediately
       setEditableFees(prev => ({ ...prev, [feeType]: value }));
 
-      // Prepare the numeric value for saving
       const numericValue = Number(value);
       const updatedFeesForSave = {
         ...student.fees,
         [feeType]: isNaN(numericValue) ? 0 : numericValue,
       }
       handleSaveFeeChanges(updatedFeesForSave);
+  };
+
+  const handlePaymentReverted = () => {
+      if (!student) return;
+      // Re-fetch the student and fee record to show updated data after reversion
+      const updatedStudent = defaultStudents.find((s) => s.id === id);
+      setStudent(updatedStudent);
+      if (updatedStudent) {
+          setFeeRecord(getFeeRecordForStudent(updatedStudent));
+      }
   };
 
   if (!student) {
@@ -170,6 +176,7 @@ export default function StudentProfilePage() {
   }
 
   return (
+    <>
     <div className="space-y-6">
       <div className="flex items-center justify-between print:hidden">
         <h1 className="font-headline text-3xl font-bold">Student Profile</h1>
@@ -243,7 +250,7 @@ export default function StudentProfilePage() {
             
             <Separator />
 
-            <div className="grid gap-8 md:grid-cols-1">
+            <div className="grid gap-8 md:grid-cols-2">
                 <Card className="bg-background/50">
                     <CardHeader>
                         <div className="flex justify-between items-start">
@@ -263,7 +270,7 @@ export default function StudentProfilePage() {
                                     }
                                     className={cn('text-sm', feeRecord.totalBalance <= 0 && 'bg-green-600/80')}
                                 >
-                                    {feeRecord.totalBalance <= 0 ? 'Paid' : feeRecord.status}
+                                    {feeRecord.totalBalance <= 0 ? 'Paid In Full' : feeRecord.status}
                                 </Badge>
                              )}
                         </div>
@@ -297,12 +304,78 @@ export default function StudentProfilePage() {
                         )}
 
                     </CardContent>
+                    <CardFooter className="print:hidden">
+                        <Button variant="outline" className="w-full" onClick={() => setIsHistoryDialogOpen(true)}>
+                            <History className="mr-2" />
+                            View Full Payment History
+                        </Button>
+                    </CardFooter>
                 </Card>
+
+                 <Card className="bg-background/50">
+                    <CardHeader>
+                        <CardTitle>Recent Payments</CardTitle>
+                        <CardDescription>The last few transactions for this student.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                       <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Date</TableHead>
+                                    <TableHead>For</TableHead>
+                                    <TableHead className="text-right">Amount</TableHead>
+                                    <TableHead className="text-right print:hidden">Receipt</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {feeRecord && feeRecord.paymentHistory.slice(-5).reverse().map(payment => {
+                                    const receiptUrl = `/admin/fees/receipt?studentName=${encodeURIComponent(student.name)}&studentClass=${encodeURIComponent(`Class ${student.class} - ${student.section}`)}&amount=${payment.amount}&date=${encodeURIComponent(payment.date)}&id=${payment.id}&for=${encodeURIComponent(payment.for)}`;
+                                    return (
+                                        <TableRow key={payment.id}>
+                                            <TableCell>{new Date(payment.date).toLocaleDateString()}</TableCell>
+                                            <TableCell><Badge variant="secondary">{payment.for}</Badge></TableCell>
+                                            <TableCell className="text-right font-mono">₹{payment.amount.toLocaleString()}</TableCell>
+                                            <TableCell className="text-right print:hidden">
+                                                <Button variant="ghost" size="icon" asChild>
+                                                    <Link href={receiptUrl} target="_blank">
+                                                        <Printer className="h-4 w-4" />
+                                                    </Link>
+                                                </Button>
+                                            </TableCell>
+                                        </TableRow>
+                                    )
+                                })}
+                            </TableBody>
+                        </Table>
+                         {feeRecord && feeRecord.paymentHistory.length === 0 && (
+                            <p className="text-center text-sm text-muted-foreground pt-4">No payments recorded yet.</p>
+                        )}
+                    </CardContent>
+                    <CardFooter className="print:hidden">
+                         <Button className="w-full" onClick={() => window.print()}>
+                            <Printer className="mr-2" />
+                            Print Overall Statement
+                        </Button>
+                    </CardFooter>
+                 </Card>
+
             </div>
 
 
         </CardContent>
       </Card>
     </div>
+    {feeRecord && (
+        <PaymentHistoryDialog
+            isOpen={isHistoryDialogOpen}
+            onOpenChange={setIsHistoryDialogOpen}
+            student={student}
+            feeRecord={feeRecord}
+            onPaymentReverted={handlePaymentReverted}
+            isHostelFeeEnabled={isHostelFeeEnabled}
+            isBusFeeEnabled={isBusFeeEnabled}
+        />
+      )}
+    </>
   );
 }
