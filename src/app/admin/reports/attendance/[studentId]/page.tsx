@@ -34,11 +34,10 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 const attendanceStatusMap: Record<AttendanceStatus, { color: string; label: string }> = {
   Present: { color: 'bg-green-500/80 text-white', label: 'Present' },
   Absent: { color: 'bg-red-500/80 text-white', label: 'Absent' },
-  Leave: { color: 'bg-yellow-500/80 text-black', label: 'On Leave' },
   Holiday: { color: 'bg-gray-500/50 text-white', label: 'Holiday' },
 };
 
-const attendanceOptions: AttendanceStatus[] = ['Present', 'Absent', 'Leave', 'Holiday'];
+const attendanceOptions: AttendanceStatus[] = ['Present', 'Absent', 'Holiday'];
 
 export default function StudentAttendanceDetailPage() {
   const params = useParams();

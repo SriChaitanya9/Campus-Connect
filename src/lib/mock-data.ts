@@ -361,8 +361,6 @@ export function getStudentAttendanceForMonth(studentId: string, month: Date): Da
       status = 'Holiday';
     } else if ((dayOfMonth + studentIdNum) % 15 === 0) { // Randomly absent
       status = 'Absent';
-    } else if ((dayOfMonth + studentIdNum) % 20 === 0) { // Randomly on leave
-      status = 'Leave';
     } else {
       status = 'Present';
     }
