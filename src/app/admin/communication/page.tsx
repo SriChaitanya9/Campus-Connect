@@ -9,19 +9,19 @@ import {
 } from '@/components/ui/card';
 import { NoticeForm } from './notice-form';
 import { Button } from '@/components/ui/button';
-import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
+import Link from 'next/link';
 
 export default function CommunicationPage() {
-  const router = useRouter();
-
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="font-headline text-3xl font-bold">Broadcast a Notice</h1>
-        <Button variant="outline" onClick={() => router.back()}>
-          <ArrowLeft className="mr-2" />
-          Back
+        <Button variant="outline" asChild>
+          <Link href="/admin/users">
+            <ArrowLeft className="mr-2" />
+            Back
+          </Link>
         </Button>
       </div>
 
