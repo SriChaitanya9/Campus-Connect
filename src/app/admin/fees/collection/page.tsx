@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
@@ -66,7 +67,7 @@ export default function FeeCollectionPage() {
   const [isHistoryDialogOpen, setIsHistoryDialogOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState<{ student: Student; feeRecord: FeeRecord } | null>(null);
   const [sortKey, setSortKey] = useState<SortKey>('status');
-  const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
+  const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
   
   const [isHostelFeeEnabled, setIsHostelFeeEnabled] = useState(true);
   const [isBusFeeEnabled, setIsBusFeeEnabled] = useState(false);
@@ -268,10 +269,10 @@ export default function FeeCollectionPage() {
   };
   
   const SortableHeader = ({ sortKey: key, children }: { sortKey: SortKey, children: React.ReactNode }) => (
-    <TableHead onClick={() => handleSort(key)}>
-      <Button variant="ghost" className="pl-0">
+    <TableHead>
+      <Button variant="ghost" onClick={() => handleSort(key)} className="px-0">
         {children}
-        {sortKey === key && <ArrowUpDown className="ml-2 h-4 w-4" />}
+        <ArrowUpDown className="ml-2 h-4 w-4" />
       </Button>
     </TableHead>
   );
