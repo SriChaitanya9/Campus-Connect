@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { Suspense, useEffect, useState } from 'react';
@@ -8,13 +9,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Separator } from '@/components/ui/separator';
 import { Bot, Printer } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableFooter } from '@/components/ui/table';
-
-const DetailItem = ({ label, value }: { label: string; value?: string | null }) => (
-  <div className="flex justify-between items-baseline">
-    <dt className="text-sm font-medium text-muted-foreground">{label}</dt>
-    <dd className="text-sm font-semibold text-foreground">{value || '-'}</dd>
-  </div>
-);
 
 function ReceiptContent() {
     const searchParams = useSearchParams();
@@ -53,12 +47,20 @@ function ReceiptContent() {
                 </CardHeader>
                 <CardContent className="space-y-6">
                     <Separator />
-                    <div className="space-y-3">
+                    <div className="space-y-4">
                         <h3 className="font-semibold">Billed To</h3>
-                        <div className="grid grid-cols-2 gap-x-8 gap-y-2">
-                            <DetailItem label="Student Name" value={studentName} />
-                            <DetailItem label="Class" value={studentClass} />
-                        </div>
+                         <Table>
+                            <TableBody>
+                                <TableRow>
+                                    <TableHead className="w-1/3">Student Name</TableHead>
+                                    <TableCell className="font-semibold">{studentName}</TableCell>
+                                </TableRow>
+                                <TableRow>
+                                    <TableHead>Class</TableHead>
+                                    <TableCell>{studentClass}</TableCell>
+                                </TableRow>
+                            </TableBody>
+                        </Table>
                     </div>
                     <Separator />
                      <div>
