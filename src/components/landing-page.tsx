@@ -1,4 +1,8 @@
+'use client';
+
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import type { FormEvent } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -6,6 +10,14 @@ import { Label } from '@/components/ui/label';
 import { ArrowRight, Bot, Lock, Mail } from 'lucide-react';
 
 export function LandingPage() {
+  const router = useRouter();
+
+  const handleLogin = (e: FormEvent) => {
+    e.preventDefault();
+    // In a real app, you'd have validation and authentication logic here.
+    router.push('/admin/dashboard');
+  };
+
   return (
     <div className="flex min-h-screen flex-col items-center justify-center p-4 overflow-hidden">
       {/* Background shapes */}
@@ -33,28 +45,27 @@ export function LandingPage() {
               Access your dashboard to get started.
             </CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                    <Input id="email" type="email" placeholder="user@example.com" className="pl-10" />
-                </div>
-            </div>
-             <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
-                <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                    <Input id="password" type="password" placeholder="••••••••" className="pl-10" />
-                </div>
-            </div>
-            
-            {/* This would typically lead to a unified login page that handles roles */}
-            <Link href="/admin/dashboard" passHref className="w-full">
-              <Button className="w-full h-12 text-lg">
+          <CardContent>
+            <form onSubmit={handleLogin} className="flex flex-col gap-4">
+              <div className="space-y-2">
+                  <Label htmlFor="email">Email</Label>
+                  <div className="relative">
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                      <Input id="email" type="email" placeholder="user@example.com" className="pl-10" />
+                  </div>
+              </div>
+               <div className="space-y-2">
+                  <Label htmlFor="password">Password</Label>
+                  <div className="relative">
+                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                      <Input id="password" type="password" placeholder="••••••••" className="pl-10" />
+                  </div>
+              </div>
+              
+              <Button type="submit" className="w-full h-12 text-lg">
                 Login <ArrowRight className="ml-2" />
               </Button>
-            </Link>
+            </form>
           </CardContent>
         </Card>
 
