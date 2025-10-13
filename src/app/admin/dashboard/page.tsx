@@ -19,6 +19,7 @@ import {
   BarChart3,
   Megaphone,
   BookOpen,
+  Paperclip,
 } from 'lucide-react';
 import {
   Table,
@@ -89,12 +90,17 @@ export default function AdminDashboardPage() {
   const { toast } = useToast();
 
   const handleNoticeSubmit = (values: SendNoticeFormValues) => {
+    const attachmentName = values.attachment instanceof File 
+        ? values.attachment.name 
+        : undefined;
+
     const newNotice: Notice = {
       id: `N${Date.now()}`,
       title: 'Notice: ' + values.noticeDescription.substring(0, 20) + '...',
       content: values.noticeDescription,
       author: 'Principal Davis', // Assuming the principal is sending
       date: new Date().toLocaleDateString('en-CA'),
+      attachment: attachmentName,
     };
     setNotices(prev => [newNotice, ...prev]);
 
@@ -204,6 +210,7 @@ export default function AdminDashboardPage() {
                   <TableHead>Title</TableHead>
                   <TableHead>Author</TableHead>
                   <TableHead>Date</TableHead>
+                  <TableHead>Attachment</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -214,7 +221,17 @@ export default function AdminDashboardPage() {
                     <TableCell>
                       <Badge variant="outline">{notice.author}</Badge>
                     </TableCell>
-                    <TableCell>{notice.date}</TableCell>
+                    <TableCell>{new Date(notice.date).toLocaleDateString()}</TableCell>
+                    <TableCell>
+                        {notice.attachment ? (
+                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                <Paperclip className="h-4 w-4" />
+                                <span className="truncate max-w-[150px]">{notice.attachment}</span>
+                            </div>
+                        ) : (
+                            <span className="text-sm text-muted-foreground">-</span>
+                        )}
+                    </TableCell>
                     <TableCell className="text-right">
                       <Button variant="ghost" size="sm" asChild>
                         <Link href="/admin/communication">View</Link>

@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -24,8 +24,10 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
-import { Send, Megaphone, Users, User, GraduationCap } from 'lucide-react';
+import { Send, Megaphone, Users, User, GraduationCap, FileUp, Paperclip, XCircle } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
 
 const formSchema = z.object({
   noticeDescription: z
@@ -40,7 +42,8 @@ const formSchema = z.object({
   }).refine(data => Object.values(data).some(v => v), {
     message: 'At least one recipient group must be selected.',
     path: ['recipients'],
-  })
+  }),
+  attachment: z.any().optional(),
 });
 
 export type SendNoticeFormValues = z.infer<typeof formSchema>;
@@ -59,6 +62,9 @@ const recipientOptions = [
 ] as const;
 
 export function SendNoticeDialog({ isOpen, onOpenChange, onSubmit }: SendNoticeDialogProps) {
+  const [fileName, setFileName] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  
   const form = useForm<SendNoticeFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -68,15 +74,18 @@ export function SendNoticeDialog({ isOpen, onOpenChange, onSubmit }: SendNoticeD
         students: false,
         teachers: false,
         staff: false,
-      }
+      },
+      attachment: null,
     },
   });
 
   const recipientsWatch = form.watch('recipients');
+  const attachmentValue = form.watch('attachment');
 
   useEffect(() => {
     if (!isOpen) {
       form.reset();
+      setFileName(null);
     }
   }, [isOpen, form]);
 
@@ -102,15 +111,31 @@ export function SendNoticeDialog({ isOpen, onOpenChange, onSubmit }: SendNoticeD
     }
   }, [recipientsWatch.students, recipientsWatch.teachers, recipientsWatch.staff, form]);
 
+  useEffect(() => {
+    if (attachmentValue instanceof File) {
+        setFileName(attachmentValue.name);
+    } else if (typeof attachmentValue === 'string') {
+        setFileName(attachmentValue);
+    } else if (attachmentValue === null) {
+        setFileName(null);
+    }
+  }, [attachmentValue]);
 
   function handleSubmit(values: SendNoticeFormValues) {
     onSubmit(values);
     onOpenChange(false);
   }
 
+  const handleRemoveAttachment = () => {
+    form.setValue('attachment', null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  }
+
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Megaphone className="h-6 w-6 text-primary" />
@@ -180,8 +205,59 @@ export function SendNoticeDialog({ isOpen, onOpenChange, onSubmit }: SendNoticeD
                 )}
              />
 
+              <div className="space-y-2">
+                <FormLabel>Attachment (Optional)</FormLabel>
+                <div className="flex flex-wrap items-center gap-4">
+                  <FormField
+                      control={form.control}
+                      name="attachment"
+                      render={({ field: { onChange, value, ...rest } }) => (
+                          <FormItem>
+                              <FormControl>
+                                  <Button asChild variant="outline" type="button" className="cursor-pointer">
+                                      <label htmlFor="file-upload-dialog">
+                                          <FileUp className="mr-2 h-4 w-4" />
+                                          Attach File
+                                          <Input 
+                                              id="file-upload-dialog" 
+                                              type="file" 
+                                              className="sr-only"
+                                              onChange={(e) => {
+                                                  const file = e.target.files ? e.target.files[0] : null;
+                                                  onChange(file);
+                                              }}
+                                              ref={fileInputRef}
+                                              {...rest}
+                                          />
+                                      </label>
+                                  </Button>
+                              </FormControl>
+                              <FormMessage />
+                          </FormItem>
+                      )}
+                  />
 
-            <DialogFooter className="gap-2">
+                  {fileName && (
+                      <Badge variant="secondary" className="flex items-center gap-2">
+                          <Paperclip className="h-3 w-3" />
+                          <span className="truncate max-w-[200px]">{fileName}</span>
+                          <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className="h-5 w-5 text-muted-foreground hover:bg-transparent hover:text-foreground"
+                              onClick={handleRemoveAttachment}
+                          >
+                              <XCircle className="h-4 w-4" />
+                              <span className="sr-only">Remove attachment</span>
+                          </Button>
+                      </Badge>
+                  )}
+                </div>
+            </div>
+
+
+            <DialogFooter className="gap-2 sm:gap-0 pt-4">
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
               <Button type="submit">
                 <Send className="mr-2 h-4 w-4" />
