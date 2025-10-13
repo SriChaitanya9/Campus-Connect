@@ -18,7 +18,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, PlusCircle, Search, FileDown } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, Search, FileDown, Megaphone } from 'lucide-react';
 import { mockTeachers as defaultTeachers, mockAdmins as defaultAdmins, mockStaff as defaultStaff } from '@/lib/mock-data';
 import Image from 'next/image';
 import {
@@ -307,10 +307,18 @@ export default function ManageUsersPage() {
           <TabsContent value="teachers">
             <Card>
               <CardHeader>
-                <CardTitle>Teachers</CardTitle>
-                <CardDescription>
-                  Manage teacher accounts and information.
-                </CardDescription>
+                <div className="flex items-center justify-between">
+                    <div>
+                        <CardTitle>Teachers</CardTitle>
+                        <CardDescription>Manage teacher accounts and information.</CardDescription>
+                    </div>
+                    <Button asChild>
+                        <Link href="/admin/communication">
+                            <Megaphone className="mr-2" />
+                            Send Notice to Teachers
+                        </Link>
+                    </Button>
+                </div>
               </CardHeader>
               <CardContent>
                 <div className="mb-6 flex items-center gap-4">
@@ -453,10 +461,18 @@ export default function ManageUsersPage() {
            <TabsContent value="staff">
             <Card>
               <CardHeader>
-                <CardTitle>General Staff</CardTitle>
-                <CardDescription>
-                  Manage non-teaching staff members.
-                </CardDescription>
+                <div className="flex items-center justify-between">
+                    <div>
+                        <CardTitle>General Staff</CardTitle>
+                        <CardDescription>Manage non-teaching staff members.</CardDescription>
+                    </div>
+                     <Button asChild>
+                        <Link href="/admin/communication">
+                            <Megaphone className="mr-2" />
+                            Send Notice to Staff
+                        </Link>
+                    </Button>
+                </div>
               </CardHeader>
               <CardContent>
                 <div className="mb-6 flex items-center gap-4">
@@ -556,12 +572,20 @@ export default function ManageUsersPage() {
                             Manage users with administrative access. The Master Admin can add or remove other admins.
                         </CardDescription>
                     </div>
-                    {isMasterAdmin && (
-                      <Button onClick={handleOpenAddAdminDialog}>
-                          <PlusCircle className="mr-2" />
-                          Add Admin
-                      </Button>
-                    )}
+                    <div className="flex items-center gap-2">
+                        <Button asChild variant="outline">
+                            <Link href="/admin/communication">
+                                <Megaphone className="mr-2" />
+                                Broadcast to Admins
+                            </Link>
+                        </Button>
+                        {isMasterAdmin && (
+                          <Button onClick={handleOpenAddAdminDialog}>
+                              <PlusCircle className="mr-2" />
+                              Add Admin
+                          </Button>
+                        )}
+                    </div>
                  </div>
               </CardHeader>
               <CardContent>

@@ -33,7 +33,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { MoreHorizontal, PlusCircle, Users, Search, FileDown, Camera, X, ArrowRight } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, Users, Search, FileDown, Camera, X, ArrowRight, Megaphone } from 'lucide-react';
 import { mockClasses as defaultClasses, mockStudents as defaultStudents } from '@/lib/mock-data';
 import Image from 'next/image';
 import type { Student } from '@/lib/types';
@@ -460,10 +460,18 @@ export function StudentManagement() {
                 Manage student accounts, either by class or through search.
               </CardDescription>
             </div>
-            <Button onClick={() => setIsAddClassDialogOpen(true)}>
-              <PlusCircle className="mr-2" />
-              Add Class
-            </Button>
+            <div className="flex items-center gap-2">
+                <Button asChild>
+                    <Link href="/admin/communication">
+                        <Megaphone className="mr-2" />
+                        Send Notice to Students
+                    </Link>
+                </Button>
+                <Button onClick={() => setIsAddClassDialogOpen(true)}>
+                    <PlusCircle className="mr-2" />
+                    Add Class
+                </Button>
+            </div>
           </div>
         </CardHeader>
         <CardContent>
