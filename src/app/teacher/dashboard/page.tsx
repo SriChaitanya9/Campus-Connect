@@ -49,7 +49,7 @@ export default function TeacherDashboardPage() {
             <CardDescription>Classes you are assigned to.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-2">
-            {mockClasses.map((className) => (
+            {mockClasses.flatMap(c => c.sections.map(s => `${c.name} - ${s.name}`)).map((className) => (
               <Badge key={className} variant="secondary" className="text-sm">
                 {className}
               </Badge>

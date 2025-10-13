@@ -268,7 +268,11 @@ export const mockQuizzes: Quiz[] = [
   },
 ];
 
-export const mockClasses = ['8-A', '9-A', '9-B', '10-A', '10-B', '10-C'];
+export const mockClasses = [
+    { name: 'Class 10', sections: [{name: 'A', inchargeId: 'T01'}, {name: 'B', inchargeId: 'T01'}, {name: 'C', inchargeId: null}] },
+    { name: 'Class 9', sections: [{name: 'A', inchargeId: 'T02'}, {name: 'B', inchargeId: 'T02'}] },
+    { name: 'Class 8', sections: [{name: 'A', inchargeId: null}] },
+];
 
 
 export const generateFeeRecords = (students: Student[]): FeeRecord[] => {

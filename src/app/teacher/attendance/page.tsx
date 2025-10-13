@@ -14,26 +14,29 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  SelectGroup,
+  SelectLabel,
 } from '@/components/ui/select';
 import { mockClasses } from '@/lib/mock-data';
 import { useToast } from '@/hooks/use-toast';
 import { Copy } from 'lucide-react';
 
 export default function AttendancePage() {
-  const [selectedClass, setSelectedClass] = useState('');
+  const [selectedClassAndSection, setSelectedClassAndSection] = useState('');
   const [generatedLink, setGeneratedLink] = useState('');
   const { toast } = useToast();
 
   const handleGenerateLink = () => {
-    if (!selectedClass) {
+    if (!selectedClassAndSection) {
       toast({
         title: 'Error',
-        description: 'Please select a class first.',
+        description: 'Please select a class and section first.',
         variant: 'destructive',
       });
       return;
     }
-    const link = `${window.location.origin}/attendance/${selectedClass}`;
+    const classId = selectedClassAndSection.split('-')[0].split(' ')[1];
+    const link = `${window.location.origin}/attendance/${classId}`;
     setGeneratedLink(link);
   };
 
@@ -57,15 +60,20 @@ export default function AttendancePage() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center space-x-4">
-            <Select onValueChange={setSelectedClass} value={selectedClass}>
+            <Select onValueChange={setSelectedClassAndSection} value={selectedClassAndSection}>
               <SelectTrigger className="w-[280px]">
-                <SelectValue placeholder="Select a class" />
+                <SelectValue placeholder="Select a class & section" />
               </SelectTrigger>
               <SelectContent>
                 {mockClasses.map((c) => (
-                  <SelectItem key={c} value={c}>
-                    Class {c}
-                  </SelectItem>
+                  <SelectGroup key={c.name}>
+                    <SelectLabel>{c.name}</SelectLabel>
+                    {c.sections.map(s => (
+                      <SelectItem key={`${c.name}-${s.name}`} value={`${c.name}-${s.name}`}>
+                        Section {s.name}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
                 ))}
               </SelectContent>
             </Select>
