@@ -18,7 +18,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, PlusCircle, Search, FileDown, Megaphone, ArrowLeft, ShieldCheck, UserCog } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, Search, FileDown, Megaphone, ArrowLeft, ShieldCheck, UserCog, Trash2, Edit } from 'lucide-react';
 import { mockTeachers as defaultTeachers, mockAdmins as defaultAdmins, mockStaff as defaultStaff, mockRoles as defaultRoles } from '@/lib/mock-data';
 import Image from 'next/image';
 import {
@@ -29,6 +29,18 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+
 import { Badge } from '@/components/ui/badge';
 import { StudentManagement } from './student-management';
 import { useState } from 'react';
@@ -332,6 +344,18 @@ export default function ManageUsersPage() {
     toast({
         title: 'Role Created',
         description: `The "${data.name}" role has been created. You can now manage its permissions.`,
+    });
+  };
+
+  const handleDeleteRole = (roleNameToDelete: string) => {
+    setRoles(prev => prev.filter(r => r.name !== roleNameToDelete));
+    const roleIndex = defaultRoles.findIndex(r => r.name === roleNameToDelete);
+    if(roleIndex !== -1) {
+      defaultRoles.splice(roleIndex, 1);
+    }
+    toast({
+      title: 'Role Deleted',
+      description: `The role "${roleNameToDelete}" has been removed.`,
     });
   };
 
@@ -760,14 +784,50 @@ export default function ManageUsersPage() {
                           <p className="text-sm text-muted-foreground">{role.permissions.length} permissions granted</p>
                         </TableCell>
                         <TableCell className="text-right">
-                          <Button 
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleOpenRoleDialog(role)}
-                            disabled={!isMasterAdmin}
-                           >
-                            Manage Permissions
-                          </Button>
+                           <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                aria-haspopup="true"
+                                size="icon"
+                                variant="ghost"
+                                disabled={!isMasterAdmin}
+                              >
+                                <MoreHorizontal className="h-4 w-4" />
+                                <span className="sr-only">Toggle menu for {role.name}</span>
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                              <DropdownMenuItem onClick={() => handleOpenRoleDialog(role)}>
+                                <Edit className="mr-2" />
+                                Manage Permissions
+                              </DropdownMenuItem>
+                               <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                  <DropdownMenuItem
+                                    onSelect={(e) => e.preventDefault()}
+                                    className="text-destructive focus:text-destructive-foreground"
+                                    disabled={role.name === 'Administrator'}
+                                  >
+                                    <Trash2 className="mr-2" />
+                                    Delete Role
+                                  </DropdownMenuItem>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                  <AlertDialogHeader>
+                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                      This will permanently delete the "{role.name}" role. Any users with this role will lose their assigned permissions. This action cannot be undone.
+                                    </AlertDialogDescription>
+                                  </AlertDialogHeader>
+                                  <AlertDialogFooter>
+                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                    <AlertDialogAction onClick={() => handleDeleteRole(role.name)}>Confirm Delete</AlertDialogAction>
+                                  </AlertDialogFooter>
+                                </AlertDialogContent>
+                              </AlertDialog>
+                            </DropdownMenuContent>
+                           </DropdownMenu>
                         </TableCell>
                       </TableRow>
                     ))}
