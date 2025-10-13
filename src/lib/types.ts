@@ -1,6 +1,7 @@
 
 
 
+
 export type Student = {
   id: string;
   rollNumber: string;
@@ -182,4 +183,26 @@ export type SendNoticeFormValues = {
       staff: boolean;
   };
   attachment?: File | string;
+};
+
+export type SchoolClass = {
+  name: string;
+  sections: { name: string; inchargeId: string | null }[];
+};
+
+export type Period = {
+  period: string; // "Period 1 (9:00-10:00)"
+  subject: string;
+  teacherId: string;
+};
+
+export type TimetableEntry = {
+  [day: string]: Period[]; // e.g. "Monday": [Period, Period, ...]
+};
+
+export type Timetable = {
+  id: string;
+  classId: string;
+  sectionId: string;
+  schedule: TimetableEntry;
 };

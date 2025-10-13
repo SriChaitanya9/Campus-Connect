@@ -1,6 +1,6 @@
 
 
-import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord, Staff, FeeRecord, Payment, FeeHead, DailyAttendance, AttendanceStatus, SchoolEvent, ReportedIssue, Role } from './types';
+import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord, Staff, FeeRecord, Payment, FeeHead, DailyAttendance, AttendanceStatus, SchoolEvent, ReportedIssue, Role, Timetable, SchoolClass } from './types';
 import { eachDayOfInterval, format, getDaysInMonth, isSunday, isWeekend } from 'date-fns';
 import { adminNavLinks } from './nav-links';
 
@@ -281,7 +281,7 @@ export const mockQuizzes: Quiz[] = [
   },
 ];
 
-export const mockClasses = [
+export const mockClasses: SchoolClass[] = [
     { name: 'Class 10', sections: [{name: 'A', inchargeId: 'T01'}, {name: 'B', inchargeId: 'T01'}, {name: 'C', inchargeId: null}] },
     { name: 'Class 9', sections: [{name: 'A', inchargeId: 'T02'}, {name: 'B', inchargeId: 'T02'}] },
     { name: 'Class 8', sections: [{name: 'A', inchargeId: null}] },
@@ -427,3 +427,29 @@ export function getStudentAttendanceForMonth(studentId: string, month: Date): Da
   studentAttendanceCache.set(cacheKey, attendance);
   return attendance;
 }
+
+// --- TIMETABLE MOCK DATA ---
+
+export const mockTimetables: Timetable[] = [
+    {
+        id: 'TT-10-A',
+        classId: '10',
+        sectionId: 'A',
+        schedule: {
+            'Monday': [
+                { period: 'Period 1 (9:00-10:00)', subject: 'Math', teacherId: 'T01' },
+                { period: 'Period 2 (10:00-11:00)', subject: 'Physics', teacherId: 'T01' },
+                { period: 'Period 3 (11:00-12:00)', subject: 'English', teacherId: 'T02' },
+                { period: 'Period 4 (1:00-2:00)', subject: 'History', teacherId: 'T02' },
+                { period: 'Period 5 (2:00-3:00)', subject: 'Art', teacherId: 'T02' },
+            ],
+            'Tuesday': [
+                { period: 'Period 1 (9:00-10:00)', subject: 'English', teacherId: 'T02' },
+                { period: 'Period 2 (10:00-11:00)', subject: 'History', teacherId: 'T02' },
+                { period: 'Period 3 (11:00-12:00)', subject: 'Math', teacherId: 'T01' },
+                { period: 'Period 4 (1:00-2:00)', subject: 'Physics', teacherId: 'T01' },
+                { period: 'Period 5 (2:00-3:00)', subject: 'P.E.', teacherId: 'T01' },
+            ]
+        }
+    }
+];

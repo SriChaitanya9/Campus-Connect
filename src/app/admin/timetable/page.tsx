@@ -1,4 +1,7 @@
 
+'use client';
+
+import { useState } from 'react';
 import Link from 'next/link';
 import {
   Card,
@@ -6,40 +9,312 @@ import {
   CardHeader,
   CardTitle,
   CardDescription,
+  CardFooter,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Construction } from 'lucide-react';
+import {
+  ArrowLeft,
+  BookCopy,
+  Clock,
+  Edit,
+  PlusCircle,
+  Trash2,
+  Users,
+  History,
+} from 'lucide-react';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  SelectGroup,
+  SelectLabel,
+} from '@/components/ui/select';
+import { Badge } from '@/components/ui/badge';
+import {
+  mockClasses,
+  mockTeachers,
+  mockTimetables,
+} from '@/lib/mock-data';
+import type { Timetable, Period, Teacher, SchoolClass } from '@/lib/types';
+import { EditTimetableDialog } from './edit-timetable-dialog';
+import { useToast } from '@/hooks/use-toast';
+
+const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+const periods = [
+  'Period 1 (9:00-10:00)',
+  'Period 2 (10:00-11:00)',
+  'Period 3 (11:00-12:00)',
+  'Lunch (12:00-1:00)',
+  'Period 4 (1:00-2:00)',
+  'Period 5 (2:00-3:00)',
+];
 
 export default function TimetablePage() {
-  return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="font-headline text-3xl font-bold">Timetable Management</h1>
-        <Button variant="outline" asChild>
-          <Link href="/admin/dashboard">
-            <ArrowLeft className="mr-2" />
-            Back to Dashboard
-          </Link>
-        </Button>
-      </div>
+  const [selectedClass, setSelectedClass] = useState<SchoolClass | null>(null);
+  const [selectedSection, setSelectedSection] = useState<string | null>(null);
+  const [currentTimetable, setCurrentTimetable] = useState<Timetable | null>(
+    null
+  );
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [periodToEdit, setPeriodToEdit] = useState<Period | null>(null);
+  const [dayToEdit, setDayToEdit] = useState<string | null>(null);
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Feature Under Construction</CardTitle>
-          <CardDescription>
-            The timetable management module is currently being developed.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col items-center justify-center space-y-4 p-16 text-center">
-          <Construction className="h-16 w-16 text-primary" />
-          <p className="text-lg font-medium text-muted-foreground">
-            Coming Soon!
-          </p>
-          <p className="max-w-md text-muted-foreground">
-            We are working hard to bring you a comprehensive timetable management system. This feature will allow you to create, view, and manage class and teacher schedules seamlessly.
-          </p>
-        </CardContent>
-      </Card>
-    </div>
+  const { toast } = useToast();
+
+  const handleClassSelect = (className: string) => {
+    const classData = mockClasses.find((c) => c.name === className);
+    setSelectedClass(classData || null);
+    setSelectedSection(null);
+    setCurrentTimetable(null);
+  };
+
+  const handleSectionSelect = (sectionName: string) => {
+    setSelectedSection(sectionName);
+    if (selectedClass) {
+      const timetable = mockTimetables.find(
+        (t) =>
+          t.classId === selectedClass.name.split(' ')[1] &&
+          t.sectionId === sectionName
+      );
+      setCurrentTimetable(timetable || null);
+    }
+  };
+
+  const handleEditPeriod = (day: string, period: Period | null) => {
+    setDayToEdit(day);
+    setPeriodToEdit(period);
+    setIsEditDialogOpen(true);
+  };
+
+  const handleSavePeriod = (day: string, periodString: string, subject: string, teacherId: string) => {
+    if (!selectedClass || !selectedSection) return;
+
+    const classId = selectedClass.name.split(' ')[1];
+    let timetable = mockTimetables.find(t => t.classId === classId && t.sectionId === selectedSection);
+    
+    // Create new timetable if it doesn't exist
+    if (!timetable) {
+        timetable = {
+            id: `TT-${classId}-${selectedSection}`,
+            classId: classId,
+            sectionId: selectedSection,
+            schedule: {},
+        };
+        mockTimetables.push(timetable);
+    }
+
+    if (!timetable.schedule[day]) {
+        timetable.schedule[day] = [];
+    }
+
+    const existingPeriodIndex = timetable.schedule[day].findIndex(p => p.period === periodString);
+    if (existingPeriodIndex > -1) {
+        // Update existing period
+        timetable.schedule[day][existingPeriodIndex] = { ...timetable.schedule[day][existingPeriodIndex], subject, teacherId };
+    } else {
+        // Add new period
+        timetable.schedule[day].push({ period: periodString, subject, teacherId });
+    }
+    
+    // Re-fetch the updated timetable to refresh the UI
+    const updatedTimetable = mockTimetables.find(t => t.id === timetable?.id);
+    setCurrentTimetable(updatedTimetable || null);
+
+    toast({
+        title: "Timetable Updated",
+        description: `Schedule for ${day}, ${periodString} has been saved.`
+    })
+  };
+  
+  const handleDeletePeriod = (day: string, periodString: string) => {
+    if (!currentTimetable) return;
+
+    const daySchedule = currentTimetable.schedule[day];
+    if (daySchedule) {
+        currentTimetable.schedule[day] = daySchedule.filter(p => p.period !== periodString);
+    }
+    
+    setCurrentTimetable({...currentTimetable});
+
+    toast({
+        variant: "destructive",
+        title: "Period Removed",
+        description: `The period has been removed from the schedule for ${day}.`
+    });
+  }
+
+  return (
+    <>
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <h1 className="font-headline text-3xl font-bold">
+            Timetable Management
+          </h1>
+          <Button variant="outline" asChild>
+            <Link href="/admin/dashboard">
+              <ArrowLeft className="mr-2" />
+              Back to Dashboard
+            </Link>
+          </Button>
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Select Class & Section</CardTitle>
+            <CardDescription>
+              Choose a class and section to view or manage its timetable.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex items-center gap-4">
+            <Select onValueChange={handleClassSelect}>
+              <SelectTrigger className="w-[280px]">
+                <SelectValue placeholder="Select a class" />
+              </SelectTrigger>
+              <SelectContent>
+                {mockClasses.map((c) => (
+                  <SelectItem key={c.name} value={c.name}>
+                    {c.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            {selectedClass && (
+              <Select onValueChange={handleSectionSelect} value={selectedSection || ''}>
+                <SelectTrigger className="w-[280px]">
+                  <SelectValue placeholder="Select a section" />
+                </SelectTrigger>
+                <SelectContent>
+                  {selectedClass.sections.map((s) => (
+                    <SelectItem key={s.name} value={s.name}>
+                      Section {s.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          </CardContent>
+        </Card>
+
+        {selectedClass && selectedSection && (
+          <Card>
+            <CardHeader>
+              <div className="flex justify-between items-start">
+                <div>
+                  <CardTitle>
+                    Timetable for {selectedClass.name} - Section {selectedSection}
+                  </CardTitle>
+                  <CardDescription>
+                    Weekly schedule of subjects and teachers.
+                  </CardDescription>
+                </div>
+                <div className="flex items-center gap-2">
+                    <Button variant="outline" disabled>
+                        <History className="mr-2" /> View History
+                    </Button>
+                    <Button onClick={() => handleEditPeriod(daysOfWeek[0], null)}>
+                        <PlusCircle className="mr-2" /> Add/Edit Period
+                    </Button>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="overflow-x-auto rounded-lg border">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="bg-muted/50">
+                      <TableHead className="w-[150px]">
+                        <div className="flex items-center gap-2">
+                          <Clock /> Day / Time
+                        </div>
+                      </TableHead>
+                      {periods.map((p) => (
+                        <TableHead key={p}>{p}</TableHead>
+                      ))}
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {daysOfWeek.map((day) => (
+                      <TableRow key={day}>
+                        <TableCell className="font-semibold">{day}</TableCell>
+                        {periods.map((period) => {
+                          if (period === 'Lunch') {
+                            return (
+                                <TableCell key={period} className="bg-muted/30 text-center font-bold text-muted-foreground">
+                                    LUNCH
+                                </TableCell>
+                            )
+                          }
+                          const periodData = currentTimetable?.schedule[
+                            day
+                          ]?.find((p) => p.period === period);
+                          const teacher = periodData
+                            ? mockTeachers.find(
+                                (t) => t.id === periodData.teacherId
+                              )
+                            : null;
+                          return (
+                            <TableCell key={period}>
+                              {periodData ? (
+                                <Card className="bg-background hover:bg-muted/50 transition-colors group">
+                                  <CardContent className="p-3 space-y-2 relative">
+                                    <div className="flex items-center gap-2 font-semibold">
+                                      <BookCopy className="h-4 w-4 text-primary" />
+                                      {periodData.subject}
+                                    </div>
+                                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                      <Users className="h-4 w-4" />
+                                      {teacher?.name || 'N/A'}
+                                    </div>
+                                    <div className="absolute top-1 right-1 flex opacity-0 group-hover:opacity-100 transition-opacity">
+                                         <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleEditPeriod(day, periodData)}>
+                                            <Edit className="h-3 w-3" />
+                                         </Button>
+                                         <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive" onClick={() => handleDeletePeriod(day, periodData.period)}>
+                                            <Trash2 className="h-3 w-3" />
+                                         </Button>
+                                    </div>
+                                  </CardContent>
+                                </Card>
+                              ) : (
+                                <Button variant="ghost" className="w-full h-full" onClick={() => handleEditPeriod(day, {period, subject: '', teacherId: ''})}>
+                                    <PlusCircle className="text-muted-foreground" />
+                                </Button>
+                              )}
+                            </TableCell>
+                          );
+                        })}
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+      {isEditDialogOpen && selectedClass && selectedSection && (
+        <EditTimetableDialog
+          isOpen={isEditDialogOpen}
+          onOpenChange={setIsEditDialogOpen}
+          onSave={handleSavePeriod}
+          teachers={mockTeachers}
+          periodToEdit={periodToEdit}
+          dayToEdit={dayToEdit}
+          periods={periods.filter(p => p !== 'Lunch')}
+          days={daysOfWeek}
+        />
+      )}
+    </>
   );
 }
