@@ -2,6 +2,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Card,
   CardContent,
@@ -12,7 +13,6 @@ import {
 import { NoticeForm, NoticeFormValues } from './notice-form';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, MoreHorizontal, Trash, Edit, Paperclip } from 'lucide-react';
-import Link from 'next/link';
 import {
   Table,
   TableBody,
@@ -36,6 +36,7 @@ export default function CommunicationPage() {
   const [notices, setNotices] = useState<Notice[]>(defaultNotices);
   const [noticeToEdit, setNoticeToEdit] = useState<Notice | null>(null);
   const { toast } = useToast();
+  const router = useRouter();
 
   const handleFormSubmit = (values: NoticeFormValues) => {
     // If attachment is a File object, get its name. If it's a string, keep it. Otherwise undefined.
@@ -104,11 +105,9 @@ export default function CommunicationPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="font-headline text-3xl font-bold">Broadcast a Notice</h1>
-        <Button variant="outline" asChild>
-          <Link href="/admin/users">
+        <Button variant="outline" onClick={() => router.back()}>
             <ArrowLeft className="mr-2" />
             Back
-          </Link>
         </Button>
       </div>
 

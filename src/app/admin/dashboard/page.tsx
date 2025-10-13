@@ -2,6 +2,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import {
   Card,
   CardContent,
@@ -37,6 +38,10 @@ import {
   Tooltip,
 } from 'recharts';
 import { mockStudents, mockTeachers, mockNotices } from '@/lib/mock-data';
+import { EmergencyBroadcastDialog } from './emergency-broadcast-dialog';
+import { useToast } from '@/hooks/use-toast';
+import type { Notice } from '@/lib/types';
+
 
 const stats = [
   {
@@ -80,122 +85,148 @@ const studentPerformance = [
 ]
 
 export default function AdminDashboardPage() {
+  const [isBroadcastDialogOpen, setIsBroadcastDialogOpen] = useState(false);
+  const [notices, setNotices] = useState<Notice[]>(mockNotices);
+  const { toast } = useToast();
+
+  const handleBroadcastSubmit = (values: { noticeDescription: string }) => {
+    const newNotice: Notice = {
+      id: `N${Date.now()}`,
+      title: 'EMERGENCY: ' + values.noticeDescription.substring(0, 20) + '...',
+      content: values.noticeDescription,
+      author: 'Principal Davis', // Assuming the principal is sending
+      date: new Date().toLocaleDateString('en-CA'),
+    };
+    setNotices(prev => [newNotice, ...prev]);
+    toast({
+      title: 'Emergency Alert Sent!',
+      description: 'Your alert has been broadcast to all users.',
+    });
+  };
+
   return (
-    <div className="space-y-8">
-      <div className="flex items-center justify-between">
-        <h1 className="font-headline text-3xl font-bold">Admin Dashboard</h1>
-        <Button asChild>
-          <Link href="/admin/communication">
+    <>
+      <div className="space-y-8">
+        <div className="flex items-center justify-between">
+          <h1 className="font-headline text-3xl font-bold">Admin Dashboard</h1>
+          <Button onClick={() => setIsBroadcastDialogOpen(true)}>
             <Megaphone className="mr-2" />
             Broadcast Emergency Alert
-          </Link>
-        </Button>
-      </div>
+          </Button>
+        </div>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        {stats.map((stat) => (
-          <Card key={stat.title}>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
-              {stat.icon}
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          {stats.map((stat) => (
+            <Card key={stat.title}>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
+                {stat.icon}
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{stat.value}</div>
+                <p className="text-xs text-muted-foreground">{stat.description}</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        <div className="grid gap-6 lg:grid-cols-5">
+          <Card className="lg:col-span-3">
+            <CardHeader>
+              <CardTitle className="font-headline">Overall Student Performance</CardTitle>
+              <CardDescription>
+                Average performance across different grades.
+              </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stat.value}</div>
-              <p className="text-xs text-muted-foreground">{stat.description}</p>
+              <ResponsiveContainer width="100%" height={300}>
+                <BarChart data={studentPerformance}>
+                  <XAxis
+                    dataKey="name"
+                    stroke="hsl(var(--muted-foreground))"
+                    fontSize={12}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+                  <YAxis
+                    stroke="hsl(var(--muted-foreground))"
+                    fontSize={12}
+                    tickLine={false}
+                    axisLine={false}
+                    tickFormatter={(value) => `${value}%`}
+                  />
+                  <Tooltip
+                    cursor={{ fill: 'hsl(var(--accent))', opacity: 0.1 }}
+                    contentStyle={{
+                      background: 'hsl(var(--background))',
+                      borderColor: 'hsl(var(--border))',
+                    }}
+                  />
+                  <Bar dataKey="performance" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
             </CardContent>
           </Card>
-        ))}
-      </div>
+          <div className="lg:col-span-2 space-y-6">
+              <Card>
+                  <CardHeader>
+                  <CardTitle className="font-headline">Quick Actions</CardTitle>
+                  </CardHeader>
+                  <CardContent className="grid grid-cols-1 gap-4">
+                  {quickLinks.map((link) => (
+                      <Link href={link.href} key={link.title} passHref>
+                      <Button variant="outline" className="w-full justify-start h-12 text-base">
+                          {link.icon}
+                          <span>{link.title}</span>
+                          <ArrowRight className="ml-auto" />
+                      </Button>
+                      </Link>
+                  ))}
+                  </CardContent>
+              </Card>
+          </div>
+        </div>
 
-      <div className="grid gap-6 lg:grid-cols-5">
-        <Card className="lg:col-span-3">
+        <Card>
           <CardHeader>
-            <CardTitle className="font-headline">Overall Student Performance</CardTitle>
-            <CardDescription>
-              Average performance across different grades.
-            </CardDescription>
+            <CardTitle>Recent Announcements</CardTitle>
+            <CardDescription>Latest communications sent to staff and students.</CardDescription>
           </CardHeader>
           <CardContent>
-             <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={studentPerformance}>
-                <XAxis
-                  dataKey="name"
-                  stroke="hsl(var(--muted-foreground))"
-                  fontSize={12}
-                  tickLine={false}
-                  axisLine={false}
-                />
-                <YAxis
-                  stroke="hsl(var(--muted-foreground))"
-                  fontSize={12}
-                  tickLine={false}
-                  axisLine={false}
-                  tickFormatter={(value) => `${value}%`}
-                />
-                <Tooltip
-                  cursor={{ fill: 'hsl(var(--accent))', opacity: 0.1 }}
-                  contentStyle={{
-                    background: 'hsl(var(--background))',
-                    borderColor: 'hsl(var(--border))',
-                  }}
-                />
-                <Bar dataKey="performance" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Title</TableHead>
+                  <TableHead>Author</TableHead>
+                  <TableHead>Date</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {notices.slice(0,3).map((notice) => (
+                  <TableRow key={notice.id}>
+                    <TableCell className="font-medium">{notice.title}</TableCell>
+                    <TableCell>
+                      <Badge variant="outline">{notice.author}</Badge>
+                    </TableCell>
+                    <TableCell>{notice.date}</TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="ghost" size="sm" asChild>
+                        <Link href="/admin/communication">View</Link>
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           </CardContent>
         </Card>
-        <div className="lg:col-span-2 space-y-6">
-            <Card>
-                <CardHeader>
-                <CardTitle className="font-headline">Quick Actions</CardTitle>
-                </CardHeader>
-                <CardContent className="grid grid-cols-1 gap-4">
-                {quickLinks.map((link) => (
-                    <Link href={link.href} key={link.title} passHref>
-                    <Button variant="outline" className="w-full justify-start h-12 text-base">
-                        {link.icon}
-                        <span>{link.title}</span>
-                        <ArrowRight className="ml-auto" />
-                    </Button>
-                    </Link>
-                ))}
-                </CardContent>
-            </Card>
-        </div>
       </div>
-
-       <Card>
-        <CardHeader>
-          <CardTitle>Recent Announcements</CardTitle>
-          <CardDescription>Latest communications sent to staff and students.</CardDescription>
-        </CardHeader>
-        <CardContent>
-           <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Title</TableHead>
-                <TableHead>Author</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {mockNotices.slice(0,3).map((notice) => (
-                <TableRow key={notice.id}>
-                  <TableCell className="font-medium">{notice.title}</TableCell>
-                  <TableCell>
-                    <Badge variant="outline">{notice.author}</Badge>
-                  </TableCell>
-                  <TableCell>{notice.date}</TableCell>
-                  <TableCell className="text-right">
-                    <Button variant="ghost" size="sm">View</Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
-    </div>
+      <EmergencyBroadcastDialog 
+        isOpen={isBroadcastDialogOpen}
+        onOpenChange={setIsBroadcastDialogOpen}
+        onSubmit={handleBroadcastSubmit}
+      />
+    </>
   );
 }
