@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -14,7 +14,6 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
-import { useToast } from '@/hooks/use-toast';
 import { Send } from 'lucide-react';
 
 const formSchema = z.object({
@@ -24,23 +23,31 @@ const formSchema = z.object({
     .max(500, { message: 'Notice must not exceed 500 characters.' }),
 });
 
-export function NoticeForm() {
-  const { toast } = useToast();
+export type NoticeFormValues = z.infer<typeof formSchema>;
 
-  const form = useForm<z.infer<typeof formSchema>>({
+interface NoticeFormProps {
+  onSubmit: (values: NoticeFormValues) => void;
+  initialValues?: NoticeFormValues;
+  onCancel?: () => void;
+}
+
+export function NoticeForm({ onSubmit, initialValues, onCancel }: NoticeFormProps) {
+  const form = useForm<NoticeFormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
+    defaultValues: initialValues || {
       noticeDescription: '',
     },
   });
 
-  function handleSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
-    toast({
-      title: 'Notice Sent!',
-      description: 'Your notice has been broadcast to the relevant users.',
-    });
-    form.reset();
+  useEffect(() => {
+    form.reset(initialValues || { noticeDescription: '' });
+  }, [initialValues, form]);
+
+  function handleSubmit(values: NoticeFormValues) {
+    onSubmit(values);
+    if (!initialValues) { // Only reset if it's a new form, not an edit form
+      form.reset();
+    }
   }
 
   return (
@@ -63,10 +70,13 @@ export function NoticeForm() {
             </FormItem>
           )}
         />
-        <Button type="submit">
-          <Send className="mr-2 h-4 w-4" />
-          Send Notice
-        </Button>
+        <div className="flex gap-2">
+            <Button type="submit">
+              <Send className="mr-2 h-4 w-4" />
+              {onCancel ? 'Save Changes' : 'Send Notice'}
+            </Button>
+            {onCancel && <Button variant="outline" type="button" onClick={onCancel}>Cancel</Button>}
+        </div>
       </form>
     </Form>
   );

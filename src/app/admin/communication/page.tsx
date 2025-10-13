@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import {
   Card,
   CardContent,
@@ -7,12 +8,90 @@ import {
   CardTitle,
   CardDescription,
 } from '@/components/ui/card';
-import { NoticeForm } from './notice-form';
+import { NoticeForm, NoticeFormValues } from './notice-form';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, MoreHorizontal, Trash, Edit } from 'lucide-react';
 import Link from 'next/link';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { useToast } from '@/hooks/use-toast';
+import { mockNotices as defaultNotices } from '@/lib/mock-data';
+import type { Notice } from '@/lib/types';
+import { Badge } from '@/components/ui/badge';
 
 export default function CommunicationPage() {
+  const [notices, setNotices] = useState<Notice[]>(defaultNotices);
+  const [noticeToEdit, setNoticeToEdit] = useState<Notice | null>(null);
+  const { toast } = useToast();
+
+  const handleFormSubmit = (values: NoticeFormValues) => {
+    if (noticeToEdit) {
+      // Edit existing notice
+      const updatedNotices = notices.map((notice) =>
+        notice.id === noticeToEdit.id
+          ? {
+              ...notice,
+              content: values.noticeDescription,
+              // In a real app, author would come from the logged-in user
+              author: notice.author,
+              date: new Date().toLocaleDateString('en-CA'),
+            }
+          : notice
+      );
+      setNotices(updatedNotices);
+      toast({
+        title: 'Notice Updated!',
+        description: 'The notice has been successfully updated.',
+      });
+      setNoticeToEdit(null); // Clear editing state
+    } else {
+      // Add new notice
+      const newNotice: Notice = {
+        id: `N${Date.now()}`,
+        title: values.noticeDescription.substring(0, 30) + '...', // Simple title generation
+        content: values.noticeDescription,
+        author: 'Principal Davis', // Assuming the principal is sending
+        date: new Date().toLocaleDateString('en-CA'),
+      };
+      setNotices([newNotice, ...notices]);
+      toast({
+        title: 'Notice Sent!',
+        description: 'Your notice has been broadcast to the relevant users.',
+      });
+    }
+  };
+
+  const handleEdit = (notice: Notice) => {
+    setNoticeToEdit(notice);
+    // Scroll to top to make the form visible
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleDelete = (noticeId: string) => {
+    setNotices(notices.filter((notice) => notice.id !== noticeId));
+    toast({
+      variant: 'destructive',
+      title: 'Notice Deleted',
+      description: 'The notice has been removed from the history.',
+    });
+  };
+
+  const handleCancelEdit = () => {
+    setNoticeToEdit(null);
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -27,13 +106,73 @@ export default function CommunicationPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Create New Notice</CardTitle>
+          <CardTitle>{noticeToEdit ? 'Edit Notice' : 'Create New Notice'}</CardTitle>
           <CardDescription>
-            Write a general notice to send to students, teachers, or staff.
+            {noticeToEdit 
+              ? 'Modify the notice content below.'
+              : 'Write a general notice to send to students, teachers, or staff.'
+            }
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <NoticeForm />
+          <NoticeForm 
+            key={noticeToEdit?.id || 'new'}
+            onSubmit={handleFormSubmit} 
+            initialValues={noticeToEdit ? { noticeDescription: noticeToEdit.content } : undefined}
+            onCancel={noticeToEdit ? handleCancelEdit : undefined}
+          />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+            <CardTitle>Notice History</CardTitle>
+            <CardDescription>View, edit, or delete previously sent notices.</CardDescription>
+        </CardHeader>
+        <CardContent>
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead className="w-[60%]">Content</TableHead>
+                        <TableHead>Author</TableHead>
+                        <TableHead>Date</TableHead>
+                        <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {notices.map(notice => (
+                        <TableRow key={notice.id}>
+                            <TableCell className="font-medium">{notice.content}</TableCell>
+                            <TableCell><Badge variant="outline">{notice.author}</Badge></TableCell>
+                            <TableCell>{new Date(notice.date).toLocaleDateString()}</TableCell>
+                            <TableCell className="text-right">
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button variant="ghost" size="icon">
+                                            <MoreHorizontal />
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent>
+                                        <DropdownMenuItem onClick={() => handleEdit(notice)}>
+                                            <Edit className="mr-2 h-4 w-4" />
+                                            <span>Edit</span>
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem onClick={() => handleDelete(notice.id)} className="text-destructive">
+                                            <Trash className="mr-2 h-4 w-4" />
+                                            <span>Delete</span>
+                                        </DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                            </TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
+             {notices.length === 0 && (
+                <div className="p-8 text-center text-muted-foreground">
+                    No notices have been sent yet.
+                </div>
+             )}
         </CardContent>
       </Card>
     </div>
