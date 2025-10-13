@@ -12,7 +12,8 @@ import {
   BarChart3,
   Calendar,
   Receipt,
-  CreditCard
+  CreditCard,
+  CalendarClock,
 } from 'lucide-react';
 
 export const studentNavLinks = [
@@ -31,6 +32,7 @@ export const adminNavLinks = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/admin/academics', label: 'Academics', icon: BookOpen },
   { href: '/admin/users', label: 'Users', icon: Users },
+  { href: '/admin/timetable', label: 'Timetable', icon: CalendarClock },
   { href: '/admin/events', label: 'Events', icon: Calendar },
   { href: '/admin/fees', label: 'Fees', icon: Receipt },
   { href: '/admin/communication', label: 'Communication', icon: Megaphone },

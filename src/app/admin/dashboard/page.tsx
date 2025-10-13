@@ -71,7 +71,7 @@ const stats = [
 
 const quickLinks = [
   { title: 'Manage Users', href: '/admin/users', icon: <Users /> },
-  { title: 'Manage Timetable', href: '#', icon: <BookOpen /> },
+  { title: 'Manage Timetable', href: '/admin/timetable', icon: <BookOpen /> },
   { title: 'View Reports', href: '/admin/reports', icon: <BarChart3 /> },
 ];
 
