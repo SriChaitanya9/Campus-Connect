@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import {
   Card,
@@ -36,18 +36,20 @@ const eventTypeColors: Record<EventType, string> = {
 
 export default function EventsPage() {
   const [events, setEvents] = useState<SchoolEvent[]>(defaultEvents);
+  const [upcomingEvents, setUpcomingEvents] = useState<SchoolEvent[]>([]);
   const [isEventDialogOpen, setIsEventDialogOpen] = useState(false);
   const [eventToEdit, setEventToEdit] = useState<SchoolEvent | null>(null);
   const [selectedDateForNewEvent, setSelectedDateForNewEvent] = useState<Date | undefined>();
   const [month, setMonth] = useState<Date>(new Date());
   const { toast } = useToast();
   
-  const upcomingEvents = useMemo(() => {
+  useEffect(() => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    return events
+    const filteredAndSorted = events
       .filter(event => new Date(event.date) >= today)
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    setUpcomingEvents(filteredAndSorted);
   }, [events]);
 
   const handleDayClick = (day: Date, modifiers: { events: SchoolEvent[] }) => {
