@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   Card,
@@ -52,27 +52,23 @@ export default function EventsPage() {
     setUpcomingEvents(filteredAndSorted);
   }, [events]);
 
-  const handleDayClick = (day: Date, modifiers: { events: SchoolEvent[] }) => {
-    if (modifiers.events.length > 0) {
-      // You can implement logic to show event details here if needed
-      console.log(`Clicked on a day with events:`, modifiers.events);
-    } else {
-      // Open dialog to add a new event for the clicked day
-      setEventToEdit(null);
-      setSelectedDateForNewEvent(day);
-      setIsEventDialogOpen(true);
-    }
+  const handleDayClick = (day: Date) => {
+    // Open dialog to add a new event for the clicked day
+    setEventToEdit(null);
+    setSelectedDateForNewEvent(day);
+    setIsEventDialogOpen(true);
   };
 
   const handleEventSubmit = (values: AddEventFormValues) => {
     if (eventToEdit) {
-      const updatedEvents = events.map(e => e.id === eventToEdit.id ? { ...e, ...values } : e);
+      const updatedEvents = events.map(e => e.id === eventToEdit.id ? { ...e, ...values, date: new Date(values.date).toISOString().split('T')[0] } : e);
       setEvents(updatedEvents);
       toast({ title: "Event Updated", description: `"${values.title}" has been updated.` });
     } else {
       const newEvent: SchoolEvent = {
         id: `EVT${Date.now()}`,
         ...values,
+        date: new Date(values.date).toISOString().split('T')[0]
       };
       setEvents(prev => [...prev, newEvent]);
       toast({ title: "Event Added", description: `"${values.title}" has been added to the calendar.` });
@@ -91,26 +87,23 @@ export default function EventsPage() {
     toast({ variant: 'destructive', title: "Event Deleted", description: "The event has been removed from the calendar." });
   }
 
-  const eventsByDate = useMemo(() => {
-    const map = new Map<string, SchoolEvent[]>();
-    events.forEach(event => {
-        const dateKey = format(parseISO(event.date), 'yyyy-MM-dd');
-        if (!map.has(dateKey)) {
-            map.set(dateKey, []);
-        }
-        map.get(dateKey)!.push(event);
-    });
-    return map;
-  }, [events]);
+  const eventsByDate = events.reduce((acc, event) => {
+    const dateKey = format(parseISO(event.date), 'yyyy-MM-dd');
+    if (!acc[dateKey]) {
+      acc[dateKey] = [];
+    }
+    acc[dateKey].push(event);
+    return acc;
+    }, {} as Record<string, SchoolEvent[]>);
+
   
   const calendarModifiers = {
-    events: Array.from(eventsByDate.keys()).map(dateStr => new Date(dateStr + 'T00:00:00'))
+    events: Object.keys(eventsByDate).map(dateStr => new Date(dateStr + 'T00:00:00'))
   };
 
   const calendarModifierStyles = {
     events: {
       fontWeight: 'bold',
-      border: `2px solid hsl(var(--primary))`,
     },
   };
 
@@ -144,7 +137,7 @@ export default function EventsPage() {
               mode="single"
               selected={new Date()}
               onSelect={() => {}}
-              onDayClick={(day, modifiers) => handleDayClick(day, { events: eventsByDate.get(format(day, 'yyyy-MM-dd')) || [] })}
+              onDayClick={handleDayClick}
               month={month}
               onMonthChange={setMonth}
               className="w-full"
@@ -153,14 +146,14 @@ export default function EventsPage() {
               components={{
                 DayContent: ({ date }) => {
                   const dateKey = format(date, 'yyyy-MM-dd');
-                  const dayEvents = eventsByDate.get(dateKey);
+                  const dayEvents = eventsByDate[dateKey];
                   return (
                     <div className="relative h-full w-full">
                       <time>{format(date, 'd')}</time>
                       {dayEvents && (
                         <div className="absolute bottom-1 left-1/2 -translate-x-1/2 flex gap-1">
-                          {dayEvents.slice(0, 2).map(event => (
-                            <div key={event.id} className={cn("h-1.5 w-1.5 rounded-full", eventTypeColors[event.type].replace('bg-', 'bg-').split(' ')[0])} />
+                          {dayEvents.slice(0, 3).map(event => (
+                            <div key={event.id} className={cn("h-1.5 w-1.5 rounded-full", eventTypeColors[event.type].replace('bg-','').split(' ')[0])} />
                           ))}
                         </div>
                       )}
@@ -214,3 +207,5 @@ export default function EventsPage() {
     </>
   );
 }
+
+    
