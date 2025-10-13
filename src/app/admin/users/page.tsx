@@ -18,7 +18,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, PlusCircle, Search, FileDown, Megaphone } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, Search, FileDown, Megaphone, ArrowLeft } from 'lucide-react';
 import { mockTeachers as defaultTeachers, mockAdmins as defaultAdmins, mockStaff as defaultStaff } from '@/lib/mock-data';
 import Image from 'next/image';
 import {
@@ -292,6 +292,12 @@ export default function ManageUsersPage() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <h1 className="font-headline text-3xl font-bold">User Management</h1>
+           <Button variant="outline" asChild>
+              <Link href="/admin/dashboard">
+                <ArrowLeft className="mr-2" />
+                Back to Dashboard
+              </Link>
+          </Button>
         </div>
 
         <Tabs defaultValue="students">
