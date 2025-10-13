@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { Suspense, useEffect, useState } from 'react';
@@ -47,7 +46,7 @@ function ReceiptContent() {
                 </CardHeader>
                 <CardContent className="space-y-6">
                     <Separator />
-                    <div className="space-y-4">
+                    <div className="space-y-2">
                         <h3 className="font-semibold">Billed To</h3>
                          <Table>
                             <TableBody>
