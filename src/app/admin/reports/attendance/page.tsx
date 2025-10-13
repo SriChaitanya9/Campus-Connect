@@ -18,6 +18,12 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, FileDown, Calendar as CalendarIcon, ArrowRight, ArrowUpDown, RotateCcw } from 'lucide-react';
 import { mockClasses, mockStudents, getStudentAttendanceForMonth } from '@/lib/mock-data';
@@ -26,6 +32,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { format, isSameDay } from 'date-fns';
 import { DailyAttendance, Student, AttendanceStatus } from '@/lib/types';
 import { Progress } from '@/components/ui/progress';
+import { useToast } from '@/hooks/use-toast';
 
 type SectionSummary = {
   className: string;
@@ -45,6 +52,7 @@ export default function AttendanceReportPage() {
   const [attendanceSummary, setAttendanceSummary] = useState<SectionSummary[]>([]);
   const [sortKey, setSortKey] = useState<SortKey>('className');
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
+  const { toast } = useToast();
 
   useEffect(() => {
     if (!date) return;
@@ -122,6 +130,14 @@ export default function AttendanceReportPage() {
     setSortDirection('asc');
   };
 
+  const handleExport = (format: 'csv' | 'pdf') => {
+    toast({
+      title: `Exporting as ${format.toUpperCase()}`,
+      description: `A ${format.toUpperCase()} file with the attendance summary is being generated.`,
+    });
+    console.log(`Exporting as ${format}:`, sortedSummary);
+  };
+
   const SortableHeader = ({ sortKey: key, children }: { sortKey: SortKey, children: React.ReactNode }) => (
     <TableHead>
       <Button variant="ghost" onClick={() => handleSort(key)} className="px-0">
@@ -170,10 +186,18 @@ export default function AttendanceReportPage() {
                 <RotateCcw className="mr-2" />
                 Reset
               </Button>
-              <Button variant="outline">
-                <FileDown className="mr-2" />
-                Export Summary
-              </Button>
+               <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline">
+                    <FileDown className="mr-2" />
+                    Export Summary
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuItem onClick={() => handleExport('csv')}>Export as CSV</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleExport('pdf')}>Export as PDF</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
 
