@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -83,9 +84,11 @@ export default function AdminDashboardPage() {
     <div className="space-y-8">
       <div className="flex items-center justify-between">
         <h1 className="font-headline text-3xl font-bold">Admin Dashboard</h1>
-        <Button>
-          <Megaphone className="mr-2" />
-          Broadcast Emergency Alert
+        <Button asChild>
+          <Link href="/admin/communication">
+            <Megaphone className="mr-2" />
+            Broadcast Emergency Alert
+          </Link>
         </Button>
       </div>
 
