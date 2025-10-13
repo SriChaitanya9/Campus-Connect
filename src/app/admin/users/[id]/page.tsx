@@ -304,12 +304,6 @@ export default function StudentProfilePage() {
                         )}
 
                     </CardContent>
-                    <CardFooter className="print:hidden">
-                        <Button variant="outline" className="w-full" onClick={() => setIsHistoryDialogOpen(true)}>
-                            <History className="mr-2" />
-                            View Full Payment History
-                        </Button>
-                    </CardFooter>
                 </Card>
 
                  <Card className="bg-background/50">
@@ -351,7 +345,11 @@ export default function StudentProfilePage() {
                             <p className="text-center text-sm text-muted-foreground pt-4">No payments recorded yet.</p>
                         )}
                     </CardContent>
-                    <CardFooter className="print:hidden">
+                    <CardFooter className="flex-col gap-4 print:hidden">
+                         <Button variant="outline" className="w-full" onClick={() => setIsHistoryDialogOpen(true)} disabled={!feeRecord || feeRecord.paymentHistory.length === 0}>
+                            <History className="mr-2" />
+                            View Full Payment History
+                        </Button>
                          <Button className="w-full" onClick={() => window.print()}>
                             <Printer className="mr-2" />
                             Print Overall Statement
