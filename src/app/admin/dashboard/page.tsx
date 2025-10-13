@@ -38,7 +38,7 @@ import {
   Tooltip,
 } from 'recharts';
 import { mockStudents, mockTeachers, mockNotices } from '@/lib/mock-data';
-import { EmergencyBroadcastDialog } from './emergency-broadcast-dialog';
+import { SendNoticeDialog, SendNoticeFormValues } from './send-notice-dialog';
 import { useToast } from '@/hooks/use-toast';
 import type { Notice } from '@/lib/types';
 
@@ -85,22 +85,28 @@ const studentPerformance = [
 ]
 
 export default function AdminDashboardPage() {
-  const [isBroadcastDialogOpen, setIsBroadcastDialogOpen] = useState(false);
+  const [isNoticeDialogOpen, setIsNoticeDialogOpen] = useState(false);
   const [notices, setNotices] = useState<Notice[]>(mockNotices);
   const { toast } = useToast();
 
-  const handleBroadcastSubmit = (values: { noticeDescription: string }) => {
+  const handleNoticeSubmit = (values: SendNoticeFormValues) => {
     const newNotice: Notice = {
       id: `N${Date.now()}`,
-      title: 'EMERGENCY: ' + values.noticeDescription.substring(0, 20) + '...',
+      title: 'Notice: ' + values.noticeDescription.substring(0, 20) + '...',
       content: values.noticeDescription,
       author: 'Principal Davis', // Assuming the principal is sending
       date: new Date().toLocaleDateString('en-CA'),
     };
     setNotices(prev => [newNotice, ...prev]);
+
+    const recipients = Object.entries(values.recipients)
+      .filter(([, checked]) => checked)
+      .map(([key]) => key)
+      .join(', ');
+
     toast({
-      title: 'Emergency Alert Sent!',
-      description: 'Your alert has been broadcast to all users.',
+      title: 'Notice Sent!',
+      description: `Your notice has been sent to: ${recipients}.`,
     });
   };
 
@@ -109,9 +115,9 @@ export default function AdminDashboardPage() {
       <div className="space-y-8">
         <div className="flex items-center justify-between">
           <h1 className="font-headline text-3xl font-bold">Admin Dashboard</h1>
-          <Button onClick={() => setIsBroadcastDialogOpen(true)}>
+          <Button onClick={() => setIsNoticeDialogOpen(true)}>
             <Megaphone className="mr-2" />
-            Broadcast Emergency Alert
+            Send Notice
           </Button>
         </div>
 
@@ -222,10 +228,10 @@ export default function AdminDashboardPage() {
           </CardContent>
         </Card>
       </div>
-      <EmergencyBroadcastDialog 
-        isOpen={isBroadcastDialogOpen}
-        onOpenChange={setIsBroadcastDialogOpen}
-        onSubmit={handleBroadcastSubmit}
+      <SendNoticeDialog 
+        isOpen={isNoticeDialogOpen}
+        onOpenChange={setIsNoticeDialogOpen}
+        onSubmit={handleNoticeSubmit}
       />
     </>
   );
