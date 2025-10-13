@@ -10,7 +10,6 @@ import {
   BarChart3,
   Receipt,
   CreditCard,
-  ClipboardCheck,
 } from 'lucide-react';
 
 const adminNavLinks = [
@@ -18,7 +17,6 @@ const adminNavLinks = [
   { href: '/admin/academics', label: 'Academics', icon: Book },
   { href: '/admin/users', label: 'Users', icon: Users },
   { href: '/admin/fees', label: 'Fees', icon: Receipt },
-  { href: '/admin/attendance', label: 'Attendance', icon: ClipboardCheck },
   { href: '/admin/communication', label: 'Communication', icon: Megaphone },
   { href: '/admin/reports', label: 'Reports', icon: BarChart3 },
   { href: '/admin/archive', label: 'Archive', icon: Archive },

@@ -8,14 +8,14 @@ import {
   CardDescription,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, BookCopy, CalendarClock, School2, ArrowLeft } from 'lucide-react';
+import { ArrowRight, BookCopy, CalendarClock, School2, ArrowLeft, ClipboardCheck } from 'lucide-react';
 
 const academicFeatures = [
   {
     title: 'Manage Classes',
     description: 'Organize classes, sections, and student allocations.',
     icon: <School2 className="h-8 w-8 text-primary" />,
-    href: '#',
+    href: '/admin/users',
   },
   {
     title: 'Manage Subjects',
@@ -28,6 +28,12 @@ const academicFeatures = [
     description: 'Create and publish examination timetables.',
     icon: <CalendarClock className="h-8 w-8 text-primary" />,
     href: '#',
+  },
+  {
+    title: 'Attendance Management',
+    description: 'Monitor and manage student attendance.',
+    icon: <ClipboardCheck className="h-8 w-8 text-primary" />,
+    href: '/admin/attendance',
   },
 ];
 
@@ -58,9 +64,11 @@ export default function AcademicsPage() {
               {feature.icon}
             </CardHeader>
             <CardContent>
-              <Button>
-                <span>Go to {feature.title.split(' ')[1]}</span>
-                <ArrowRight className="ml-2" />
+              <Button asChild>
+                <Link href={feature.href}>
+                  <span>Go to {feature.title.split(' ')[1]}</span>
+                  <ArrowRight className="ml-2" />
+                </Link>
               </Button>
             </CardContent>
           </Card>
