@@ -1,8 +1,9 @@
 
+
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
-import { mockTeachers } from '@/lib/mock-data';
+import { mockTeachers, mockPasswordResetRequests } from '@/lib/mock-data';
 import {
   Card,
   CardContent,
@@ -14,8 +15,10 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
-import { Printer, ArrowLeft, Camera, Briefcase, GraduationCap, CalendarDays, IndianRupee, Hash } from 'lucide-react';
+import { Printer, ArrowLeft, Camera, Briefcase, GraduationCap, CalendarDays, IndianRupee, Hash, KeyRound } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import { useToast } from '@/hooks/use-toast';
+
 
 const DetailItem = ({ label, value, icon }: { label: string; value?: string | number | null; icon: React.ReactNode }) => (
   <div className="flex items-start gap-3">
@@ -30,6 +33,7 @@ const DetailItem = ({ label, value, icon }: { label: string; value?: string | nu
 export default function TeacherProfilePage() {
   const { id } = useParams();
   const router = useRouter();
+  const { toast } = useToast();
   
   const [teacher, setTeacher] = useState(() => mockTeachers.find((t) => t.id === id));
 
@@ -60,6 +64,29 @@ export default function TeacherProfilePage() {
         mockTeachers[teacherIndex] = updatedTeacher;
     }
   };
+  
+  const handleResetPassword = () => {
+    if (!teacher) return;
+
+    // Simulate resolving the request
+    const requestIndex = mockPasswordResetRequests.findIndex(r => r.userId === teacher.id && r.status !== 'Resolved');
+    if (requestIndex !== -1) {
+        mockPasswordResetRequests[requestIndex].status = 'Resolved';
+        console.log(`ADMIN ACTION: Password reset for ${teacher.name} processed and resolved. Request ID: ${mockPasswordResetRequests[requestIndex].id}. Logged for security.`);
+        toast({
+            title: 'Password Reset Resolved',
+            description: `The password reset request for ${teacher.name} has been marked as resolved. A notification link would be sent to the user.`,
+        });
+    } else {
+        // Handle case where admin resets password without a formal request
+        console.log(`ADMIN ACTION: Manual password reset for ${teacher.name}. Logged for security.`);
+        toast({
+            title: 'Password Reset Link Sent',
+            description: `A password reset link has been sent to ${teacher.name}.`,
+        });
+    }
+  };
+
 
   return (
     <div className="space-y-6">
@@ -70,9 +97,9 @@ export default function TeacherProfilePage() {
                 <ArrowLeft className="mr-2" />
                 Back
             </Button>
-            <Button onClick={() => window.print()}>
-                <Printer className="mr-2" />
-                Print Profile
+            <Button onClick={handleResetPassword}>
+              <KeyRound className="mr-2" />
+              Reset Password
             </Button>
         </div>
       </div>

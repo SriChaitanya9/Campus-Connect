@@ -96,7 +96,7 @@ export type FeeRecord = {
     studentId: string;
     totalFees: number;
     totalPaid: number;
-    totalBalance: number;
+totalBalance: number;
     feeBreakdown: FeeHead[];
     status: 'Paid' | 'Pending' | 'Overdue';
     dueDate: string;
@@ -169,10 +169,11 @@ export type SendNoticeFormValues = {
   attachment?: File | string;
 };
 
-export type ReportedIssue = {
+export type PasswordResetRequest = {
   id: string;
-  title: string;
-  reporter: 'Student' | 'Teacher';
+  userId: string;
+  userName: string;
+  userRole: 'Student' | 'Teacher';
   date: string;
-  status: 'New' | 'In Progress' | 'Resolved';
+  status: 'Pending' | 'Viewed' | 'Resolved';
 };

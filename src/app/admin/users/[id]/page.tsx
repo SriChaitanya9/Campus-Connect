@@ -1,8 +1,9 @@
 
+
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
-import { mockStudents as defaultStudents, getFeeRecordForStudent } from '@/lib/mock-data';
+import { mockStudents as defaultStudents, getFeeRecordForStudent, mockPasswordResetRequests } from '@/lib/mock-data';
 import {
   Card,
   CardContent,
@@ -15,7 +16,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
-import { Printer, ArrowLeft, Camera, Wallet, Bus, BedDouble, IndianRupee, History } from 'lucide-react';
+import { Printer, ArrowLeft, Camera, Wallet, Bus, BedDouble, IndianRupee, History, KeyRound } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import type { Student, FeeRecord } from '@/lib/types';
@@ -158,6 +159,29 @@ export default function StudentProfilePage() {
     handleSaveFeeChanges(updatedFeesForSave);
   };
   
+  const handleResetPassword = () => {
+    if (!student) return;
+
+    // Simulate resolving the request
+    const requestIndex = mockPasswordResetRequests.findIndex(r => r.userId === student.id && r.status !== 'Resolved');
+    if (requestIndex !== -1) {
+        mockPasswordResetRequests[requestIndex].status = 'Resolved';
+        console.log(`ADMIN ACTION: Password reset for ${student.name} processed and resolved. Request ID: ${mockPasswordResetRequests[requestIndex].id}. Logged for security.`);
+        toast({
+            title: 'Password Reset Resolved',
+            description: `The password reset request for ${student.name} has been marked as resolved. A notification link would be sent to the user.`,
+        });
+    } else {
+        // Handle case where admin resets password without a formal request
+        console.log(`ADMIN ACTION: Manual password reset for ${student.name}. Logged for security.`);
+        toast({
+            title: 'Password Reset Link Sent',
+            description: `A password reset link has been sent to ${student.name}.`,
+        });
+    }
+  };
+
+  
 
   const handlePaymentReverted = () => {
       if (!student) return;
@@ -186,9 +210,9 @@ export default function StudentProfilePage() {
                 <ArrowLeft className="mr-2" />
                 Back
             </Button>
-            <Button onClick={() => window.print()}>
-                <Printer className="mr-2" />
-                Print Profile
+            <Button onClick={handleResetPassword}>
+                <KeyRound className="mr-2" />
+                Reset Password
             </Button>
         </div>
       </div>
@@ -378,5 +402,3 @@ export default function StudentProfilePage() {
     </>
   );
 }
-
-    

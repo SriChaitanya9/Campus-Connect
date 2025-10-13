@@ -1,6 +1,6 @@
 
 
-import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord, Staff, FeeRecord, Payment, FeeHead, DailyAttendance, AttendanceStatus, SchoolEvent, ReportedIssue } from './types';
+import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord, Staff, FeeRecord, Payment, FeeHead, DailyAttendance, AttendanceStatus, SchoolEvent, PasswordResetRequest } from './types';
 import { eachDayOfInterval, format, getDaysInMonth, isSunday, isWeekend } from 'date-fns';
 
 
@@ -267,11 +267,13 @@ export let mockClasses = [
   { name: 'Class 10', sections: [{name: 'A', inchargeId: 'T01'}, {name: 'B', inchargeId: 'T01'}, {name: 'C', inchargeId: 'T01'}] },
 ];
 
-export const mockIssues: ReportedIssue[] = [
-    { id: 'I01', title: 'Broken faucet in boys washroom', reporter: 'Student', date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), status: 'New' },
-    { id: 'I02', title: 'Projector not working in 10-B', reporter: 'Teacher', date: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(), status: 'In Progress' },
-    { id: 'I03', title: 'Request for library books', reporter: 'Student', date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(), status: 'Resolved' },
+export let mockPasswordResetRequests: PasswordResetRequest[] = [
+    { id: 'PRR01', userId: 'S003', userName: 'Charlie Brown', userRole: 'Student', date: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(), status: 'Pending' },
+    { id: 'PRR02', userId: 'T02', userName: 'Ms. Emily Clark', userRole: 'Teacher', date: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(), status: 'Pending' },
+    { id: 'PRR03', userId: 'S002', userName: 'Bob Williams', userRole: 'Student', date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), status: 'Viewed' },
+    { id: 'PRR04', userId: 'S004', userName: 'Diana Miller', userRole: 'Student', date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(), status: 'Resolved' },
 ];
+
 
 export function getFeeRecordForStudent(student: Student): FeeRecord {
     const feeBreakdown: FeeHead[] = [];
