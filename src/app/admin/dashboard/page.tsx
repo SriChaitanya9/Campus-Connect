@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import Link from 'next/link';
@@ -50,12 +51,14 @@ const stats = [
     value: mockStudents.length,
     icon: <Users className="h-6 w-6 text-primary" />,
     description: 'Currently enrolled',
+    href: '/admin/users'
   },
   {
     title: 'Total Teachers',
     value: mockTeachers.length,
     icon: <Users className="h-6 w-6 text-primary" />,
     description: 'On staff',
+    href: '/admin/users'
   },
   {
     title: "Today's Attendance",
@@ -127,18 +130,30 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {stats.map((stat) => (
-            <Card key={stat.title}>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
-                {stat.icon}
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{stat.value}</div>
-                <p className="text-xs text-muted-foreground">{stat.description}</p>
-              </CardContent>
-            </Card>
-          ))}
+          {stats.map((stat) => {
+            const cardContent = (
+              <Card className="h-full transition-colors hover:bg-muted/50">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
+                  {stat.icon}
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{stat.value}</div>
+                  <p className="text-xs text-muted-foreground">{stat.description}</p>
+                </CardContent>
+              </Card>
+            );
+
+            if (stat.href) {
+              return (
+                <Link href={stat.href} key={stat.title}>
+                  {cardContent}
+                </Link>
+              );
+            }
+
+            return <div key={stat.title}>{cardContent}</div>;
+          })}
         </div>
 
         <div className="grid gap-6 lg:grid-cols-5">
