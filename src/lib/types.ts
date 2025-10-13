@@ -1,5 +1,6 @@
 
 
+
 export type Student = {
   id: string;
   rollNumber: string;
@@ -62,11 +63,11 @@ export type Admin = {
   name: string;
   avatar: string;
   email: string;
-  role: 'Administrator' | 'Accountant';
+  role: string;
 };
 
 export type Role = {
-  name: 'Administrator' | 'Accountant';
+  name: string;
   permissions: string[]; // Array of href strings
 };
 

@@ -42,6 +42,7 @@ import { PromoteTeacherDialog } from './promote-teacher-dialog';
 import { AddStaffDialog, AddStaffFormValues } from './add-staff-dialog';
 import { ManageRoleDialog } from './manage-role-dialog';
 import { adminNavLinks } from '@/lib/nav-links';
+import { AddRoleDialog, AddRoleFormValues } from './add-role-dialog';
 
 // Simulate a logged-in user. In a real app, this would come from an auth context.
 const MOCK_LOGGED_IN_USER_EMAIL = 'principal.davis@example.com';
@@ -66,6 +67,7 @@ export default function ManageUsersPage() {
   const [teacherToPromote, setTeacherToPromote] = useState<Teacher | null>(null);
   const [isRoleDialogOpen, setIsRoleDialogOpen] = useState(false);
   const [roleToManage, setRoleToManage] = useState<Role | null>(null);
+  const [isAddRoleDialogOpen, setIsAddRoleDialogOpen] = useState(false);
 
   const isMasterAdmin = MOCK_LOGGED_IN_USER_EMAIL === MASTER_ADMIN_EMAIL;
 
@@ -310,7 +312,28 @@ export default function ManageUsersPage() {
       description: `Permissions for ${roleName} have been updated.`
     });
     setIsRoleDialogOpen(false);
-  }
+  };
+
+  const handleAddRoleSubmit = (data: AddRoleFormValues) => {
+    if (roles.some(r => r.name.toLowerCase() === data.name.toLowerCase())) {
+        toast({
+            variant: 'destructive',
+            title: 'Role Exists',
+            description: `A role named "${data.name}" already exists.`,
+        });
+        return;
+    }
+    const newRole: Role = {
+        name: data.name,
+        permissions: [], // Start with no permissions
+    };
+    setRoles(prev => [...prev, newRole]);
+    defaultRoles.push(newRole);
+    toast({
+        title: 'Role Created',
+        description: `The "${data.name}" role has been created. You can now manage its permissions.`,
+    });
+  };
 
 
   return (
@@ -704,8 +727,18 @@ export default function ManageUsersPage() {
           <TabsContent value="roles">
             <Card>
               <CardHeader>
-                <CardTitle>Roles &amp; Permissions</CardTitle>
-                <CardDescription>Define roles and manage which sections of the application they can access. Changes are applied upon the user's next login.</CardDescription>
+                <div className="flex items-center justify-between">
+                    <div>
+                        <CardTitle>Roles &amp; Permissions</CardTitle>
+                        <CardDescription>Define roles and manage which sections of the application they can access. Changes are applied upon the user's next login.</CardDescription>
+                    </div>
+                    {isMasterAdmin && (
+                        <Button onClick={() => setIsAddRoleDialogOpen(true)}>
+                            <PlusCircle className="mr-2" />
+                            Add New Role
+                        </Button>
+                    )}
+                </div>
               </CardHeader>
               <CardContent>
                 <Table>
@@ -780,6 +813,11 @@ export default function ManageUsersPage() {
           onSave={handleSaveRolePermissions}
         />
       )}
+      <AddRoleDialog
+        isOpen={isAddRoleDialogOpen}
+        onOpenChange={setIsAddRoleDialogOpen}
+        onSubmit={handleAddRoleSubmit}
+      />
     </>
   );
 }
