@@ -160,6 +160,53 @@ export function SendNoticeDialog({ isOpen, onOpenChange, onSubmit }: SendNoticeD
                       {...field}
                     />
                   </FormControl>
+                  <div className="flex flex-wrap items-center gap-4 pt-2">
+                    <FormField
+                        control={form.control}
+                        name="attachment"
+                        render={({ field: { onChange, value, ...rest } }) => (
+                            <FormItem>
+                                <FormControl>
+                                    <Button asChild variant="outline" type="button" className="cursor-pointer">
+                                        <label htmlFor="file-upload-dialog">
+                                            <FileUp className="mr-2 h-4 w-4" />
+                                            Attach File (Optional)
+                                            <Input 
+                                                id="file-upload-dialog" 
+                                                type="file" 
+                                                className="sr-only"
+                                                onChange={(e) => {
+                                                    const file = e.target.files ? e.target.files[0] : null;
+                                                    onChange(file);
+                                                }}
+                                                ref={fileInputRef}
+                                                {...rest}
+                                            />
+                                        </label>
+                                    </Button>
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+
+                    {fileName && (
+                        <Badge variant="secondary" className="flex items-center gap-2">
+                            <Paperclip className="h-3 w-3" />
+                            <span className="truncate max-w-[200px]">{fileName}</span>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="h-5 w-5 text-muted-foreground hover:bg-transparent hover:text-foreground"
+                                onClick={handleRemoveAttachment}
+                            >
+                                <XCircle className="h-4 w-4" />
+                                <span className="sr-only">Remove attachment</span>
+                            </Button>
+                        </Badge>
+                    )}
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
@@ -204,58 +251,6 @@ export function SendNoticeDialog({ isOpen, onOpenChange, onSubmit }: SendNoticeD
                     </FormItem>
                 )}
              />
-
-              <div className="space-y-2">
-                <FormLabel>Attachment (Optional)</FormLabel>
-                <div className="flex flex-wrap items-center gap-4">
-                  <FormField
-                      control={form.control}
-                      name="attachment"
-                      render={({ field: { onChange, value, ...rest } }) => (
-                          <FormItem>
-                              <FormControl>
-                                  <Button asChild variant="outline" type="button" className="cursor-pointer">
-                                      <label htmlFor="file-upload-dialog">
-                                          <FileUp className="mr-2 h-4 w-4" />
-                                          Attach File
-                                          <Input 
-                                              id="file-upload-dialog" 
-                                              type="file" 
-                                              className="sr-only"
-                                              onChange={(e) => {
-                                                  const file = e.target.files ? e.target.files[0] : null;
-                                                  onChange(file);
-                                              }}
-                                              ref={fileInputRef}
-                                              {...rest}
-                                          />
-                                      </label>
-                                  </Button>
-                              </FormControl>
-                              <FormMessage />
-                          </FormItem>
-                      )}
-                  />
-
-                  {fileName && (
-                      <Badge variant="secondary" className="flex items-center gap-2">
-                          <Paperclip className="h-3 w-3" />
-                          <span className="truncate max-w-[200px]">{fileName}</span>
-                          <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              className="h-5 w-5 text-muted-foreground hover:bg-transparent hover:text-foreground"
-                              onClick={handleRemoveAttachment}
-                          >
-                              <XCircle className="h-4 w-4" />
-                              <span className="sr-only">Remove attachment</span>
-                          </Button>
-                      </Badge>
-                  )}
-                </div>
-            </div>
-
 
             <DialogFooter className="gap-2 sm:gap-0 pt-4">
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
