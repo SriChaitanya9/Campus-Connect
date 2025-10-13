@@ -138,14 +138,30 @@ export default function TimetablePage() {
   
   const handleDeletePeriod = (day: string, periodString: string) => {
     if (!currentTimetable) return;
-
-    const daySchedule = currentTimetable.schedule[day];
-    if (daySchedule) {
-        currentTimetable.schedule[day] = daySchedule.filter(p => p.period !== periodString);
-    }
+  
+    // Create a deep copy of the schedule to avoid direct mutation
+    const newSchedule = JSON.parse(JSON.stringify(currentTimetable.schedule));
     
-    setCurrentTimetable({...currentTimetable});
-
+    if (newSchedule[day]) {
+      // Filter out the period to be deleted
+      newSchedule[day] = newSchedule[day].filter((p: Period) => p.period !== periodString);
+    }
+  
+    // Create a new timetable object with the updated schedule
+    const newTimetable = {
+      ...currentTimetable,
+      schedule: newSchedule,
+    };
+  
+    // Update the mock master list
+    const timetableIndex = mockTimetables.findIndex(t => t.id === currentTimetable.id);
+    if (timetableIndex !== -1) {
+      mockTimetables[timetableIndex] = newTimetable;
+    }
+  
+    // Set the new state
+    setCurrentTimetable(newTimetable);
+  
     toast({
         variant: "destructive",
         title: "Period Removed",
