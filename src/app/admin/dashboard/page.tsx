@@ -72,7 +72,6 @@ const stats = [
 
 const quickLinks = [
   { title: 'Manage Timetable', href: '#', icon: <BookOpen /> },
-  { title: 'Send Announcement', href: '/admin/communication', icon: <Megaphone /> },
   { title: 'View Reports', href: '/admin/reports', icon: <BarChart3 /> },
 ];
 
