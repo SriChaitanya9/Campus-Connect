@@ -29,6 +29,7 @@ import { mockStudents, getStudentAttendanceForMonth } from '@/lib/mock-data';
 import type { DailyAttendance, AttendanceStatus } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 const attendanceStatusMap: Record<AttendanceStatus, { color: string; label: string }> = {
   Present: { color: 'bg-green-500/80 text-white', label: 'Present' },
@@ -37,7 +38,7 @@ const attendanceStatusMap: Record<AttendanceStatus, { color: string; label: stri
   Holiday: { color: 'bg-gray-500/50 text-white', label: 'Holiday' },
 };
 
-const attendanceCycle: AttendanceStatus[] = ['Present', 'Absent', 'Leave', 'Holiday'];
+const attendanceOptions: AttendanceStatus[] = ['Present', 'Absent', 'Leave', 'Holiday'];
 
 export default function StudentAttendanceDetailPage() {
   const params = useParams();
@@ -48,6 +49,7 @@ export default function StudentAttendanceDetailPage() {
   const [student] = useState(() => mockStudents.find(s => s.id === studentId));
   const [currentMonth, setCurrentMonth] = useState(startOfMonth(new Date()));
   const [attendanceData, setAttendanceData] = useState<DailyAttendance[]>([]);
+  const [openPopoverDate, setOpenPopoverDate] = useState<Date | null>(null);
 
   useMemo(() => {
     if (student) {
@@ -63,19 +65,19 @@ export default function StudentAttendanceDetailPage() {
 
   const firstDayOfMonth = getDay(startOfMonth(currentMonth));
 
-  const handleStatusChange = (dateToUpdate: Date) => {
+  const handleStatusChange = (dateToUpdate: Date, newStatus: AttendanceStatus) => {
     const dateString = format(dateToUpdate, 'yyyy-MM-dd');
     
     setAttendanceData(prevData => {
         const newData = [...prevData];
         const dayIndex = newData.findIndex(d => d.date === dateString);
-        if (dayIndex === -1) return prevData;
-
-        const currentStatus = newData[dayIndex].status;
-        const nextIndex = (attendanceCycle.indexOf(currentStatus) + 1) % attendanceCycle.length;
-        const newStatus = attendanceCycle[nextIndex];
         
-        newData[dayIndex] = { ...newData[dayIndex], status: newStatus };
+        if (dayIndex !== -1) {
+            newData[dayIndex] = { ...newData[dayIndex], status: newStatus };
+        } else {
+            // This case might happen if the mock data didn't generate an entry for a day
+            newData.push({ date: dateString, status: newStatus });
+        }
 
         toast({
           title: `Attendance Updated for ${student?.name}`,
@@ -84,6 +86,7 @@ export default function StudentAttendanceDetailPage() {
 
         return newData;
     });
+    setOpenPopoverDate(null); // Close popover after selection
   };
 
   if (!student) {
@@ -125,7 +128,7 @@ export default function StudentAttendanceDetailPage() {
                 ))}
             </div>
           </div>
-          <CardDescription>Click on a date to cycle through attendance statuses.</CardDescription>
+          <CardDescription>Click on a date to change its attendance status.</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-7 gap-1">
@@ -143,21 +146,38 @@ export default function StudentAttendanceDetailPage() {
               const statusInfo = attendanceStatusMap[status];
 
               return (
-                <button
-                  key={day.toString()}
-                  onClick={() => handleStatusChange(day)}
-                  className={cn(
-                    'relative h-24 rounded-md border p-2 text-left transition-colors hover:bg-accent/50 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
-                    !isSameMonth(day, currentMonth) && 'text-muted-foreground/50',
-                    isToday(day) && 'border-primary',
-                    statusInfo.color
-                  )}
-                >
-                  <time dateTime={format(day, 'yyyy-MM-dd')} className="font-semibold">
-                    {format(day, 'd')}
-                  </time>
-                  <p className="mt-1 text-xs">{statusInfo.label}</p>
-                </button>
+                <Popover key={day.toString()} open={openPopoverDate ? isSameDay(openPopoverDate, day) : false} onOpenChange={(isOpen) => setOpenPopoverDate(isOpen ? day : null)}>
+                    <PopoverTrigger asChild>
+                         <button
+                            className={cn(
+                                'relative h-24 rounded-md border p-2 text-left transition-colors hover:bg-accent/50 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
+                                !isSameMonth(day, currentMonth) && 'text-muted-foreground/50',
+                                isToday(day) && 'border-primary',
+                                statusInfo.color
+                            )}
+                            >
+                            <time dateTime={format(day, 'yyyy-MM-dd')} className="font-semibold">
+                                {format(day, 'd')}
+                            </time>
+                            <p className="mt-1 text-xs">{statusInfo.label}</p>
+                        </button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-1">
+                        <div className="flex flex-col gap-1">
+                            {attendanceOptions.map(option => (
+                                <Button
+                                    key={option}
+                                    variant="ghost"
+                                    size="sm"
+                                    className="justify-start"
+                                    onClick={() => handleStatusChange(day, option)}
+                                >
+                                    <Badge className={cn("mr-2", attendanceStatusMap[option].color)}>{attendanceStatusMap[option].label}</Badge>
+                                </Button>
+                            ))}
+                        </div>
+                    </PopoverContent>
+                </Popover>
               );
             })}
           </div>
@@ -166,4 +186,3 @@ export default function StudentAttendanceDetailPage() {
     </div>
   );
 }
-
