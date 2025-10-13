@@ -21,6 +21,7 @@ import {
   Megaphone,
   BookOpen,
   Paperclip,
+  ShieldAlert,
 } from 'lucide-react';
 import {
   Table,
@@ -31,18 +32,10 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import {
-  Bar,
-  BarChart,
-  ResponsiveContainer,
-  XAxis,
-  YAxis,
-  Tooltip,
-} from 'recharts';
-import { mockStudents, mockTeachers, mockNotices, mockEvents } from '@/lib/mock-data';
+import { mockStudents, mockTeachers, mockNotices, mockEvents, mockIssues } from '@/lib/mock-data';
 import { SendNoticeDialog } from './send-notice-dialog';
 import { useToast } from '@/hooks/use-toast';
-import type { Notice, SendNoticeFormValues } from '@/lib/types';
+import type { Notice, SendNoticeFormValues, ReportedIssue } from '@/lib/types';
 
 
 const stats = [
@@ -81,17 +74,10 @@ const quickLinks = [
   { title: 'View Reports', href: '/admin/reports', icon: <BarChart3 /> },
 ];
 
-const studentPerformance = [
-    { name: 'Grade 6', performance: 82 },
-    { name: 'Grade 7', performance: 88 },
-    { name: 'Grade 8', performance: 76 },
-    { name: 'Grade 9', performance: 91 },
-    { name: 'Grade 10', performance: 85 },
-]
-
 export default function AdminDashboardPage() {
   const [isNoticeDialogOpen, setIsNoticeDialogOpen] = useState(false);
   const [notices, setNotices] = useState<Notice[]>(mockNotices);
+  const [issues, setIssues] = useState<ReportedIssue[]>(mockIssues);
   const { toast } = useToast();
 
   const handleNoticeSubmit = (values: SendNoticeFormValues) => {
@@ -119,6 +105,13 @@ export default function AdminDashboardPage() {
       description: `Your notice has been sent to: ${recipients}.`,
     });
   };
+
+  const statusColors: Record<ReportedIssue['status'], string> = {
+    'New': 'bg-blue-500/80',
+    'In Progress': 'bg-yellow-500/80',
+    'Resolved': 'bg-green-500/80'
+  };
+
 
   return (
     <>
@@ -158,61 +151,54 @@ export default function AdminDashboardPage() {
           })}
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-5">
-          <Card className="lg:col-span-3">
-            <CardHeader>
-              <CardTitle className="font-headline">Overall Student Performance</CardTitle>
-              <CardDescription>
-                Average performance across different grades.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={studentPerformance}>
-                  <XAxis
-                    dataKey="name"
-                    stroke="hsl(var(--muted-foreground))"
-                    fontSize={12}
-                    tickLine={false}
-                    axisLine={false}
-                  />
-                  <YAxis
-                    stroke="hsl(var(--muted-foreground))"
-                    fontSize={12}
-                    tickLine={false}
-                    axisLine={false}
-                    tickFormatter={(value) => `${value}%`}
-                  />
-                  <Tooltip
-                    cursor={{ fill: 'hsl(var(--accent))', opacity: 0.1 }}
-                    contentStyle={{
-                      background: 'hsl(var(--background))',
-                      borderColor: 'hsl(var(--border))',
-                    }}
-                  />
-                  <Bar dataKey="performance" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-          <div className="lg:col-span-2 space-y-6">
-              <Card>
-                  <CardHeader>
-                  <CardTitle className="font-headline">Quick Actions</CardTitle>
-                  </CardHeader>
-                  <CardContent className="grid grid-cols-1 gap-4">
-                  {quickLinks.map((link) => (
-                      <Link href={link.href} key={link.title} passHref>
-                      <Button variant="outline" className="w-full justify-start h-12 text-base">
-                          {link.icon}
-                          <span>{link.title}</span>
-                          <ArrowRight className="ml-auto" />
-                      </Button>
-                      </Link>
-                  ))}
-                  </CardContent>
-              </Card>
-          </div>
+        <div className="grid gap-6 lg:grid-cols-2">
+            <Card>
+                <CardHeader>
+                <CardTitle className="font-headline">Quick Actions</CardTitle>
+                </CardHeader>
+                <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {quickLinks.map((link) => (
+                    <Link href={link.href} key={link.title} passHref>
+                    <Button variant="outline" className="w-full justify-start h-12 text-base">
+                        {link.icon}
+                        <span>{link.title}</span>
+                        <ArrowRight className="ml-auto" />
+                    </Button>
+                    </Link>
+                ))}
+                </CardContent>
+            </Card>
+
+           <Card>
+              <CardHeader>
+                <div className="flex items-start justify-between">
+                    <div>
+                        <CardTitle className="font-headline flex items-center gap-2">
+                            <ShieldAlert className="text-primary" />
+                            Issue Tracker
+                        </CardTitle>
+                        <CardDescription>Recent issues reported by students and teachers.</CardDescription>
+                    </div>
+                    <Button variant="outline" size="sm">View All</Button>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {issues.slice(0, 3).map((issue) => (
+                  <div key={issue.id} className="flex items-center justify-between rounded-lg border p-3">
+                    <div>
+                      <p className="font-medium">{issue.title}</p>
+                      <p className="text-sm text-muted-foreground">
+                        Reported by {issue.reporter} on {new Date(issue.date).toLocaleDateString()}
+                      </p>
+                    </div>
+                    <Badge className={statusColors[issue.status]}>{issue.status}</Badge>
+                  </div>
+                ))}
+                {issues.length === 0 && (
+                    <div className="text-center p-4 text-muted-foreground">No open issues.</div>
+                )}
+              </CardContent>
+            </Card>
         </div>
 
         <Card>

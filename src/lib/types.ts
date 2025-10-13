@@ -1,4 +1,5 @@
 
+
 export type Student = {
   id: string;
   rollNumber: string;
@@ -166,4 +167,12 @@ export type SendNoticeFormValues = {
       staff: boolean;
   };
   attachment?: File | string;
+};
+
+export type ReportedIssue = {
+  id: string;
+  title: string;
+  reporter: 'Student' | 'Teacher';
+  date: string;
+  status: 'New' | 'In Progress' | 'Resolved';
 };

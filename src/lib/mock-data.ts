@@ -1,5 +1,6 @@
 
-import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord, Staff, FeeRecord, Payment, FeeHead, DailyAttendance, AttendanceStatus, SchoolEvent } from './types';
+
+import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord, Staff, FeeRecord, Payment, FeeHead, DailyAttendance, AttendanceStatus, SchoolEvent, ReportedIssue } from './types';
 import { eachDayOfInterval, format, getDaysInMonth, isSunday, isWeekend } from 'date-fns';
 
 
@@ -264,6 +265,12 @@ export let mockClasses = [
   { name: 'Class 8', sections: [{name: 'A', inchargeId: 'T02'}] },
   { name: 'Class 9', sections: [{name: 'A', inchargeId: 'T02'}, {name: 'B', inchargeId: 'T02'}] },
   { name: 'Class 10', sections: [{name: 'A', inchargeId: 'T01'}, {name: 'B', inchargeId: 'T01'}, {name: 'C', inchargeId: 'T01'}] },
+];
+
+export const mockIssues: ReportedIssue[] = [
+    { id: 'I01', title: 'Broken faucet in boys washroom', reporter: 'Student', date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), status: 'New' },
+    { id: 'I02', title: 'Projector not working in 10-B', reporter: 'Teacher', date: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(), status: 'In Progress' },
+    { id: 'I03', title: 'Request for library books', reporter: 'Student', date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(), status: 'Resolved' },
 ];
 
 export function getFeeRecordForStudent(student: Student): FeeRecord {
