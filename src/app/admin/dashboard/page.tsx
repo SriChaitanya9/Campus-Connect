@@ -3,7 +3,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Card,
   CardContent,
@@ -78,7 +78,12 @@ export default function AdminDashboardPage() {
   const [isNoticeDialogOpen, setIsNoticeDialogOpen] = useState(false);
   const [notices, setNotices] = useState<Notice[]>(mockNotices);
   const [issues, setIssues] = useState<ReportedIssue[]>(mockIssues);
+  const [clientLoaded, setClientLoaded] = useState(false);
   const { toast } = useToast();
+  
+  useEffect(() => {
+    setClientLoaded(true);
+  }, []);
 
   const handleNoticeSubmit = (values: SendNoticeFormValues) => {
     const attachmentName = values.attachment instanceof File 
@@ -188,7 +193,7 @@ export default function AdminDashboardPage() {
                     <div>
                       <p className="font-medium">{issue.title}</p>
                       <p className="text-sm text-muted-foreground">
-                        Reported by {issue.reporter} on {new Date(issue.date).toLocaleDateString()}
+                        Reported by {issue.reporter} on {clientLoaded ? new Date(issue.date).toLocaleDateString() : '...'}
                       </p>
                     </div>
                     <Badge className={statusColors[issue.status]}>{issue.status}</Badge>
