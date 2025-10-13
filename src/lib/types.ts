@@ -147,3 +147,23 @@ export type DailyAttendance = {
     date: string; // YYYY-MM-DD
     status: AttendanceStatus;
 }
+
+export type EventType = 'Holiday' | 'Exam' | 'Activity' | 'Other';
+
+export type SchoolEvent = {
+  id: string;
+  title: string;
+  date: string; // YYYY-MM-DD
+  type: EventType;
+};
+
+export type SendNoticeFormValues = {
+  noticeDescription: string;
+  recipients: {
+      all: boolean;
+      students: boolean;
+      teachers: boolean;
+      staff: boolean;
+  };
+  attachment?: File | string;
+};

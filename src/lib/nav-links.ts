@@ -10,6 +10,7 @@ import {
   School,
   Users,
   BarChart3,
+  Calendar,
 } from 'lucide-react';
 
 export const studentNavLinks = [

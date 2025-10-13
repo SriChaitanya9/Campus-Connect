@@ -39,7 +39,7 @@ import {
   YAxis,
   Tooltip,
 } from 'recharts';
-import { mockStudents, mockTeachers, mockNotices } from '@/lib/mock-data';
+import { mockStudents, mockTeachers, mockNotices, mockEvents } from '@/lib/mock-data';
 import { SendNoticeDialog } from './send-notice-dialog';
 import { useToast } from '@/hooks/use-toast';
 import type { Notice, SendNoticeFormValues } from '@/lib/types';
@@ -69,9 +69,10 @@ const stats = [
   },
   {
     title: 'Upcoming Events',
-    value: 3,
+    value: mockEvents.filter(e => new Date(e.date) > new Date()).length,
     icon: <CalendarPlus className="h-6 w-6 text-yellow-500" />,
     description: 'In the next 30 days',
+    href: '/admin/events'
   },
 ];
 
