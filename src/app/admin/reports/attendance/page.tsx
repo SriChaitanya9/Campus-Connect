@@ -25,7 +25,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, FileDown, Calendar as CalendarIcon, Filter } from 'lucide-react';
+import { ArrowLeft, FileDown, Calendar as CalendarIcon, Edit } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -124,6 +124,7 @@ export default function AttendanceReportPage() {
                 <TableHead>Class</TableHead>
                 <TableHead>Attendance (%)</TableHead>
                 <TableHead>Status</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -136,6 +137,14 @@ export default function AttendanceReportPage() {
                     <Badge variant={student.status === 'Good' ? 'default' : 'destructive'} className={student.status === 'Good' ? 'bg-green-600' : ''}>
                       {student.status}
                     </Badge>
+                  </TableCell>
+                   <TableCell className="text-right">
+                    <Button variant="outline" size="sm" asChild>
+                      <Link href={`/admin/reports/attendance/${student.id}`}>
+                        <Edit className="mr-2 h-4 w-4" />
+                        Edit
+                      </Link>
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}

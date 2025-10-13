@@ -139,3 +139,10 @@ export type Quiz = {
 };
 
 export type UserRole = 'student' | 'teacher' | 'admin';
+
+export type AttendanceStatus = 'Present' | 'Absent' | 'Holiday' | 'Leave';
+
+export type DailyAttendance = {
+    date: string; // YYYY-MM-DD
+    status: AttendanceStatus;
+}

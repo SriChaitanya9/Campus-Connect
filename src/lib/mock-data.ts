@@ -1,5 +1,7 @@
 
-import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord, Staff, FeeRecord, Payment, FeeHead } from './types';
+import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord, Staff, FeeRecord, Payment, FeeHead, DailyAttendance, AttendanceStatus } from './types';
+import { eachDayOfInterval, format, getDaysInMonth, isSunday, isWeekend } from 'date-fns';
+
 
 export let mockStudents: Student[] = [
   { 
@@ -329,4 +331,48 @@ export function getFeeRecordForStudent(student: Student): FeeRecord {
 
 export function generateFeeRecords(students: Student[]): FeeRecord[] {
     return students.map(getFeeRecordForStudent);
+}
+
+
+// --- ATTENDANCE MOCK DATA ---
+
+// This will store our generated attendance data so we don't regenerate it on every call.
+const studentAttendanceCache = new Map<string, DailyAttendance[]>();
+
+export function getStudentAttendanceForMonth(studentId: string, month: Date): DailyAttendance[] {
+  const cacheKey = `${studentId}-${format(month, 'yyyy-MM')}`;
+  if (studentAttendanceCache.has(cacheKey)) {
+    return studentAttendanceCache.get(cacheKey)!;
+  }
+
+  const daysInMonth = eachDayOfInterval({
+    start: new Date(month.getFullYear(), month.getMonth(), 1),
+    end: new Date(month.getFullYear(), month.getMonth(), getDaysInMonth(month)),
+  });
+
+  const attendance: DailyAttendance[] = daysInMonth.map(day => {
+    let status: AttendanceStatus;
+    
+    // Simple pseudo-random logic based on student ID and date
+    const dayOfMonth = day.getDate();
+    const studentIdNum = parseInt(studentId.replace(/\D/g, ''), 10);
+
+    if (isSunday(day)) {
+      status = 'Holiday';
+    } else if ((dayOfMonth + studentIdNum) % 15 === 0) { // Randomly absent
+      status = 'Absent';
+    } else if ((dayOfMonth + studentIdNum) % 20 === 0) { // Randomly on leave
+      status = 'Leave';
+    } else {
+      status = 'Present';
+    }
+    
+    return {
+      date: format(day, 'yyyy-MM-dd'),
+      status: status,
+    };
+  });
+  
+  studentAttendanceCache.set(cacheKey, attendance);
+  return attendance;
 }
