@@ -44,12 +44,12 @@ function SectionAttendanceDetailContent() {
 
     const [studentsWithAttendance, setStudentsWithAttendance] = useState<StudentWithAttendance[]>([]);
 
-    const initialStudentsWithAttendance = useMemo(() => {
+    useEffect(() => {
         const sectionStudents = mockStudents.filter(student => 
             student.class === classId && student.section === sectionId
         );
 
-        return sectionStudents.map(student => {
+        const initialStudentsWithAttendance = sectionStudents.map(student => {
             const monthAttendance = getStudentAttendanceForMonth(student.id, selectedDate);
             const dayAttendance = monthAttendance.find(att => isSameDay(new Date(att.date), selectedDate));
             
@@ -58,11 +58,8 @@ function SectionAttendanceDetailContent() {
                 attendanceStatus: dayAttendance?.status || 'Holiday',
             };
         });
-    }, [selectedDate, classId, sectionId]);
-
-    useEffect(() => {
         setStudentsWithAttendance(initialStudentsWithAttendance);
-    }, [initialStudentsWithAttendance]);
+    }, [selectedDate, classId, sectionId]);
   
     const statusColors: Record<AttendanceStatus, string> = {
         'Present': 'bg-green-600',
@@ -75,11 +72,12 @@ function SectionAttendanceDetailContent() {
             return prev.map(student => {
                 if (student.id === studentId) {
                     const newStatus = student.attendanceStatus === 'Present' ? 'Absent' : 'Present';
-                    // Here you would typically update your backend. For now, we just toast.
+                    
                      toast({
                         title: `Attendance Updated for ${student.name}`,
                         description: `Marked as ${newStatus} for ${format(selectedDate, 'PPP')}.`,
                     });
+                    
                     return {...student, attendanceStatus: newStatus};
                 }
                 return student;
