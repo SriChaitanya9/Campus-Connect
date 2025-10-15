@@ -21,13 +21,13 @@ const feeFeatures = [
     title: 'Outstanding Dues',
     description: 'View and manage all pending fee payments.',
     icon: <PieChart className="h-8 w-8 text-primary" />,
-    href: '#',
+    href: '/admin/fees/reminders', // Updated to point to reminders page which covers this
   },
   {
     title: 'Send Reminders',
     description: 'Notify parents and students about upcoming due dates.',
     icon: <BellRing className="h-8 w-8 text-primary" />,
-    href: '#',
+    href: '/admin/fees/reminders',
   },
 ];
 
