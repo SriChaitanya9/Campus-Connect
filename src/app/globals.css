@@ -85,21 +85,23 @@
 @media print {
   body {
     background: none;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   
   .print\:hidden {
-    display: none;
+    display: none !important;
   }
   
   .print\:shadow-none {
-    box-shadow: none;
+    box-shadow: none !important;
   }
 
   .print\:border-none {
-    border: none;
+    border: none !important;
   }
   
-  header, [data-sidebar="sidebar"], [data-sidebar="trigger"], [data-sidebar="rail"] {
+  header[class*="sticky"], [data-sidebar] {
     display: none !important;
   }
 
@@ -109,3 +111,5 @@
     border: none !important;
   }
 }
+
+    

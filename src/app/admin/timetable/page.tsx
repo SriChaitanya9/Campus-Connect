@@ -45,6 +45,7 @@ import {
 import type { Timetable, Period, Teacher, SchoolClass } from '@/lib/types';
 import { EditTimetableDialog } from './edit-timetable-dialog';
 import { useToast } from '@/hooks/use-toast';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 // This array is used for the table headers
@@ -191,7 +192,7 @@ export default function TimetablePage() {
 
   return (
     <>
-      <div className="space-y-6 print:space-y-2">
+      <div className="space-y-6">
         <div className="flex items-center justify-between print:hidden">
           <h1 className="font-headline text-3xl font-bold">
             Timetable Management
@@ -255,9 +256,18 @@ export default function TimetablePage() {
                   </CardDescription>
                 </div>
                 <div className="flex items-center gap-2 print:hidden">
-                    <Button variant="outline" disabled>
-                        <History className="mr-2" /> View History
-                    </Button>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <span tabIndex={0}>
+                          <Button variant="outline" disabled>
+                              <History className="mr-2" /> View History
+                          </Button>
+                        </span>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Feature coming soon</p>
+                      </TooltipContent>
+                    </Tooltip>
                     <Button onClick={() => window.print()}>
                         <Printer className="mr-2" /> Print Timetable
                     </Button>
@@ -357,3 +367,5 @@ export default function TimetablePage() {
     </>
   );
 }
+
+    
