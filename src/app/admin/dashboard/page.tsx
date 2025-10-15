@@ -22,6 +22,7 @@ import {
   BookOpen,
   Paperclip,
   ShieldAlert,
+  PlusCircle,
 } from 'lucide-react';
 import {
   Table,
@@ -160,8 +161,12 @@ export default function AdminDashboardPage() {
 
         <div className="grid gap-6 lg:grid-cols-2">
             <Card>
-                <CardHeader>
-                <CardTitle className="font-headline">Quick Actions</CardTitle>
+                <CardHeader className="flex flex-row items-center justify-between">
+                  <CardTitle className="font-headline">Quick Actions</CardTitle>
+                  <Button variant="ghost" size="icon">
+                    <PlusCircle className="h-5 w-5" />
+                    <span className="sr-only">Add Quick Action</span>
+                  </Button>
                 </CardHeader>
                 <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
                 {quickLinks.map((link) => (
