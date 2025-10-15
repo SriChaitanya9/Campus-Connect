@@ -19,12 +19,14 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { BellRing, ArrowLeft, Send } from 'lucide-react';
+import { BellRing, ArrowLeft, Send, Calendar as CalendarIcon, X } from 'lucide-react';
 import { mockStudents, getFeeRecordForStudent } from '@/lib/mock-data';
 import { Badge } from '@/components/ui/badge';
 import type { Student, FeeRecord } from '@/lib/types';
-import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { format, isBefore, isEqual } from 'date-fns';
 
 const getFeeStatus = (record: Omit<FeeRecord, 'status'>): FeeRecord['status'] => {
   if (record.totalBalance <= 0) {
@@ -48,17 +50,26 @@ type StudentWithFees = {
 
 export default function FeeRemindersPage() {
   const { toast } = useToast();
+  const [filterDate, setFilterDate] = useState<Date | undefined>(undefined);
   
   const studentsWithOutstandingFees = useMemo((): StudentWithFees[] => {
-    return mockStudents
+    let outstanding = mockStudents
       .map(student => {
         const feeRecord = getFeeRecordForStudent(student);
         const status = getFeeStatus(feeRecord);
         return { student, feeRecord: {...feeRecord, status} };
       })
-      .filter(({ feeRecord }) => feeRecord.totalBalance > 0)
-      .sort((a, b) => a.feeRecord.dueDate.localeCompare(b.feeRecord.dueDate));
-  }, []);
+      .filter(({ feeRecord }) => feeRecord.totalBalance > 0);
+
+    if (filterDate) {
+        outstanding = outstanding.filter(({ feeRecord }) => {
+            const dueDate = new Date(feeRecord.dueDate + 'T00:00:00');
+            return isBefore(dueDate, filterDate) || isEqual(dueDate, filterDate);
+        });
+    }
+
+    return outstanding.sort((a, b) => a.feeRecord.dueDate.localeCompare(b.feeRecord.dueDate));
+  }, [filterDate]);
 
   const handleSendReminder = (student: Student) => {
     toast({
@@ -67,12 +78,12 @@ export default function FeeRemindersPage() {
     });
   };
 
-  const handleSendAllReminders = () => {
+  const handleSendAllFilteredReminders = () => {
     if (studentsWithOutstandingFees.length === 0) {
         toast({
             variant: 'destructive',
             title: 'No Reminders to Send',
-            description: 'All students have cleared their dues.',
+            description: 'No students match the current filter.',
         });
         return;
     }
@@ -84,6 +95,10 @@ export default function FeeRemindersPage() {
       description: `Fee reminders have been sent to ${studentsWithOutstandingFees.length} students.`,
     });
   };
+  
+  const handleClearFilter = () => {
+    setFilterDate(undefined);
+  }
 
   return (
     <div className="space-y-6">
@@ -102,17 +117,38 @@ export default function FeeRemindersPage() {
       
       <Card>
         <CardHeader>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <CardTitle>Students with Outstanding Fees</CardTitle>
                     <CardDescription>
-                        A total of {studentsWithOutstandingFees.length} students have pending or overdue payments.
+                        A total of {studentsWithOutstandingFees.length} students match the current filter.
                     </CardDescription>
                 </div>
-                <Button onClick={handleSendAllReminders} disabled={studentsWithOutstandingFees.length === 0}>
-                    <Send className="mr-2" />
-                    Send Reminder to All
-                </Button>
+                 <div className="flex flex-wrap items-center gap-2">
+                    <Popover>
+                        <PopoverTrigger asChild>
+                            <Button variant="outline" className="w-[280px] justify-start text-left font-normal">
+                            <CalendarIcon className="mr-2 h-4 w-4" />
+                            {filterDate ? `Due on or before ${format(filterDate, 'PPP')}` : <span>Filter by due date</span>}
+                            </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0">
+                            <Calendar mode="single" selected={filterDate} onSelect={setFilterDate} initialFocus />
+                        </PopoverContent>
+                    </Popover>
+
+                    {filterDate && (
+                        <Button variant="ghost" size="icon" onClick={handleClearFilter}>
+                            <X className="h-4 w-4" />
+                            <span className="sr-only">Clear filter</span>
+                        </Button>
+                    )}
+
+                    <Button onClick={handleSendAllFilteredReminders} disabled={studentsWithOutstandingFees.length === 0}>
+                        <Send className="mr-2" />
+                        Send Reminder to Filtered
+                    </Button>
+                </div>
             </div>
         </CardHeader>
         <CardContent>
@@ -155,7 +191,10 @@ export default function FeeRemindersPage() {
           </Table>
           {studentsWithOutstandingFees.length === 0 && (
             <div className="p-8 text-center text-muted-foreground">
-              No outstanding dues. All payments are up to date!
+              {filterDate 
+                ? 'No students found for the selected due date.'
+                : 'No outstanding dues. All payments are up to date!'
+              }
             </div>
           )}
         </CardContent>
