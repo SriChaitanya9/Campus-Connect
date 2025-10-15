@@ -58,7 +58,7 @@ const getFeeStatus = (record: Omit<FeeRecord, 'status'>, today: Date): FeeStatus
 
 
 export default function FeeCollectionPage() {
-  const [students, setStudents] = useState<Student[]>(defaultStudents);
+  const [students] = useState<Student[]>(defaultStudents);
   const [feeRecords, setFeeRecords] = useState<FeeRecord[]>([]);
   
   const [searchQuery, setSearchQuery] = useState('');
@@ -171,47 +171,42 @@ export default function FeeCollectionPage() {
   }
 
   const handlePaymentRecorded = (studentId: string, payment: Payment) => {
-     setStudents(prevStudents => {
-        const studentIndex = prevStudents.findIndex(s => s.id === studentId);
-        if (studentIndex === -1) return prevStudents;
+     setFeeRecords(prevFeeRecords => {
+        const today = new Date();
+        today.setHours(0,0,0,0);
+        return prevFeeRecords.map(record => {
+            if (record.studentId === studentId) {
+                const newPaymentHistory = [...record.paymentHistory, payment];
+                
+                const newBreakdown = record.feeBreakdown.map(head => {
+                    if (head.name === payment.for) {
+                      const newPaid = head.paid + payment.amount;
+                      return { ...head, paid: newPaid, balance: head.total - newPaid };
+                    }
+                    return head;
+                  });
+                
+                const newTotalPaid = newBreakdown.reduce((acc, head) => acc + head.paid, 0);
+                const newTotalBalance = record.totalFees - newTotalPaid;
 
-        const student = prevStudents[studentIndex];
-        const record = getFeeRecord(studentId);
-        if (!record) return prevStudents;
+                const newRecord = {
+                    ...record,
+                    feeBreakdown: newBreakdown,
+                    totalPaid: newTotalPaid,
+                    totalBalance: newTotalBalance,
+                    paymentHistory: newPaymentHistory,
+                };
+                
+                // Update the master mock data
+                const masterStudent = defaultStudents.find(s => s.id === studentId);
+                if (masterStudent) {
+                    masterStudent.payments = newPaymentHistory;
+                }
 
-        const newPaymentHistory = [...record.paymentHistory, payment];
-        
-        // This logic should ideally be in mock-data but since we need to update state, we do it here
-        const newBreakdown = record.feeBreakdown.map(head => {
-            if (head.name === payment.for) {
-              const newPaid = head.paid + payment.amount;
-              return { ...head, paid: newPaid, balance: head.total - newPaid };
+                return { ...newRecord, status: getFeeStatus(newRecord, today) };
             }
-            return head;
-          });
-        
-        const newTotalPaid = newBreakdown.reduce((acc, head) => acc + head.paid, 0);
-        const newTotalBalance = record.totalFees - newTotalPaid;
-
-        const newRecord = {
-            ...record,
-            feeBreakdown: newBreakdown,
-            totalPaid: newTotalPaid,
-            totalBalance: newTotalBalance,
-            paymentHistory: newPaymentHistory
-        };
-
-        // We don't directly update the student object but we need to re-generate fee records
-        // by updating the `students` state which triggers the useEffect.
-        // For mock data, we find the "master" record and update it's payments.
-        const masterStudent = defaultStudents.find(s => s.id === studentId);
-        if (masterStudent) {
-            masterStudent.payments = newPaymentHistory;
-        }
-
-        // Just re-trigger the fee record generation
-        setStudents(prev => [...prev]);
-        return prevStudents;
+            return record;
+        });
     });
   };
   
@@ -225,21 +220,19 @@ export default function FeeCollectionPage() {
     }
     
     // Re-trigger fee record generation
-    setStudents(prev => [...prev]);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const records = generateFeeRecords(students);
+    const updatedFeeRecords = records.map(r => ({ ...r, status: getFeeStatus(r, today) }));
+    setFeeRecords(updatedFeeRecords);
 
     // Manually close and update the history dialog if it's open
     if (selectedStudent?.student.id === studentId) {
-        const updatedRecords = generateFeeRecords(defaultStudents);
-        const newRecord = updatedRecords.find(r => r.studentId === studentId);
+        const newRecord = updatedFeeRecords.find(r => r.studentId === studentId);
         if (newRecord) {
-            const today = new Date();
-            today.setHours(0,0,0,0);
             setSelectedStudent({
                 student: selectedStudent.student,
-                feeRecord: {
-                    ...newRecord,
-                    status: getFeeStatus(newRecord, today)
-                }
+                feeRecord: newRecord
             })
         }
     }
