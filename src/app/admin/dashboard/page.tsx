@@ -3,7 +3,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   Card,
   CardContent,
@@ -12,6 +12,12 @@ import {
   CardDescription,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import {
   ArrowRight,
   Users,
@@ -79,12 +85,15 @@ const initialQuickLinks = [
 ];
 
 const allPossibleLinks = [
-    ...initialQuickLinks,
     { title: 'Academics', href: '/admin/academics', icon: <BookOpen /> },
+    { title: 'Manage Users', href: '/admin/users', icon: <Users /> },
+    { title: 'Manage Timetable', href: '/admin/timetable', icon: <BookOpen /> },
     { title: 'Events', href: '/admin/events', icon: <Calendar /> },
     { title: 'Fees', href: '/admin/fees', icon: <Receipt /> },
     { title: 'Communication', href: '/admin/communication', icon: <Megaphone /> },
+    { title: 'View Reports', href: '/admin/reports', icon: <BarChart3 /> },
 ];
+
 
 export default function AdminDashboardPage() {
   const [isNoticeDialogOpen, setIsNoticeDialogOpen] = useState(false);
@@ -131,20 +140,17 @@ export default function AdminDashboardPage() {
     'Resolved': 'bg-green-500/80'
   };
   
-  const handleAddQuickLink = () => {
-    const nextLink = allPossibleLinks.find(p => !quickLinks.some(q => q.href === p.href));
-    if (nextLink) {
-        setQuickLinks(prev => [...prev, nextLink]);
-        toast({
-            title: "Quick Action Added",
-            description: `"${nextLink.title}" was added to your quick actions.`
-        })
-    } else {
-        toast({
-            title: "No More Actions",
-            description: "All available quick actions have been added."
-        })
-    }
+  const addableLinks = useMemo(() => {
+    const existingHrefs = new Set(quickLinks.map(link => link.href));
+    return allPossibleLinks.filter(link => !existingHrefs.has(link.href));
+  }, [quickLinks]);
+
+  const handleAddQuickLink = (linkToAdd: { title: string; href: string; icon: JSX.Element; }) => {
+    setQuickLinks(prev => [...prev, linkToAdd]);
+    toast({
+      title: "Quick Action Added",
+      description: `"${linkToAdd.title}" was added to your quick actions.`
+    });
   };
 
 
@@ -190,10 +196,26 @@ export default function AdminDashboardPage() {
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
                   <CardTitle className="font-headline">Quick Actions</CardTitle>
-                  <Button variant="ghost" size="icon" onClick={handleAddQuickLink}>
-                    <PlusCircle className="h-5 w-5" />
-                    <span className="sr-only">Add Quick Action</span>
-                  </Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon">
+                        <PlusCircle className="h-5 w-5" />
+                        <span className="sr-only">Add Quick Action</span>
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                      {addableLinks.length > 0 ? (
+                        addableLinks.map(link => (
+                          <DropdownMenuItem key={link.href} onClick={() => handleAddQuickLink(link)}>
+                            {link.icon}
+                            <span className="ml-2">{link.title}</span>
+                          </DropdownMenuItem>
+                        ))
+                      ) : (
+                        <DropdownMenuItem disabled>No more actions to add</DropdownMenuItem>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </CardHeader>
                 <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {quickLinks.map((link) => (
