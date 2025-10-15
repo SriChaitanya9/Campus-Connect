@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import {
   Card,
@@ -9,7 +9,6 @@ import {
   CardHeader,
   CardTitle,
   CardDescription,
-  CardFooter,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
@@ -36,10 +35,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  SelectGroup,
-  SelectLabel,
 } from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
 import {
   mockClasses,
   mockTeachers,
@@ -50,7 +46,17 @@ import { EditTimetableDialog } from './edit-timetable-dialog';
 import { useToast } from '@/hooks/use-toast';
 
 const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+// We only need the names now, as times are editable
 const periods = [
+  'Period 1',
+  'Period 2',
+  'Period 3',
+  'Lunch',
+  'Period 4',
+  'Period 5',
+];
+// This array is used for the table headers
+const displayPeriods = [
   'Period 1 (9:00-10:00)',
   'Period 2 (10:00-11:00)',
   'Period 3 (11:00-12:00)',
@@ -58,6 +64,7 @@ const periods = [
   'Period 4 (1:00-2:00)',
   'Period 5 (2:00-3:00)',
 ];
+
 
 export default function TimetablePage() {
   const [selectedClass, setSelectedClass] = useState<SchoolClass | null>(null);
@@ -69,6 +76,18 @@ export default function TimetablePage() {
 
   const { toast } = useToast();
 
+  const currentTimetable = useMemo(() => {
+    if (selectedClass && selectedSection) {
+      return mockTimetables.find(
+        (t) =>
+          t.classId === selectedClass.name.split(' ')[1] &&
+          t.sectionId === selectedSection
+      );
+    }
+    return null;
+  }, [selectedClass, selectedSection, mockTimetables]);
+
+
   const handleClassSelect = (className: string) => {
     const classData = mockClasses.find((c) => c.name === className);
     setSelectedClass(classData || null);
@@ -78,15 +97,6 @@ export default function TimetablePage() {
   const handleSectionSelect = (sectionName: string) => {
     setSelectedSection(sectionName);
   };
-
-  const currentTimetable =
-    selectedClass && selectedSection
-      ? mockTimetables.find(
-          (t) =>
-            t.classId === selectedClass.name.split(' ')[1] &&
-            t.sectionId === selectedSection
-        ) || null
-      : null;
 
   const handleEditPeriod = (day: string, period: Period | null) => {
     setDayToEdit(day);
@@ -104,81 +114,70 @@ export default function TimetablePage() {
     const classId = selectedClass.name.split(' ')[1];
 
     setMockTimetables((prevTimetables) => {
-      const timetableExists = prevTimetables.some(
+      const timetableIndex = prevTimetables.findIndex(
         (t) => t.classId === classId && t.sectionId === selectedSection
       );
+      
+      const newPeriod = { period: periodString, subject, teacherId };
 
-      let updatedTimetables;
+      // Deep copy to ensure immutability
+      const newTimetables = JSON.parse(JSON.stringify(prevTimetables));
 
-      if (!timetableExists) {
+      if (timetableIndex === -1) {
+        // Timetable does not exist, create a new one
         const newTimetable: Timetable = {
           id: `TT-${classId}-${selectedSection}`,
           classId: classId,
           sectionId: selectedSection,
           schedule: {
-            [day]: [{ period: periodString, subject, teacherId }],
+            [day]: [newPeriod],
           },
         };
-        updatedTimetables = [...prevTimetables, newTimetable];
+        newTimetables.push(newTimetable);
       } else {
-        updatedTimetables = prevTimetables.map((timetable) => {
-          if (
-            timetable.classId === classId &&
-            timetable.sectionId === selectedSection
-          ) {
-            const newSchedule = { ...timetable.schedule };
-            const daySchedule = newSchedule[day] ? [...newSchedule[day]] : [];
-            const existingPeriodIndex = daySchedule.findIndex(
-              (p) => p.period === periodString
-            );
+        // Timetable exists, update it
+        const timetableToUpdate = newTimetables[timetableIndex];
+        const daySchedule = timetableToUpdate.schedule[day] || [];
+        
+        // Try to find by period name (e.g., "Period 1") if editing an existing entry
+        const existingPeriodName = periodToEdit?.period.split(' (')[0];
+        const existingPeriodIndex = daySchedule.findIndex(
+          (p: Period) => p.period.startsWith(existingPeriodName || '___')
+        );
 
-            if (existingPeriodIndex > -1) {
-              daySchedule[existingPeriodIndex] = {
-                ...daySchedule[existingPeriodIndex],
-                subject,
-                teacherId,
-              };
-            } else {
-              daySchedule.push({ period: periodString, subject, teacherId });
-            }
-            newSchedule[day] = daySchedule;
-            return { ...timetable, schedule: newSchedule };
-          }
-          return timetable;
-        });
+        if (periodToEdit && existingPeriodIndex > -1) {
+           daySchedule[existingPeriodIndex] = newPeriod;
+        } else {
+           daySchedule.push(newPeriod);
+        }
+        timetableToUpdate.schedule[day] = daySchedule;
       }
-      // Also update the "master" mock data if you need persistence across navigations
-      const masterIndex = defaultTimetables.findIndex(t => t.id === `TT-${classId}-${selectedSection}`);
-      if (masterIndex !== -1) {
-        const tt = updatedTimetables.find(t => t.id === `TT-${classId}-${selectedSection}`);
-        if(tt) defaultTimetables[masterIndex] = tt;
-      } else {
-         const tt = updatedTimetables.find(t => t.id === `TT-${classId}-${selectedSection}`);
-         if(tt) defaultTimetables.push(tt);
-      }
-
-
-      return updatedTimetables;
+      return newTimetables;
     });
 
     toast({
       title: 'Timetable Updated',
-      description: `Schedule for ${day}, ${periodString} has been saved.`,
+      description: `Schedule for ${day}, ${periodString.split(' (')[0]} has been saved.`,
     });
+    setPeriodToEdit(null);
   };
 
   const handleDeletePeriod = (day: string, periodString: string) => {
     if (!currentTimetable) return;
 
-    const newSchedule = JSON.parse(JSON.stringify(currentTimetable.schedule));
-    if (newSchedule[day]) {
-      newSchedule[day] = newSchedule[day].filter(
-        (p: Period) => p.period !== periodString
-      );
-    }
-    const newTimetable = { ...currentTimetable, schedule: newSchedule };
     setMockTimetables((prev) =>
-      prev.map((t) => (t.id === newTimetable.id ? newTimetable : t))
+      prev.map((t) => {
+        if (t.id === currentTimetable.id) {
+          const newSchedule = JSON.parse(JSON.stringify(t.schedule));
+          if (newSchedule[day]) {
+            newSchedule[day] = newSchedule[day].filter(
+              (p: Period) => p.period !== periodString
+            );
+          }
+          return { ...t, schedule: newSchedule };
+        }
+        return t;
+      })
     );
 
     toast({
@@ -250,7 +249,7 @@ export default function TimetablePage() {
                     Timetable for {selectedClass.name} - Section {selectedSection}
                   </CardTitle>
                   <CardDescription>
-                    Weekly schedule of subjects and teachers.
+                    Weekly schedule of subjects and teachers. Click a cell to edit.
                   </CardDescription>
                 </div>
                 <div className="flex items-center gap-2">
@@ -273,7 +272,7 @@ export default function TimetablePage() {
                           <Clock /> Day / Time
                         </div>
                       </TableHead>
-                      {periods.map((p) => (
+                      {displayPeriods.map((p) => (
                         <TableHead key={p}>{p}</TableHead>
                       ))}
                     </TableRow>
@@ -282,8 +281,8 @@ export default function TimetablePage() {
                     {daysOfWeek.map((day) => (
                       <TableRow key={day}>
                         <TableCell className="font-semibold">{day}</TableCell>
-                        {periods.map((period) => {
-                          if (period === 'Lunch') {
+                        {displayPeriods.map((period) => {
+                          if (period.startsWith('Lunch')) {
                             return (
                                 <TableCell key={period} className="bg-muted/30 text-center font-bold text-muted-foreground">
                                     LUNCH
@@ -299,10 +298,10 @@ export default function TimetablePage() {
                               )
                             : null;
                           return (
-                            <TableCell key={period}>
+                            <TableCell key={period} className="p-1 align-top">
                               {periodData ? (
-                                <Card className="bg-background hover:bg-muted/50 transition-colors group">
-                                  <CardContent className="p-3 space-y-2 relative">
+                                <Card className="bg-background hover:bg-muted/50 transition-colors group h-full">
+                                  <CardContent className="p-3 space-y-2 relative h-full flex flex-col justify-center">
                                     <div className="flex items-center gap-2 font-semibold">
                                       <BookCopy className="h-4 w-4 text-primary" />
                                       {periodData.subject}
@@ -322,7 +321,7 @@ export default function TimetablePage() {
                                   </CardContent>
                                 </Card>
                               ) : (
-                                <Button variant="ghost" className="w-full h-full" onClick={() => handleEditPeriod(day, {period, subject: '', teacherId: ''})}>
+                                <Button variant="ghost" className="w-full h-full min-h-[100px]" onClick={() => handleEditPeriod(day, {period, subject: '', teacherId: ''})}>
                                     <PlusCircle className="text-muted-foreground" />
                                 </Button>
                               )}

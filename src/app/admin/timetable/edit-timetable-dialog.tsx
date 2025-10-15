@@ -22,7 +22,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import type { Teacher, Period } from '@/lib/types';
-import { mockTeachers } from '@/lib/mock-data';
 
 interface EditTimetableDialogProps {
   isOpen: boolean;
@@ -40,6 +39,21 @@ interface EditTimetableDialogProps {
   days: string[];
 }
 
+// Helper to extract parts from a period string e.g. "Period 1 (9:00-10:00)"
+function parsePeriod(periodString: string) {
+    const match = periodString.match(/^(.*?)\s*\((.*?)-(.*?)\)$/);
+    if (match) {
+        return {
+            name: match[1].trim(),
+            startTime: match[2],
+            endTime: match[3],
+        };
+    }
+    // Handle cases like "Lunch" or periods without times
+    return { name: periodString, startTime: '', endTime: '' };
+}
+
+
 export function EditTimetableDialog({
   isOpen,
   onOpenChange,
@@ -51,30 +65,42 @@ export function EditTimetableDialog({
   days,
 }: EditTimetableDialogProps) {
   const [selectedDay, setSelectedDay] = useState('');
-  const [selectedPeriod, setSelectedPeriod] = useState('');
+  const [periodName, setPeriodName] = useState('');
+  const [startTime, setStartTime] = useState('');
+  const [endTime, setEndTime] = useState('');
   const [subject, setSubject] = useState('');
   const [selectedTeacher, setSelectedTeacher] = useState('');
   const { toast } = useToast();
 
   useEffect(() => {
     if (isOpen) {
+      const parsed = periodToEdit ? parsePeriod(periodToEdit.period) : { name: '', startTime: '', endTime: '' };
+      
       setSelectedDay(dayToEdit || days[0]);
-      setSelectedPeriod(periodToEdit?.period || periods[0]);
+      setPeriodName(periodToEdit ? parsed.name : periods[0]);
+      setStartTime(parsed.startTime);
+      setEndTime(parsed.endTime);
       setSubject(periodToEdit?.subject || '');
       setSelectedTeacher(periodToEdit?.teacherId || '');
     }
   }, [isOpen, dayToEdit, periodToEdit, days, periods]);
 
   const handleSubmit = () => {
-    if (!selectedDay || !selectedPeriod || !subject || !selectedTeacher) {
+    if (!selectedDay || !periodName || !subject || !selectedTeacher || (startTime && !endTime) || (!startTime && endTime)) {
       toast({
         variant: 'destructive',
         title: 'Missing Information',
-        description: 'Please fill out all fields to save the period.',
+        description: 'Please fill out all fields. If providing a time, both start and end times are required.',
       });
       return;
     }
-    onSave(selectedDay, selectedPeriod, subject, selectedTeacher);
+    
+    // Reconstruct the period string
+    const finalPeriodString = startTime && endTime 
+        ? `${periodName} (${startTime}-${endTime})`
+        : periodName;
+
+    onSave(selectedDay, finalPeriodString, subject, selectedTeacher);
     onOpenChange(false);
   };
 
@@ -104,22 +130,38 @@ export function EditTimetableDialog({
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="period-select">Period</Label>
-              <Select onValueChange={setSelectedPeriod} value={selectedPeriod}>
-                <SelectTrigger id="period-select">
-                  <SelectValue placeholder="Select a period" />
-                </SelectTrigger>
-                <SelectContent>
-                  {periods.map((p) => (
-                    <SelectItem key={p} value={p}>
-                      {p}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+             <div className="space-y-2">
+                <Label htmlFor="period-name-input">Period Name</Label>
+                <Input
+                id="period-name-input"
+                placeholder="e.g., Period 1"
+                value={periodName}
+                onChange={(e) => setPeriodName(e.target.value)}
+                />
             </div>
           </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+                <Label htmlFor="start-time-input">Start Time</Label>
+                <Input
+                id="start-time-input"
+                type="time"
+                value={startTime}
+                onChange={(e) => setStartTime(e.target.value)}
+                />
+            </div>
+            <div className="space-y-2">
+                <Label htmlFor="end-time-input">End Time</Label>
+                <Input
+                id="end-time-input"
+                type="time"
+                value={endTime}
+                onChange={(e) => setEndTime(e.target.value)}
+                />
+            </div>
+          </div>
+
           <div className="space-y-2">
             <Label htmlFor="subject-input">Subject</Label>
             <Input
