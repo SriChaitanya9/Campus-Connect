@@ -56,8 +56,6 @@ export default function BillingPage() {
         description: "Your fee structure settings have been updated.",
     });
     console.log({ isHostelFeeEnabled, isBusFeeEnabled });
-    // Force a reload to ensure all components get the new props
-    window.location.reload();
   };
   
   // In a real app, you'd fetch this from a user settings/context API.
