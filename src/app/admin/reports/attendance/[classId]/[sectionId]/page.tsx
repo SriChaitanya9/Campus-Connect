@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, Suspense, useMemo } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -44,24 +44,25 @@ function SectionAttendanceDetailContent() {
 
     const [studentsWithAttendance, setStudentsWithAttendance] = useState<StudentWithAttendance[]>([]);
 
-    useEffect(() => {
+    const initialStudentsWithAttendance = useMemo(() => {
         const sectionStudents = mockStudents.filter(student => 
-        student.class === classId && student.section === sectionId
+            student.class === classId && student.section === sectionId
         );
 
-        const allStudentsAttendance: StudentWithAttendance[] = sectionStudents.map(student => {
-        const monthAttendance = getStudentAttendanceForMonth(student.id, selectedDate);
-        const dayAttendance = monthAttendance.find(att => isSameDay(new Date(att.date), selectedDate));
-        
-        return {
-            ...student,
-            attendanceStatus: dayAttendance?.status || 'Holiday',
-        };
+        return sectionStudents.map(student => {
+            const monthAttendance = getStudentAttendanceForMonth(student.id, selectedDate);
+            const dayAttendance = monthAttendance.find(att => isSameDay(new Date(att.date), selectedDate));
+            
+            return {
+                ...student,
+                attendanceStatus: dayAttendance?.status || 'Holiday',
+            };
         });
-        
-        setStudentsWithAttendance(allStudentsAttendance);
-        
     }, [selectedDate, classId, sectionId]);
+
+    useEffect(() => {
+        setStudentsWithAttendance(initialStudentsWithAttendance);
+    }, [initialStudentsWithAttendance]);
   
     const statusColors: Record<AttendanceStatus, string> = {
         'Present': 'bg-green-600',
