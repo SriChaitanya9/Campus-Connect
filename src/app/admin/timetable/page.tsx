@@ -47,15 +47,6 @@ import { EditTimetableDialog } from './edit-timetable-dialog';
 import { useToast } from '@/hooks/use-toast';
 
 const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-// We only need the names now, as times are editable
-const periods = [
-  'Period 1',
-  'Period 2',
-  'Period 3',
-  'Lunch',
-  'Period 4',
-  'Period 5',
-];
 // This array is used for the table headers
 const displayPeriods = [
   'Period 1 (9:00-10:00)',
@@ -65,6 +56,7 @@ const displayPeriods = [
   'Period 4 (1:00-2:00)',
   'Period 5 (2:00-3:00)',
 ];
+const periods = displayPeriods.map(p => p.split(' (')[0]);
 
 
 export default function TimetablePage() {
@@ -114,54 +106,61 @@ export default function TimetablePage() {
     if (!selectedClass || !selectedSection) return;
 
     setMockTimetables((prevTimetables) => {
-        const classId = selectedClass.name.split(' ')[1];
-        const newTimetables = JSON.parse(JSON.stringify(prevTimetables));
-        let timetableToUpdate = newTimetables.find(
-            (t: Timetable) => t.classId === classId && t.sectionId === selectedSection
-        );
+      const classId = selectedClass.name.split(' ')[1];
+      const newTimetables = JSON.parse(JSON.stringify(prevTimetables));
 
-        if (!timetableToUpdate) {
-            timetableToUpdate = {
-                id: `TT-${classId}-${selectedSection}`,
-                classId: classId,
-                sectionId: selectedSection,
-                schedule: {},
-            };
-            newTimetables.push(timetableToUpdate);
-        }
+      let timetableToUpdate = newTimetables.find(
+        (t: Timetable) => t.classId === classId && t.sectionId === selectedSection
+      );
 
-        if (!timetableToUpdate.schedule[day]) {
-            timetableToUpdate.schedule[day] = [];
-        }
+      if (!timetableToUpdate) {
+        timetableToUpdate = {
+          id: `TT-${classId}-${selectedSection}`,
+          classId: classId,
+          sectionId: selectedSection,
+          schedule: {},
+        };
+        newTimetables.push(timetableToUpdate);
+      }
 
-        const newPeriod: Period = { period: periodString, subject, teacherId };
-        
-        const existingPeriodName = periodToEdit?.period.split(' (')[0];
-        const existingPeriodIndex = periodToEdit ? timetableToUpdate.schedule[day].findIndex(
-            (p: Period) => p.period.startsWith(existingPeriodName || '___INVALID___')
-        ) : -1;
+      if (!timetableToUpdate.schedule[day]) {
+        timetableToUpdate.schedule[day] = [];
+      }
+      
+      const newPeriod: Period = { period: periodString, subject, teacherId };
 
-        if (periodToEdit && existingPeriodIndex !== -1) {
-            timetableToUpdate.schedule[day][existingPeriodIndex] = newPeriod;
-        } else {
-            timetableToUpdate.schedule[day].push(newPeriod);
-        }
-        
-        // Also update the global mock data for other pages to use
-        const globalTimetableIndex = defaultTimetables.findIndex(t => t.id === timetableToUpdate.id);
-        if (globalTimetableIndex !== -1) {
-            defaultTimetables[globalTimetableIndex] = timetableToUpdate;
-        } else {
-            defaultTimetables.push(timetableToUpdate);
-        }
+      const existingPeriodName = periodToEdit?.period;
+      const existingPeriodIndex = timetableToUpdate.schedule[day].findIndex(
+        (p: Period) => p.period === existingPeriodName
+      );
 
-        return newTimetables;
+      if (periodToEdit && existingPeriodIndex !== -1) {
+        timetableToUpdate.schedule[day][existingPeriodIndex] = newPeriod;
+      } else {
+         const targetPeriodName = periodString.split(' (')[0];
+         const periodIndexInDay = timetableToUpdate.schedule[day].findIndex((p:Period) => p.period.startsWith(targetPeriodName));
+         if(periodIndexInDay !== -1) {
+            timetableToUpdate.schedule[day][periodIndexInDay] = newPeriod;
+         } else {
+           timetableToUpdate.schedule[day].push(newPeriod);
+         }
+      }
+      
+      const globalTimetableIndex = defaultTimetables.findIndex(t => t.id === timetableToUpdate.id);
+      if (globalTimetableIndex !== -1) {
+        defaultTimetables[globalTimetableIndex] = timetableToUpdate;
+      } else {
+        defaultTimetables.push(timetableToUpdate);
+      }
+      
+      return newTimetables;
     });
-
+    
     toast({
-        title: 'Timetable Updated',
-        description: `Schedule for ${day}, ${periodString.split(' (')[0]} has been saved.`,
+      title: 'Timetable Updated',
+      description: `Schedule for ${day}, ${periodString.split(' (')[0]} has been saved.`,
     });
+
     setPeriodToEdit(null);
   };
 
@@ -205,14 +204,14 @@ export default function TimetablePage() {
           </Button>
         </div>
 
-        <Card className="print:shadow-none print:border-none">
-          <CardHeader className="print:hidden">
+        <Card className="print:hidden">
+          <CardHeader>
             <CardTitle>Select Class & Section</CardTitle>
             <CardDescription>
               Choose a class and section to view or manage its timetable.
             </CardDescription>
           </CardHeader>
-          <CardContent className="flex items-center gap-4 print:hidden">
+          <CardContent className="flex items-center gap-4">
             <Select onValueChange={handleClassSelect}>
               <SelectTrigger className="w-[280px]">
                 <SelectValue placeholder="Select a class" />

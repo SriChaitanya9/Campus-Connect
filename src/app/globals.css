@@ -99,12 +99,13 @@
     border: none;
   }
   
-  header, [data-sidebar="sidebar"], [data-sidebar="trigger"] {
-    display: none;
+  header, [data-sidebar="sidebar"], [data-sidebar="trigger"], [data-sidebar="rail"] {
+    display: none !important;
   }
 
   main {
     padding: 0 !important;
     margin: 0 !important;
+    border: none !important;
   }
 }
