@@ -130,8 +130,8 @@ export default function EventsPage() {
         Manage school holidays, exams, and other important events. Click a date to add an event.
       </p>
 
-      <div className="grid gap-8 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+      <div className="grid gap-8 lg:grid-cols-2">
+        <Card>
           <CardContent className="p-2 sm:p-4">
             <Calendar
               mode="single"
@@ -207,5 +207,3 @@ export default function EventsPage() {
     </>
   );
 }
-
-    
