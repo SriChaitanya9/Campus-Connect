@@ -30,7 +30,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Search, Filter, FileDown, Printer, History, ArrowUpDown } from 'lucide-react';
+import { Search, Filter, FileDown, Printer, History, ArrowUpDown, ArrowLeft } from 'lucide-react';
 import { mockStudents as defaultStudents, generateFeeRecords } from '@/lib/mock-data';
 import { Badge } from '@/components/ui/badge';
 import type { Student, FeeRecord, Payment, FeeHead } from '@/lib/types';
@@ -280,7 +280,15 @@ export default function FeeCollectionPage() {
   return (
     <>
     <div className="space-y-6">
-      <h1 className="font-headline text-3xl font-bold">Fee Collection</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="font-headline text-3xl font-bold">Fee Collection</h1>
+        <Button variant="outline" asChild>
+          <Link href="/admin/dashboard">
+            <ArrowLeft className="mr-2" />
+            Back to Dashboard
+          </Link>
+        </Button>
+      </div>
       
       <Card>
         <CardHeader>
