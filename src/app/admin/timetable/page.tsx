@@ -20,6 +20,7 @@ import {
   Trash2,
   Users,
   History,
+  Printer,
 } from 'lucide-react';
 import {
   Table,
@@ -111,53 +112,55 @@ export default function TimetablePage() {
     teacherId: string
   ) => {
     if (!selectedClass || !selectedSection) return;
-    const classId = selectedClass.name.split(' ')[1];
 
     setMockTimetables((prevTimetables) => {
-      const timetableIndex = prevTimetables.findIndex(
-        (t) => t.classId === classId && t.sectionId === selectedSection
-      );
-      
-      const newPeriod = { period: periodString, subject, teacherId };
-
-      // Deep copy to ensure immutability
-      const newTimetables = JSON.parse(JSON.stringify(prevTimetables));
-
-      if (timetableIndex === -1) {
-        // Timetable does not exist, create a new one
-        const newTimetable: Timetable = {
-          id: `TT-${classId}-${selectedSection}`,
-          classId: classId,
-          sectionId: selectedSection,
-          schedule: {
-            [day]: [newPeriod],
-          },
-        };
-        newTimetables.push(newTimetable);
-      } else {
-        // Timetable exists, update it
-        const timetableToUpdate = newTimetables[timetableIndex];
-        const daySchedule = timetableToUpdate.schedule[day] || [];
-        
-        // Try to find by period name (e.g., "Period 1") if editing an existing entry
-        const existingPeriodName = periodToEdit?.period.split(' (')[0];
-        const existingPeriodIndex = daySchedule.findIndex(
-          (p: Period) => p.period.startsWith(existingPeriodName || '___')
+        const classId = selectedClass.name.split(' ')[1];
+        const newTimetables = JSON.parse(JSON.stringify(prevTimetables));
+        let timetableToUpdate = newTimetables.find(
+            (t: Timetable) => t.classId === classId && t.sectionId === selectedSection
         );
 
-        if (periodToEdit && existingPeriodIndex > -1) {
-           daySchedule[existingPeriodIndex] = newPeriod;
-        } else {
-           daySchedule.push(newPeriod);
+        if (!timetableToUpdate) {
+            timetableToUpdate = {
+                id: `TT-${classId}-${selectedSection}`,
+                classId: classId,
+                sectionId: selectedSection,
+                schedule: {},
+            };
+            newTimetables.push(timetableToUpdate);
         }
-        timetableToUpdate.schedule[day] = daySchedule;
-      }
-      return newTimetables;
+
+        if (!timetableToUpdate.schedule[day]) {
+            timetableToUpdate.schedule[day] = [];
+        }
+
+        const newPeriod: Period = { period: periodString, subject, teacherId };
+        
+        const existingPeriodName = periodToEdit?.period.split(' (')[0];
+        const existingPeriodIndex = periodToEdit ? timetableToUpdate.schedule[day].findIndex(
+            (p: Period) => p.period.startsWith(existingPeriodName || '___INVALID___')
+        ) : -1;
+
+        if (periodToEdit && existingPeriodIndex !== -1) {
+            timetableToUpdate.schedule[day][existingPeriodIndex] = newPeriod;
+        } else {
+            timetableToUpdate.schedule[day].push(newPeriod);
+        }
+        
+        // Also update the global mock data for other pages to use
+        const globalTimetableIndex = defaultTimetables.findIndex(t => t.id === timetableToUpdate.id);
+        if (globalTimetableIndex !== -1) {
+            defaultTimetables[globalTimetableIndex] = timetableToUpdate;
+        } else {
+            defaultTimetables.push(timetableToUpdate);
+        }
+
+        return newTimetables;
     });
 
     toast({
-      title: 'Timetable Updated',
-      description: `Schedule for ${day}, ${periodString.split(' (')[0]} has been saved.`,
+        title: 'Timetable Updated',
+        description: `Schedule for ${day}, ${periodString.split(' (')[0]} has been saved.`,
     });
     setPeriodToEdit(null);
   };
@@ -189,8 +192,8 @@ export default function TimetablePage() {
 
   return (
     <>
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
+      <div className="space-y-6 print:space-y-2">
+        <div className="flex items-center justify-between print:hidden">
           <h1 className="font-headline text-3xl font-bold">
             Timetable Management
           </h1>
@@ -202,14 +205,14 @@ export default function TimetablePage() {
           </Button>
         </div>
 
-        <Card>
-          <CardHeader>
+        <Card className="print:shadow-none print:border-none">
+          <CardHeader className="print:hidden">
             <CardTitle>Select Class & Section</CardTitle>
             <CardDescription>
               Choose a class and section to view or manage its timetable.
             </CardDescription>
           </CardHeader>
-          <CardContent className="flex items-center gap-4">
+          <CardContent className="flex items-center gap-4 print:hidden">
             <Select onValueChange={handleClassSelect}>
               <SelectTrigger className="w-[280px]">
                 <SelectValue placeholder="Select a class" />
@@ -241,20 +244,23 @@ export default function TimetablePage() {
         </Card>
 
         {selectedClass && selectedSection && (
-          <Card>
+          <Card className="print:shadow-none print:border-none">
             <CardHeader>
               <div className="flex justify-between items-start">
                 <div>
                   <CardTitle>
                     Timetable for {selectedClass.name} - Section {selectedSection}
                   </CardTitle>
-                  <CardDescription>
+                  <CardDescription className="print:hidden">
                     Weekly schedule of subjects and teachers. Click a cell to edit.
                   </CardDescription>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 print:hidden">
                     <Button variant="outline" disabled>
                         <History className="mr-2" /> View History
+                    </Button>
+                    <Button onClick={() => window.print()}>
+                        <Printer className="mr-2" /> Print Timetable
                     </Button>
                     <Button onClick={() => handleEditPeriod(daysOfWeek[0], null)}>
                         <PlusCircle className="mr-2" /> Add/Edit Period
@@ -310,7 +316,7 @@ export default function TimetablePage() {
                                       <Users className="h-4 w-4" />
                                       {teacher?.name || 'N/A'}
                                     </div>
-                                    <div className="absolute top-1 right-1 flex opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <div className="absolute top-1 right-1 flex opacity-0 group-hover:opacity-100 transition-opacity print:hidden">
                                          <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleEditPeriod(day, periodData)}>
                                             <Edit className="h-3 w-3" />
                                          </Button>
@@ -321,7 +327,7 @@ export default function TimetablePage() {
                                   </CardContent>
                                 </Card>
                               ) : (
-                                <Button variant="ghost" className="w-full h-full min-h-[100px]" onClick={() => handleEditPeriod(day, {period, subject: '', teacherId: ''})}>
+                                <Button variant="ghost" className="w-full h-full min-h-[100px] print:hidden" onClick={() => handleEditPeriod(day, {period, subject: '', teacherId: ''})}>
                                     <PlusCircle className="text-muted-foreground" />
                                 </Button>
                               )}

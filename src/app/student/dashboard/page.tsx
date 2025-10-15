@@ -1,3 +1,4 @@
+
 import {
   Card,
   CardContent,
@@ -23,11 +24,43 @@ import {
 } from 'recharts';
 import { Badge } from '@/components/ui/badge';
 import { mockStudentMarks, mockNotices, mockAcademicHistory } from '@/lib/mock-data';
+import { TimetableWidget } from './timetable-widget';
 
 export default function StudentDashboardPage() {
   return (
     <div className="space-y-6">
       <h1 className="font-headline text-3xl font-bold">Student Dashboard</h1>
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle>Today's Schedule</CardTitle>
+            <CardDescription>Your classes for today.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <TimetableWidget />
+          </CardContent>
+        </Card>
+         <Card>
+          <CardHeader>
+            <CardTitle>Notices</CardTitle>
+            <CardDescription>Recent announcements.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {mockNotices.map((notice) => (
+              <div key={notice.id} className="space-y-1">
+                <p className="font-medium">{notice.title}</p>
+                <p className="text-sm text-muted-foreground">
+                  {notice.content.substring(0, 50)}...
+                </p>
+                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                  <span>{notice.author}</span>
+                  <span>{notice.date}</span>
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      </div>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
@@ -63,26 +96,7 @@ export default function StudentDashboardPage() {
             </ResponsiveContainer>
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Notices</CardTitle>
-            <CardDescription>Recent announcements.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {mockNotices.map((notice) => (
-              <div key={notice.id} className="space-y-1">
-                <p className="font-medium">{notice.title}</p>
-                <p className="text-sm text-muted-foreground">
-                  {notice.content.substring(0, 50)}...
-                </p>
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span>{notice.author}</span>
-                  <span>{notice.date}</span>
-                </div>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
+       
       </div>
       <Card>
         <CardHeader>
