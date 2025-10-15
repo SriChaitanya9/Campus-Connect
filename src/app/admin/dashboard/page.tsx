@@ -32,6 +32,7 @@ import {
   Receipt,
   Calendar,
   X,
+  Edit,
 } from 'lucide-react';
 import {
   Table,
@@ -92,7 +93,7 @@ const allPossibleLinks = [
     { title: 'Events', href: '/admin/events', icon: <Calendar /> },
     { title: 'Fees', href: '/admin/fees', icon: <Receipt /> },
     { title: 'Communication', href: '/admin/communication', icon: <Megaphone /> },
-    { title: 'View Reports', href: '/admin/reports', icon: <BarChart3 /> },
+    { title: 'View Reports', href: '/admin/reports', icon: <BarChart3d /> },
 ];
 
 
@@ -102,6 +103,7 @@ export default function AdminDashboardPage() {
   const [issues] = useState<ReportedIssue[]>(mockReportedIssues);
   const [clientLoaded, setClientLoaded] = useState(false);
   const [quickLinks, setQuickLinks] = useState(initialQuickLinks);
+  const [isManageMode, setIsManageMode] = useState(false);
 
   const { toast } = useToast();
   
@@ -209,26 +211,32 @@ export default function AdminDashboardPage() {
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
                   <CardTitle className="font-headline">Quick Actions</CardTitle>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon">
-                        <PlusCircle className="h-5 w-5" />
-                        <span className="sr-only">Add Quick Action</span>
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent>
-                      {addableLinks.length > 0 ? (
-                        addableLinks.map(link => (
-                          <DropdownMenuItem key={link.href} onClick={() => handleAddQuickLink(link)}>
-                            {link.icon}
-                            <span className="ml-2">{link.title}</span>
-                          </DropdownMenuItem>
-                        ))
-                      ) : (
-                        <DropdownMenuItem disabled>No more actions to add</DropdownMenuItem>
-                      )}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                  <div className="flex items-center gap-2">
+                    <Button variant="outline" size="sm" onClick={() => setIsManageMode(!isManageMode)}>
+                      <Edit className="mr-2 h-4 w-4" />
+                      {isManageMode ? 'Done' : 'Manage'}
+                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon">
+                          <PlusCircle className="h-5 w-5" />
+                          <span className="sr-only">Add Quick Action</span>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent>
+                        {addableLinks.length > 0 ? (
+                          addableLinks.map(link => (
+                            <DropdownMenuItem key={link.href} onClick={() => handleAddQuickLink(link)}>
+                              {link.icon}
+                              <span className="ml-2">{link.title}</span>
+                            </DropdownMenuItem>
+                          ))
+                        ) : (
+                          <DropdownMenuItem disabled>No more actions to add</DropdownMenuItem>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
                 </CardHeader>
                 <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {quickLinks.map((link) => (
@@ -242,15 +250,17 @@ export default function AdminDashboardPage() {
                             <ArrowRight className="ml-auto" />
                         </Button>
                       </Link>
-                      <Button 
-                        variant="destructive" 
-                        size="icon" 
-                        className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
-                        onClick={() => handleRemoveQuickLink(link.href)}
-                      >
-                        <X className="h-4 w-4" />
-                        <span className="sr-only">Remove {link.title}</span>
-                      </Button>
+                      {isManageMode && (
+                        <Button 
+                          variant="destructive" 
+                          size="icon" 
+                          className="absolute top-1 right-1 h-6 w-6"
+                          onClick={() => handleRemoveQuickLink(link.href)}
+                        >
+                          <X className="h-4 w-4" />
+                          <span className="sr-only">Remove {link.title}</span>
+                        </Button>
+                      )}
                     </div>
                 ))}
                 </CardContent>
