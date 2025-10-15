@@ -23,6 +23,8 @@ import {
   Paperclip,
   ShieldAlert,
   PlusCircle,
+  Receipt,
+  Calendar,
 } from 'lucide-react';
 import {
   Table,
@@ -70,10 +72,18 @@ const stats = [
   },
 ];
 
-const quickLinks = [
+const initialQuickLinks = [
   { title: 'Manage Users', href: '/admin/users', icon: <Users /> },
   { title: 'Manage Timetable', href: '/admin/timetable', icon: <BookOpen /> },
   { title: 'View Reports', href: '/admin/reports', icon: <BarChart3 /> },
+];
+
+const allPossibleLinks = [
+    ...initialQuickLinks,
+    { title: 'Academics', href: '/admin/academics', icon: <BookOpen /> },
+    { title: 'Events', href: '/admin/events', icon: <Calendar /> },
+    { title: 'Fees', href: '/admin/fees', icon: <Receipt /> },
+    { title: 'Communication', href: '/admin/communication', icon: <Megaphone /> },
 ];
 
 export default function AdminDashboardPage() {
@@ -81,6 +91,7 @@ export default function AdminDashboardPage() {
   const [notices, setNotices] = useState<Notice[]>(mockNotices);
   const [issues] = useState<ReportedIssue[]>(mockReportedIssues);
   const [clientLoaded, setClientLoaded] = useState(false);
+  const [quickLinks, setQuickLinks] = useState(initialQuickLinks);
 
   const { toast } = useToast();
   
@@ -118,6 +129,22 @@ export default function AdminDashboardPage() {
     'New': 'bg-blue-500/80',
     'In Progress': 'bg-yellow-500/80',
     'Resolved': 'bg-green-500/80'
+  };
+  
+  const handleAddQuickLink = () => {
+    const nextLink = allPossibleLinks.find(p => !quickLinks.some(q => q.href === p.href));
+    if (nextLink) {
+        setQuickLinks(prev => [...prev, nextLink]);
+        toast({
+            title: "Quick Action Added",
+            description: `"${nextLink.title}" was added to your quick actions.`
+        })
+    } else {
+        toast({
+            title: "No More Actions",
+            description: "All available quick actions have been added."
+        })
+    }
   };
 
 
@@ -163,17 +190,19 @@ export default function AdminDashboardPage() {
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
                   <CardTitle className="font-headline">Quick Actions</CardTitle>
-                  <Button variant="ghost" size="icon">
+                  <Button variant="ghost" size="icon" onClick={handleAddQuickLink}>
                     <PlusCircle className="h-5 w-5" />
                     <span className="sr-only">Add Quick Action</span>
                   </Button>
                 </CardHeader>
-                <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+                <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {quickLinks.map((link) => (
                     <Link href={link.href} key={link.title} passHref>
                     <Button variant="outline" className="w-full justify-start h-12 text-base">
-                        {link.icon}
-                        <span>{link.title}</span>
+                        <div className="flex items-center gap-2">
+                           {link.icon}
+                           <span>{link.title}</span>
+                        </div>
                         <ArrowRight className="ml-auto" />
                     </Button>
                     </Link>
