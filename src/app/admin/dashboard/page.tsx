@@ -31,6 +31,7 @@ import {
   PlusCircle,
   Receipt,
   Calendar,
+  X,
 } from 'lucide-react';
 import {
   Table,
@@ -153,6 +154,18 @@ export default function AdminDashboardPage() {
     });
   };
 
+  const handleRemoveQuickLink = (hrefToRemove: string) => {
+    const linkToRemove = quickLinks.find(link => link.href === hrefToRemove);
+    setQuickLinks(prev => prev.filter(link => link.href !== hrefToRemove));
+    if (linkToRemove) {
+      toast({
+        variant: "destructive",
+        title: "Quick Action Removed",
+        description: `"${linkToRemove.title}" was removed from your quick actions.`
+      });
+    }
+  };
+
 
   return (
     <>
@@ -219,15 +232,26 @@ export default function AdminDashboardPage() {
                 </CardHeader>
                 <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {quickLinks.map((link) => (
-                    <Link href={link.href} key={link.title} passHref>
-                    <Button variant="outline" className="w-full justify-start h-12 text-base">
-                        <div className="flex items-center gap-2">
-                           {link.icon}
-                           <span>{link.title}</span>
-                        </div>
-                        <ArrowRight className="ml-auto" />
-                    </Button>
-                    </Link>
+                    <div key={link.href} className="relative group">
+                      <Link href={link.href} passHref>
+                        <Button variant="outline" className="w-full justify-start h-12 text-base">
+                            <div className="flex items-center gap-2">
+                              {link.icon}
+                              <span>{link.title}</span>
+                            </div>
+                            <ArrowRight className="ml-auto" />
+                        </Button>
+                      </Link>
+                      <Button 
+                        variant="destructive" 
+                        size="icon" 
+                        className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                        onClick={() => handleRemoveQuickLink(link.href)}
+                      >
+                        <X className="h-4 w-4" />
+                        <span className="sr-only">Remove {link.title}</span>
+                      </Button>
+                    </div>
                 ))}
                 </CardContent>
             </Card>
