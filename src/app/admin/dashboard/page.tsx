@@ -22,6 +22,8 @@ import {
   BookOpen,
   Paperclip,
   ShieldAlert,
+  Calendar,
+  Receipt,
 } from 'lucide-react';
 import {
   Table,
@@ -73,6 +75,9 @@ const quickLinks = [
   { title: 'Manage Users', href: '/admin/users', icon: <Users /> },
   { title: 'Manage Timetable', href: '/admin/timetable', icon: <BookOpen /> },
   { title: 'View Reports', href: '/admin/reports', icon: <BarChart3 /> },
+  { title: 'Academics', href: '/admin/academics', icon: <BookOpen /> },
+  { title: 'Event Calendar', href: '/admin/events', icon: <Calendar /> },
+  { title: 'Fee Collection', href: '/admin/fees', icon: <Receipt /> },
 ];
 
 export default function AdminDashboardPage() {
@@ -163,7 +168,7 @@ export default function AdminDashboardPage() {
                 <CardHeader>
                 <CardTitle className="font-headline">Quick Actions</CardTitle>
                 </CardHeader>
-                <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
                 {quickLinks.map((link) => (
                     <Link href={link.href} key={link.title} passHref>
                     <Button variant="outline" className="w-full justify-start h-12 text-base">
