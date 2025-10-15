@@ -48,7 +48,6 @@ import { useToast } from '@/hooks/use-toast';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
 
 const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-// This array is used for the table headers
 const displayPeriods = [
   'Period 1 (9:00-10:00)',
   'Period 2 (10:00-11:00)',
@@ -147,12 +146,7 @@ export default function TimetablePage() {
          }
       }
       
-      const globalTimetableIndex = defaultTimetables.findIndex(t => t.id === timetableToUpdate.id);
-      if (globalTimetableIndex !== -1) {
-        defaultTimetables[globalTimetableIndex] = timetableToUpdate;
-      } else {
-        defaultTimetables.push(timetableToUpdate);
-      }
+      // We don't need to update defaultTimetables directly, state updates will handle UI
       
       return newTimetables;
     });
@@ -189,6 +183,22 @@ export default function TimetablePage() {
       title: 'Period Removed',
       description: `The period has been removed from the schedule for ${day}.`,
     });
+  };
+
+  const handlePrint = () => {
+    const sidebar = document.querySelector('[data-sidebar="sidebar"]');
+    const header = document.querySelector('main > header');
+    
+    if (sidebar) sidebar.classList.add('no-print');
+    if (header) header.classList.add('no-print');
+
+    window.print();
+
+    // The timeout is to ensure the class is removed after the print dialog is handled.
+    setTimeout(() => {
+        if (sidebar) sidebar.classList.remove('no-print');
+        if (header) header.classList.remove('no-print');
+    }, 500);
   };
 
   return (
@@ -246,18 +256,18 @@ export default function TimetablePage() {
         </Card>
 
         {selectedClass && selectedSection && (
-          <Card className="print:shadow-none print:border-none">
+          <Card id="timetable-card" className="print:shadow-none print:border-none">
             <CardHeader className="print:hidden">
               <div className="flex justify-between items-start">
                 <div>
                   <CardTitle>
                     Timetable for {selectedClass.name} - Section {selectedSection}
                   </CardTitle>
-                  <CardDescription className="print:hidden">
+                  <CardDescription>
                     Weekly schedule of subjects and teachers. Click a cell to edit.
                   </CardDescription>
                 </div>
-                <div className="flex items-center gap-2 print:hidden">
+                <div className="flex items-center gap-2">
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <span tabIndex={0}>
@@ -270,7 +280,7 @@ export default function TimetablePage() {
                         <p>Feature coming soon</p>
                       </TooltipContent>
                     </Tooltip>
-                    <Button onClick={() => window.print()}>
+                    <Button onClick={handlePrint}>
                         <Printer className="mr-2" /> Print Timetable
                     </Button>
                     <Button onClick={() => handleEditPeriod(daysOfWeek[0], null)}>
