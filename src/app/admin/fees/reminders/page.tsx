@@ -19,11 +19,13 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { BellRing, ArrowLeft, Send } from 'lucide-react';
+import { BellRing, ArrowLeft, Send, CalendarPlus } from 'lucide-react';
 import { mockStudents, getFeeRecordForStudent } from '@/lib/mock-data';
 import { Badge } from '@/components/ui/badge';
 import type { Student, FeeRecord } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
+import { ScheduleReminderDialog } from './schedule-reminder-dialog';
+import { format } from 'date-fns';
 
 const getFeeStatus = (record: Omit<FeeRecord, 'status'>): FeeRecord['status'] => {
   if (record.totalBalance <= 0) {
@@ -47,6 +49,7 @@ type StudentWithFees = {
 
 export default function FeeRemindersPage() {
   const { toast } = useToast();
+  const [isScheduleDialogOpen, setIsScheduleDialogOpen] = useState(false);
   
   const studentsWithOutstandingFees = useMemo((): StudentWithFees[] => {
     return mockStudents
@@ -84,12 +87,21 @@ export default function FeeRemindersPage() {
     });
   };
 
+  const handleScheduleReminders = (scheduleDate: Date, daysBefore: number) => {
+    toast({
+      title: 'Reminders Scheduled!',
+      description: `Reminders will be sent on ${format(scheduleDate, 'PPP')} for dues within ${daysBefore} days.`,
+    });
+    setIsScheduleDialogOpen(false);
+  };
+
   return (
+    <>
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
             <h1 className="font-headline text-3xl font-bold">Outstanding Dues & Reminders</h1>
-            <p className="text-muted-foreground">View students with pending payments and send reminders.</p>
+            <p className="text-muted-foreground">View students with pending payments and send or schedule reminders.</p>
         </div>
         <Button variant="outline" asChild>
           <Link href="/admin/fees">
@@ -108,10 +120,16 @@ export default function FeeRemindersPage() {
                         A total of {studentsWithOutstandingFees.length} students have outstanding payments.
                     </CardDescription>
                 </div>
-                <Button onClick={handleSendAllReminders}>
-                    <Send className="mr-2" />
-                    Send Reminder to All
-                </Button>
+                <div className="flex items-center gap-2">
+                    <Button variant="outline" onClick={() => setIsScheduleDialogOpen(true)}>
+                        <CalendarPlus className="mr-2" />
+                        Schedule Reminders
+                    </Button>
+                    <Button onClick={handleSendAllReminders}>
+                        <Send className="mr-2" />
+                        Send Reminder to All
+                    </Button>
+                </div>
             </div>
         </CardHeader>
         <CardContent>
@@ -160,5 +178,11 @@ export default function FeeRemindersPage() {
         </CardContent>
       </Card>
     </div>
+    <ScheduleReminderDialog
+      isOpen={isScheduleDialogOpen}
+      onOpenChange={setIsScheduleDialogOpen}
+      onSchedule={handleScheduleReminders}
+    />
+    </>
   );
 }
