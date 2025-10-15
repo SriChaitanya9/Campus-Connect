@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, Suspense, useMemo } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -68,21 +68,24 @@ function SectionAttendanceDetailContent() {
     };
 
     const handleStatusToggle = (studentId: string) => {
-        setStudentsWithAttendance(prev => {
-            return prev.map(student => {
+        let studentName = '';
+        let newStatus: AttendanceStatus = 'Present';
+
+        setStudentsWithAttendance(prev => 
+            prev.map(student => {
                 if (student.id === studentId) {
-                    const newStatus = student.attendanceStatus === 'Present' ? 'Absent' : 'Present';
-                    
-                     toast({
-                        title: `Attendance Updated for ${student.name}`,
-                        description: `Marked as ${newStatus} for ${format(selectedDate, 'PPP')}.`,
-                    });
-                    
+                    studentName = student.name;
+                    newStatus = student.attendanceStatus === 'Present' ? 'Absent' : 'Present';
                     return {...student, attendanceStatus: newStatus};
                 }
                 return student;
             })
-        })
+        );
+        
+        toast({
+            title: `Attendance Updated for ${studentName}`,
+            description: `Marked as ${newStatus} for ${format(selectedDate, 'PPP')}.`,
+        });
     };
 
 
