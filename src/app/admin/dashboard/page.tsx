@@ -93,7 +93,7 @@ const allPossibleLinks = [
     { title: 'Events', href: '/admin/events', icon: <Calendar /> },
     { title: 'Fees', href: '/admin/fees', icon: <Receipt /> },
     { title: 'Communication', href: '/admin/communication', icon: <Megaphone /> },
-    { title: 'View Reports', href: '/admin/reports', icon: <BarChart3d /> },
+    { title: 'View Reports', href: '/admin/reports', icon: <BarChart3 /> },
 ];
 
 
