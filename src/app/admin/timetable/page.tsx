@@ -45,7 +45,7 @@ import {
 import type { Timetable, Period, Teacher, SchoolClass } from '@/lib/types';
 import { EditTimetableDialog } from './edit-timetable-dialog';
 import { useToast } from '@/hooks/use-toast';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
 
 const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 // This array is used for the table headers
@@ -166,10 +166,9 @@ export default function TimetablePage() {
   };
 
   const handleDeletePeriod = (day: string, periodString: string) => {
-    if (!currentTimetable) return;
+     if (!currentTimetable) return;
 
-    setMockTimetables((prev) =>
-      prev.map((t) => {
+    const newTimetables = mockTimetables.map((t) => {
         if (t.id === currentTimetable.id) {
           const newSchedule = JSON.parse(JSON.stringify(t.schedule));
           if (newSchedule[day]) {
@@ -180,8 +179,10 @@ export default function TimetablePage() {
           return { ...t, schedule: newSchedule };
         }
         return t;
-      })
-    );
+      });
+
+    setMockTimetables(newTimetables);
+
 
     toast({
       variant: 'destructive',
@@ -192,6 +193,7 @@ export default function TimetablePage() {
 
   return (
     <>
+    <TooltipProvider>
       <div className="space-y-6">
         <div className="flex items-center justify-between print:hidden">
           <h1 className="font-headline text-3xl font-bold">
@@ -245,7 +247,7 @@ export default function TimetablePage() {
 
         {selectedClass && selectedSection && (
           <Card className="print:shadow-none print:border-none">
-            <CardHeader>
+            <CardHeader className="print:hidden">
               <div className="flex justify-between items-start">
                 <div>
                   <CardTitle>
@@ -352,6 +354,7 @@ export default function TimetablePage() {
           </Card>
         )}
       </div>
+      </TooltipProvider>
       {isEditDialogOpen && selectedClass && selectedSection && (
         <EditTimetableDialog
           isOpen={isEditDialogOpen}
@@ -367,5 +370,3 @@ export default function TimetablePage() {
     </>
   );
 }
-
-    

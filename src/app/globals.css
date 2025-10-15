@@ -101,15 +101,9 @@
     border: none !important;
   }
   
-  header[class*="sticky"], [data-sidebar] {
-    display: none !important;
-  }
-
   main {
     padding: 0 !important;
     margin: 0 !important;
     border: none !important;
   }
 }
-
-    
