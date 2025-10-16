@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -22,7 +23,7 @@ export function LandingPage() {
     const data = getMockData();
     const normalizedEmail = email.toLowerCase();
 
-    // Check for specific users first
+    // Check for a specific user across all roles
     const admin = data.admins.find(a => a.email.toLowerCase() === normalizedEmail);
     if (admin) {
         localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: admin.id }));
@@ -44,7 +45,7 @@ export function LandingPage() {
         return;
     }
     
-    // Fallback to generic role-based logins
+    // If no specific user is found, check for generic role-based logins
     if (normalizedEmail === 'admin@example.com') {
       const principal = data.admins.find((a: { role: string; }) => a.role === 'Administrator');
       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: principal?.id || 'A01' }));
@@ -64,7 +65,7 @@ export function LandingPage() {
       return;
     }
 
-    // If no user is found
+    // If no user is found at all
     toast({
         variant: 'destructive',
         title: 'Login Failed',
