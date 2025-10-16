@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -45,29 +44,6 @@ export function LandingPage() {
       return;
     }
     
-    // Fallback for any specific user emails if needed in the future, but the primary logins are the ones above.
-    const specificStudent = data.students.find((s: Student) => s.email === normalizedEmail);
-    if (specificStudent) {
-        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: specificStudent.id }));
-        router.push('/student/dashboard');
-        return;
-    }
-
-    const specificTeacher = data.teachers.find((t: Teacher) => t.email === normalizedEmail);
-    if (specificTeacher) {
-        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: specificTeacher.id }));
-        router.push('/teacher/dashboard');
-        return;
-    }
-
-    const specificAdmin = data.admins.find((a: Admin) => a.email === normalizedEmail);
-    if (specificAdmin) {
-        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: specificAdmin.id }));
-        router.push('/admin/dashboard');
-        return;
-    }
-
-
     toast({
       variant: 'destructive',
       title: 'Login Failed',
