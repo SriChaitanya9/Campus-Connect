@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import Link from 'next/link';
@@ -23,22 +24,21 @@ export function LandingPage() {
     e.preventDefault();
     const data = getMockData();
     const normalizedEmail = email.toLowerCase().trim();
-    
-    // --- SIMPLE & RELIABLE LOGIN LOGIC ---
 
+    // Simplified, reliable login flow
     if (normalizedEmail === 'admin@example.com') {
       const adminUser = data.admins.find((a: Admin) => a.email === 'admin@example.com') || data.admins[0];
       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: adminUser.id }));
       router.push('/admin/dashboard');
       return;
-    } 
-    
+    }
+
     if (normalizedEmail === 'teacher@example.com') {
       const teacherUser = data.teachers[0];
       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: teacherUser.id }));
       router.push('/teacher/dashboard');
       return;
-    } 
+    }
     
     if (normalizedEmail === 'student@example.com') {
       const studentUser = data.students[0];
@@ -47,7 +47,22 @@ export function LandingPage() {
       return;
     }
 
-    // This will only be reached if none of the above emails match.
+    // Fallback for any other valid email
+    const specificStudent = data.students.find((s: Student) => s.email === normalizedEmail);
+    if (specificStudent) {
+        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: specificStudent.id }));
+        router.push('/student/dashboard');
+        return;
+    }
+
+    const specificTeacher = data.teachers.find((t: Teacher) => t.email === normalizedEmail);
+    if (specificTeacher) {
+        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: specificTeacher.id }));
+        router.push('/teacher/dashboard');
+        return;
+    }
+    
+    // If no match is found after all checks
     toast({
       variant: 'destructive',
       title: 'Login Failed',

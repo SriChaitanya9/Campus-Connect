@@ -1,4 +1,5 @@
 
+
 import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord, Staff, FeeRecord, Payment, FeeHead, DailyAttendance, AttendanceStatus, SchoolEvent, ReportedIssue, Role, Timetable, SchoolClass, IssueComment } from './types';
 import { eachDayOfInterval, format, getDaysInMonth, isSunday, isWeekend } from 'date-fns';
 import { adminNavLinks } from './nav-links';
@@ -370,34 +371,37 @@ const initialMockData = {
 let mockData = { ...initialMockData };
 
 export function getMockData() {
+    let data;
     if (typeof window !== 'undefined') {
         const savedData = localStorage.getItem('campusConnectMockData');
         if (savedData) {
             try {
-                const parsedData = JSON.parse(savedData);
-                // **THE FIX**: Ensure admin email is always correct, preventing stale cache issues.
-                if (parsedData.admins && parsedData.admins[0]) {
-                  parsedData.admins[0].email = 'admin@example.com';
-                }
-                
-                if (parsedData.reportedIssues) {
-                    parsedData.reportedIssues = parsedData.reportedIssues.map((issue: ReportedIssue) => ({
-                        ...issue,
-                        comments: issue.comments || [],
-                    }));
-                }
-                return parsedData;
+                data = JSON.parse(savedData);
             } catch (e) {
                 console.error("Failed to parse mock data from localStorage", e);
-                localStorage.setItem('campusConnectMockData', JSON.stringify(initialMockData));
-                return initialMockData;
+                data = initialMockData;
             }
         } else {
-            localStorage.setItem('campusConnectMockData', JSON.stringify(initialMockData));
-            return initialMockData;
+            data = initialMockData;
         }
+    } else {
+        data = mockData;
     }
-    return mockData;
+
+    // Forcefully correct admin email to prevent any stale data issues.
+    if (data.admins && data.admins.length > 0) {
+        data.admins[0].email = 'admin@example.com';
+    }
+
+    // Ensure comments array exists
+    if (data.reportedIssues) {
+        data.reportedIssues = data.reportedIssues.map((issue: ReportedIssue) => ({
+            ...issue,
+            comments: issue.comments || [],
+        }));
+    }
+
+    return data;
 }
 
 export function saveMockData(data: Partial<typeof mockData>) {
