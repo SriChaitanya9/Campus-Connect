@@ -28,6 +28,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { LucideIcon } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
+import { Label } from '@/components/ui/label';
 
 const addRoleSchema = z.object({
   name: z.string().min(3, 'Role name must be at least 3 characters long.'),
