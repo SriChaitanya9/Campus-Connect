@@ -277,7 +277,6 @@ export default function AdminDashboardPage() {
                               {link.icon}
                               <span>{link.title}</span>
                             </div>
-                            <ArrowRight className="ml-auto" />
                         </Button>
                       </Link>
                       {isManageMode && (
