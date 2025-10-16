@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -17,6 +18,7 @@ import {
   SidebarInset,
   SidebarTrigger,
   SidebarFooter,
+  useSidebar,
 } from '@/components/ui/sidebar';
 import { Button } from './ui/button';
 import { UserNav } from './user-nav';
@@ -33,6 +35,37 @@ interface DashboardLayoutProps {
   children: React.ReactNode;
 }
 
+function DashboardNav({ navLinks }: { navLinks: NavLink[] }) {
+    const pathname = usePathname();
+    const { setOpenMobile, isMobile } = useSidebar();
+
+    const handleLinkClick = () => {
+        if (isMobile) {
+            setOpenMobile(false);
+        }
+    };
+
+    return (
+        <SidebarMenu>
+            {navLinks.map((link) => (
+                <SidebarMenuItem key={link.href}>
+                    <SidebarMenuButton
+                        asChild
+                        isActive={pathname.startsWith(link.href)}
+                        tooltip={{ children: link.label }}
+                        onClick={handleLinkClick}
+                    >
+                        <Link href={link.href}>
+                            <link.icon />
+                            <span>{link.label}</span>
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+            ))}
+        </SidebarMenu>
+    );
+}
+
 export function DashboardLayout({ navLinks, children }: DashboardLayoutProps) {
   const pathname = usePathname();
   const role = pathname.split('/')[1];
@@ -40,7 +73,7 @@ export function DashboardLayout({ navLinks, children }: DashboardLayoutProps) {
 
   return (
     <SidebarProvider defaultOpen={false}>
-      <Sidebar collapsible="offcanvas" className="print:hidden">
+      <Sidebar collapsible="offcanvas" className="print:hidden" data-sidebar="sidebar">
         <SidebarHeader>
           <Link href={homePath}>
             <Button variant="ghost" className="h-auto justify-start p-2 text-base font-bold font-headline w-full">
@@ -50,22 +83,7 @@ export function DashboardLayout({ navLinks, children }: DashboardLayoutProps) {
           </Link>
         </SidebarHeader>
         <SidebarContent>
-          <SidebarMenu>
-            {navLinks.map((link) => (
-              <SidebarMenuItem key={link.href}>
-                <SidebarMenuButton
-                  asChild
-                  isActive={pathname === link.href}
-                  tooltip={{ children: link.label }}
-                >
-                  <Link href={link.href}>
-                    <link.icon />
-                    <span>{link.label}</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
+            <DashboardNav navLinks={navLinks} />
         </SidebarContent>
         <SidebarFooter>
           {/* Can add footer items here */}
