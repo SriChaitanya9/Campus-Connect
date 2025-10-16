@@ -24,7 +24,7 @@ export function LandingPage() {
     const data = getMockData();
     const normalizedEmail = email.toLowerCase();
 
-    // Check for a specific user across all roles
+    // 1. Check for specific admin
     const admin = data.admins.find((a: Admin) => a.email.toLowerCase() === normalizedEmail);
     if (admin) {
         localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: admin.id }));
@@ -32,6 +32,7 @@ export function LandingPage() {
         return;
     }
     
+    // 2. Check for specific teacher
     const teacher = data.teachers.find((t: Teacher) => t.email.toLowerCase() === normalizedEmail);
     if (teacher) {
         localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: teacher.id }));
@@ -39,6 +40,7 @@ export function LandingPage() {
         return;
     }
     
+    // 3. Check for specific student
     const student = data.students.find((s: Student) => s.email && s.email.toLowerCase() === normalizedEmail);
     if (student) {
         localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: student.id }));
@@ -46,9 +48,9 @@ export function LandingPage() {
         return;
     }
     
-    // If no specific user is found, check for generic role-based logins
+    // 4. Fallback to generic roles if no specific user was found
     if (normalizedEmail === 'admin@example.com') {
-      const principal = data.admins.find((a: Admin) => a.role === 'Administrator');
+      const principal = data.admins.find((a: Admin) => a.role === 'Administrator') || data.admins[0];
       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: principal?.id || 'A01' }));
       router.push('/admin/dashboard');
       return;
@@ -68,11 +70,11 @@ export function LandingPage() {
       return;
     }
 
-    // If no user is found at all
+    // 5. If no user is found at all
     toast({
         variant: 'destructive',
         title: 'Login Failed',
-        description: 'Unknown user. Please use a valid test email.',
+        description: 'Please use a valid test email.',
     });
   };
 
