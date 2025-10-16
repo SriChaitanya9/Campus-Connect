@@ -25,19 +25,11 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Filter, MoreHorizontal, ArrowUpDown } from 'lucide-react';
-import { getMockData, saveMockData } from '@/lib/mock-data';
+import { ArrowLeft, Filter, ArrowUpDown } from 'lucide-react';
+import { getMockData } from '@/lib/mock-data';
 import { Badge } from '@/components/ui/badge';
 import type { ReportedIssue } from '@/lib/types';
-import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 
 type SortKey = 'title' | 'reporter' | 'date' | 'status' | null;
 type SortDirection = 'asc' | 'desc';
@@ -47,7 +39,6 @@ export default function IssueTrackerPage() {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [sortKey, setSortKey] = useState<SortKey>('date');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
-  const { toast } = useToast();
   
   useEffect(() => {
     setIssues(getMockData().reportedIssues);
@@ -92,19 +83,6 @@ export default function IssueTrackerPage() {
 
     return filtered;
   }, [issues, statusFilter, sortKey, sortDirection]);
-
-  const handleStatusChange = (issueId: string, newStatus: ReportedIssue['status']) => {
-    const updatedIssues = issues.map(issue => 
-      issue.id === issueId ? { ...issue, status: newStatus } : issue
-    );
-    setIssues(updatedIssues);
-    saveMockData({ reportedIssues: updatedIssues });
-
-    toast({
-      title: 'Status Updated',
-      description: `Issue #${issueId.slice(-4)} has been marked as ${newStatus}.`,
-    });
-  };
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) {
@@ -155,7 +133,7 @@ export default function IssueTrackerPage() {
               <DropdownMenuTrigger asChild>
                 <Button variant="outline">
                   <Filter className="mr-2" />
-                  Filter by Status
+                  Filter by Status: {statusFilter.charAt(0).toUpperCase() + statusFilter.slice(1)}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start">
@@ -174,29 +152,26 @@ export default function IssueTrackerPage() {
                 <SortableHeader sortKey="reporter">Reported By</SortableHeader>
                 <SortableHeader sortKey="date">Date</SortableHeader>
                 <SortableHeader sortKey="status">Status</SortableHeader>
-                <TableHead className="text-right">Change Status</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {sortedAndFilteredIssues.map(issue => (
                 <TableRow key={issue.id}>
-                  <TableCell className="font-medium">{issue.title}</TableCell>
+                  <TableCell className="font-medium">
+                    <Link href={`/admin/issues/${issue.id}`} className="hover:underline">
+                        {issue.title}
+                    </Link>
+                  </TableCell>
                   <TableCell>{issue.reporter}</TableCell>
                   <TableCell>{new Date(issue.date).toLocaleDateString()}</TableCell>
                   <TableCell>
                     <Badge className={cn(statusColors[issue.status])}>{issue.status}</Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    <Select onValueChange={(newStatus: ReportedIssue['status']) => handleStatusChange(issue.id, newStatus)} value={issue.status}>
-                      <SelectTrigger className="w-[180px]">
-                        <SelectValue placeholder="Change status..." />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="New">New</SelectItem>
-                        <SelectItem value="In Progress">In Progress</SelectItem>
-                        <SelectItem value="Resolved">Resolved</SelectItem>
-                      </SelectContent>
-                    </Select>
+                     <Button asChild variant="outline" size="sm">
+                        <Link href={`/admin/issues/${issue.id}`}>View / Respond</Link>
+                     </Button>
                   </TableCell>
                 </TableRow>
               ))}

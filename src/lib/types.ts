@@ -2,6 +2,7 @@
 
 
 
+
 export type Student = {
   id: string;
   rollNumber: string;
@@ -166,12 +167,21 @@ export type SchoolEvent = {
   type: EventType;
 };
 
+export type IssueComment = {
+  id: string;
+  author: string;
+  date: string;
+  content: string;
+};
+
 export type ReportedIssue = {
   id: string;
   title: string;
+  description: string;
   reporter: string;
   date: string;
   status: 'New' | 'In Progress' | 'Resolved';
+  comments: IssueComment[];
 };
 
 export type SendNoticeFormValues = {

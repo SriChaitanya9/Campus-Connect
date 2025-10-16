@@ -241,10 +241,39 @@ const initialMockEvents: SchoolEvent[] = [
 ];
 
 const initialMockReportedIssues: ReportedIssue[] = [
-    { id: 'ISS01', title: 'Broken faucet in boys washroom', reporter: 'Bob Williams (Student)', date: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(), status: 'New' },
-    { id: 'ISS02', title: 'Projector not working in Class 10-B', reporter: 'Mr. John Smith (Teacher)', date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), status: 'In Progress' },
-    { id: 'ISS03', title: 'Suggestion for more library books', reporter: 'Alice Johnson (Student)', date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(), status: 'Resolved' },
-]
+    { 
+      id: 'ISS01', 
+      title: 'Broken faucet in boys washroom', 
+      description: 'The faucet in the second-floor boys washroom near Class 9-A is continuously dripping and cannot be turned off. It is wasting a lot of water.',
+      reporter: 'Bob Williams (Student)', 
+      date: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(), 
+      status: 'New',
+      comments: [],
+    },
+    { 
+      id: 'ISS02', 
+      title: 'Projector not working in Class 10-B', 
+      description: 'The projector in Class 10-B is not turning on. I have checked the power cable and it seems to be connected properly. I need it for my presentation tomorrow.',
+      reporter: 'Mr. John Smith (Teacher)', 
+      date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), 
+      status: 'In Progress',
+      comments: [
+        { id: 'C01', author: 'Principal Davis', date: new Date(Date.now() - 1.5 * 24 * 60 * 60 * 1000).toISOString(), content: 'Thank you for reporting. I have assigned the technician to look into it.' }
+      ]
+    },
+    { 
+      id: 'ISS03', 
+      title: 'Suggestion for more library books', 
+      description: 'I would like to suggest adding more books from the "Adventures of Tintin" series to the school library. Many students would enjoy them.',
+      reporter: 'Alice Johnson (Student)', 
+      date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(), 
+      status: 'Resolved',
+      comments: [
+        { id: 'C02', author: 'Principal Davis', date: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString(), content: 'Excellent suggestion, Alice. I have passed this request to the librarian.' },
+        { id: 'C03', author: 'Principal Davis', date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(), content: 'Update: The new books have been ordered and should arrive next week.' }
+      ]
+    },
+];
 
 
 const mockStudentMarks = [
