@@ -1,5 +1,5 @@
 
-import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord, Staff, FeeRecord, Payment, FeeHead, DailyAttendance, AttendanceStatus, SchoolEvent, ReportedIssue, Role, Timetable, SchoolClass } from './types';
+import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord, Staff, FeeRecord, Payment, FeeHead, DailyAttendance, AttendanceStatus, SchoolEvent, ReportedIssue, Role, Timetable, SchoolClass, IssueComment } from './types';
 import { eachDayOfInterval, format, getDaysInMonth, isSunday, isWeekend } from 'date-fns';
 import { adminNavLinks } from './nav-links';
 
@@ -276,7 +276,7 @@ const initialMockReportedIssues: ReportedIssue[] = [
 ];
 
 
-const mockStudentMarks = [
+const initialMockStudentMarks = [
   { subject: 'Math', score: 85 },
   { subject: 'Science', score: 92 },
   { subject: 'English', score: 78 },
@@ -284,7 +284,7 @@ const mockStudentMarks = [
   { subject: 'Art', score: 95 },
 ];
 
-const mockAcademicHistory: AcademicRecord[] = [
+const initialMockAcademicHistory: AcademicRecord[] = [
     { year: 2023, grade: '9th', attendance: 95, marks: [
         { subject: 'Math', score: 82 },
         { subject: 'Science', score: 88 },
@@ -297,7 +297,7 @@ const mockAcademicHistory: AcademicRecord[] = [
     ]},
 ];
 
-const mockQuizzes: Quiz[] = [
+const initialMockQuizzes: Quiz[] = [
   {
     id: 'QZ01',
     title: 'Algebra Basics',
@@ -360,9 +360,9 @@ const initialMockData = {
     notices: initialMockNotices,
     events: initialMockEvents,
     reportedIssues: initialMockReportedIssues,
-    academicHistory: mockAcademicHistory,
-    studentMarks: mockStudentMarks,
-    quizzes: mockQuizzes,
+    academicHistory: initialMockAcademicHistory,
+    studentMarks: initialMockStudentMarks,
+    quizzes: initialMockQuizzes,
     classes: initialMockClasses,
     timetables: initialMockTimetables,
 };
@@ -374,15 +374,21 @@ export function getMockData() {
         const savedData = localStorage.getItem('campusConnectMockData');
         if (savedData) {
             try {
-                return JSON.parse(savedData);
+                // Ensure all issues have a comments array
+                const parsedData = JSON.parse(savedData);
+                if (parsedData.reportedIssues) {
+                    parsedData.reportedIssues = parsedData.reportedIssues.map((issue: ReportedIssue) => ({
+                        ...issue,
+                        comments: issue.comments || [],
+                    }));
+                }
+                return parsedData;
             } catch (e) {
                 console.error("Failed to parse mock data from localStorage", e);
-                // If parsing fails, reset to initial data
                 localStorage.setItem('campusConnectMockData', JSON.stringify(initialMockData));
                 return initialMockData;
             }
         } else {
-            // Initialize localStorage if it's empty
             localStorage.setItem('campusConnectMockData', JSON.stringify(initialMockData));
             return initialMockData;
         }
@@ -499,3 +505,7 @@ export function getStudentAttendanceForMonth(studentId: string, month: Date): Da
   studentAttendanceCache.set(cacheKey, attendance);
   return attendance;
 }
+
+export const { students: mockStudents, teachers: mockTeachers, admins: mockAdmins, staff: mockStaff, notices: mockNotices, events: mockEvents, reportedIssues: mockReportedIssues, academicHistory: mockAcademicHistory, studentMarks: mockStudentMarks, quizzes: mockQuizzes, classes: mockClasses, timetables: mockTimetables, roles: mockRoles } = getMockData();
+
+    

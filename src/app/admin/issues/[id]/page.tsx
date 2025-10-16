@@ -138,7 +138,7 @@ export default function IssueDetailPage() {
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                   {issue.comments.map(comment => (
+                   {issue.comments && issue.comments.map(comment => (
                      <div key={comment.id} className="flex items-start gap-4">
                         <Avatar>
                             <AvatarImage src={comment.author === CURRENT_ADMIN.name ? CURRENT_ADMIN.avatar : 'https://picsum.photos/seed/user/100/100'} alt={comment.author} data-ai-hint="person" />
@@ -153,7 +153,7 @@ export default function IssueDetailPage() {
                         </div>
                      </div>
                    ))}
-                   {issue.comments.length === 0 && (
+                   {(!issue.comments || issue.comments.length === 0) && (
                      <p className="text-center text-sm text-muted-foreground p-4">No comments yet.</p>
                    )}
                 </CardContent>
@@ -196,3 +196,5 @@ export default function IssueDetailPage() {
     </div>
   );
 }
+
+    
