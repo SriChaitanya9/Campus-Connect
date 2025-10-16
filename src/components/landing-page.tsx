@@ -33,14 +33,39 @@ export function LandingPage() {
         return;
     }
 
-    let userFound = false;
+    if (normalizedEmail === 'admin@example.com') {
+        const principal = data.admins.find((a: Admin) => a.role === 'Administrator') || data.admins[0];
+        if (principal) {
+            localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: principal.id }));
+            router.push('/admin/dashboard');
+            return;
+        }
+    }
 
-    // 1. Check for a specific user (admin, teacher, or student)
+    if (normalizedEmail === 'teacher@example.com') {
+        const firstTeacher = data.teachers[0];
+        if (firstTeacher) {
+            localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: firstTeacher.id }));
+            router.push('/teacher/dashboard');
+            return;
+        }
+    }
+
+    if (normalizedEmail === 'student@example.com') {
+        const firstStudent = data.students[0];
+        if (firstStudent) {
+            localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: firstStudent.id }));
+            router.push('/student/dashboard');
+            return;
+        }
+    }
+    
+    // Check for specific users only if the generic ones fail.
+    // This makes the generic ones the primary way to log in for testing.
     const admin = data.admins.find((a: Admin) => a.email.toLowerCase() === normalizedEmail);
     if (admin) {
       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: admin.id }));
       router.push('/admin/dashboard');
-      userFound = true;
       return;
     }
 
@@ -48,7 +73,6 @@ export function LandingPage() {
     if (teacher) {
       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: teacher.id }));
       router.push('/teacher/dashboard');
-      userFound = true;
       return;
     }
 
@@ -56,46 +80,13 @@ export function LandingPage() {
     if (student) {
       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: student.id }));
       router.push('/student/dashboard');
-      userFound = true;
       return;
     }
 
-    // 2. If no specific user is found, check for generic role-based emails
-    if (normalizedEmail === 'admin@example.com') {
-      const principal = data.admins.find((a: Admin) => a.role === 'Administrator') || data.admins[0];
-      if (principal) {
-        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: principal.id }));
-        router.push('/admin/dashboard');
-        userFound = true;
-        return;
-      }
-    }
-
-    if (normalizedEmail === 'teacher@example.com') {
-      const firstTeacher = data.teachers[0];
-      if (firstTeacher) {
-        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: firstTeacher.id }));
-        router.push('/teacher/dashboard');
-        userFound = true;
-        return;
-      }
-    }
-
-    if (normalizedEmail === 'student@example.com') {
-      const firstStudent = data.students[0];
-      if (firstStudent) {
-        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: firstStudent.id }));
-        router.push('/student/dashboard');
-        userFound = true;
-        return;
-      }
-    }
-
-    // 3. If no user was found after all checks
     toast({
       variant: 'destructive',
       title: 'Login Failed',
-      description: 'Please use a valid test email.',
+      description: 'Please use a valid test email like admin@example.com, teacher@example.com, or student@example.com',
     });
   };
 
@@ -122,7 +113,7 @@ export function LandingPage() {
                       <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                       <Input id="email" type="email" placeholder="admin@example.com" className="pl-10" value={email} onChange={(e) => setEmail(e.target.value)} />
                   </div>
-                   <p className="text-xs text-muted-foreground">Try: `alice.j@example.com` or `admin@example.com`</p>
+                   <p className="text-xs text-muted-foreground">Try: `admin@example.com` or `teacher@example.com`</p>
               </div>
                <div className="space-y-2">
                   <Label htmlFor="password">Password</Label>
@@ -141,7 +132,7 @@ export function LandingPage() {
 
       <footer className="mt-20 text-center text-sm text-muted-foreground z-10">
         <p>&copy; {new Date().getFullYear()} CampusConnect. All rights reserved.</p>
-        <p className="text-xs">Mock Emails: `alice.j@example.com`, `john.smith@example.com`, `admin@example.com`</p>
+        <p className="text-xs">Valid emails: `admin@example.com`, `teacher@example.com`, `student@example.com`</p>
       </footer>
     </div>
   );
