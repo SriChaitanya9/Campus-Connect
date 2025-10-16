@@ -320,17 +320,19 @@ export default function AdminDashboardPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 {issues.slice(0, 3).map((issue) => (
-                  <div key={issue.id} className="rounded-lg border p-3 transition-colors hover:bg-muted/50">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-medium">{issue.title}</p>
-                        <p className="text-sm text-muted-foreground">
-                          Reported by {issue.reporter} on {clientLoaded ? new Date(issue.date).toLocaleDateString() : '...'}
-                        </p>
+                  <Link key={issue.id} href={`/admin/issues/${issue.id}`} className="block">
+                    <div className="rounded-lg border p-3 transition-colors hover:bg-muted/50">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="font-medium">{issue.title}</p>
+                          <p className="text-sm text-muted-foreground">
+                            Reported by {issue.reporter} on {clientLoaded ? new Date(issue.date).toLocaleDateString() : '...'}
+                          </p>
+                        </div>
+                        <Badge className={statusColors[issue.status]}>{issue.status}</Badge>
                       </div>
-                      <Badge className={statusColors[issue.status]}>{issue.status}</Badge>
                     </div>
-                  </div>
+                  </Link>
                 ))}
                 {issues.length === 0 && (
                     <div className="text-center p-4 text-muted-foreground">No open issues. Great job!</div>
