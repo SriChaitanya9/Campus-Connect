@@ -16,7 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,17 +26,36 @@ import {
 import Link from 'next/link';
 
 // In a real app, this would come from an auth context
-const MOCK_LOGGED_IN_USER = {
+const MOCK_LOGGED_IN_USER_BASE = {
     name: 'Principal Davis',
     email: 'principal.davis@example.com',
     role: 'Administrator',
     avatar: 'https://picsum.photos/seed/a1/100/100'
 };
 
+const getInitialUser = () => {
+  if (typeof window === 'undefined') {
+    return MOCK_LOGGED_IN_USER_BASE;
+  }
+  const savedAvatar = localStorage.getItem('adminAvatar');
+  return {
+    ...MOCK_LOGGED_IN_USER_BASE,
+    avatar: savedAvatar || MOCK_LOGGED_IN_USER_BASE.avatar,
+  };
+};
+
 
 export default function AdminProfilePage() {
     const { toast } = useToast();
-    const [user, setUser] = useState(MOCK_LOGGED_IN_USER);
+    const [user, setUser] = useState(getInitialUser());
+    
+    // This effect runs on the client after initial render to get the latest avatar
+    useEffect(() => {
+        const savedAvatar = localStorage.getItem('adminAvatar');
+        if (savedAvatar) {
+            setUser(prevUser => ({...prevUser, avatar: savedAvatar}));
+        }
+    }, []);
 
     const handlePasswordReset = () => {
         toast({
@@ -47,7 +66,10 @@ export default function AdminProfilePage() {
 
     const handlePhotoChange = () => {
         const newAvatarUrl = `https://picsum.photos/seed/${Date.now()}/100/100`;
+        localStorage.setItem('adminAvatar', newAvatarUrl);
         setUser(prevUser => ({...prevUser, avatar: newAvatarUrl}));
+        // Manually dispatch an event so other components (like UserNav) can update
+        window.dispatchEvent(new Event('storage'));
         toast({
             title: "Photo Updated",
             description: "Your profile photo has been changed.",
@@ -55,7 +77,10 @@ export default function AdminProfilePage() {
     };
 
     const handleRemovePhoto = () => {
+        localStorage.removeItem('adminAvatar');
         setUser(prevUser => ({...prevUser, avatar: ''}));
+         // Manually dispatch an event so other components (like UserNav) can update
+        window.dispatchEvent(new Event('storage'));
         toast({
             title: "Photo Removed",
             description: "Your profile photo has been removed.",
