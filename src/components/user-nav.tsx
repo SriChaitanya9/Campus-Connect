@@ -25,7 +25,7 @@ export function UserNav() {
   // Determine the correct profile link based on the user's role
   const profileLink = `/${role}/profile`;
 
-  const settingsLink = role === 'admin' ? '/admin/billing' : `/${role}/settings`;
+  const settingsLink = `/${role}/profile`;
 
   return (
     <DropdownMenu>
