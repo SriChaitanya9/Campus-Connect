@@ -374,8 +374,12 @@ export function getMockData() {
         const savedData = localStorage.getItem('campusConnectMockData');
         if (savedData) {
             try {
-                // Ensure all issues have a comments array
                 const parsedData = JSON.parse(savedData);
+                // **THE FIX**: Ensure admin email is always correct, preventing stale cache issues.
+                if (parsedData.admins && parsedData.admins[0]) {
+                  parsedData.admins[0].email = 'admin@example.com';
+                }
+                
                 if (parsedData.reportedIssues) {
                     parsedData.reportedIssues = parsedData.reportedIssues.map((issue: ReportedIssue) => ({
                         ...issue,
