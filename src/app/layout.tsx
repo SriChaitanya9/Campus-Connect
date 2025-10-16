@@ -24,6 +24,7 @@ const sourceCodePro = Source_Code_Pro({
 export const metadata: Metadata = {
   title: 'CampusConnect',
   description: 'A modern solution for school management.',
+  viewport: 'width=device-width, initial-scale=1',
 };
 
 export default function RootLayout({
