@@ -25,8 +25,6 @@ export function UserNav() {
   // Determine the correct profile link based on the user's role
   const profileLink = `/${role}/profile`;
 
-  const settingsLink = `/${role}/profile`;
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -50,9 +48,6 @@ export function UserNav() {
         <DropdownMenuGroup>
           <DropdownMenuItem asChild>
             <Link href={profileLink}>Profile</Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link href={settingsLink}>Settings</Link>
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
