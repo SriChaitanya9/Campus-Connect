@@ -11,11 +11,12 @@ import {
 } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { KeyRound, Mail, User, Bell } from 'lucide-react';
+import { KeyRound, Mail, User, Bell, Camera } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
+import { useState } from 'react';
 
 // In a real app, this would come from an auth context
 const MOCK_LOGGED_IN_USER = {
@@ -28,11 +29,21 @@ const MOCK_LOGGED_IN_USER = {
 
 export default function AdminProfilePage() {
     const { toast } = useToast();
+    const [user, setUser] = useState(MOCK_LOGGED_IN_USER);
 
     const handlePasswordReset = () => {
         toast({
             title: "Password Reset Link Sent",
-            description: `An email has been sent to ${MOCK_LOGGED_IN_USER.email} with instructions to reset your password.`,
+            description: `An email has been sent to ${user.email} with instructions to reset your password.`,
+        });
+    };
+
+    const handlePhotoChange = () => {
+        const newAvatarUrl = `https://picsum.photos/seed/${Date.now()}/100/100`;
+        setUser(prevUser => ({...prevUser, avatar: newAvatarUrl}));
+        toast({
+            title: "Photo Updated",
+            description: "Your profile photo has been changed.",
         });
     };
 
@@ -42,12 +53,23 @@ export default function AdminProfilePage() {
        
         <Card>
             <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center">
-                <Avatar className="h-24 w-24 border-2 border-primary">
-                    <AvatarImage src={MOCK_LOGGED_IN_USER.avatar} alt={MOCK_LOGGED_IN_USER.name} data-ai-hint="person portrait" />
-                    <AvatarFallback>{MOCK_LOGGED_IN_USER.name.charAt(0)}</AvatarFallback>
-                </Avatar>
+                <div className="relative group">
+                    <Avatar className="h-24 w-24 border-2 border-primary">
+                        <AvatarImage src={user.avatar} alt={user.name} data-ai-hint="person portrait" />
+                        <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                    <Button 
+                        variant="outline"
+                        size="icon"
+                        className="absolute bottom-0 right-0 h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 transition-opacity bg-background/70 hover:bg-background"
+                        onClick={handlePhotoChange}
+                    >
+                        <Camera className="h-4 w-4" />
+                        <span className="sr-only">Change Photo</span>
+                    </Button>
+                </div>
                 <div className="space-y-1">
-                    <CardTitle className="text-3xl">{MOCK_LOGGED_IN_USER.name}</CardTitle>
+                    <CardTitle className="text-3xl">{user.name}</CardTitle>
                     <CardDescription>Manage your personal information and account settings.</CardDescription>
                 </div>
             </CardHeader>
@@ -59,21 +81,21 @@ export default function AdminProfilePage() {
                             <User className="text-muted-foreground" />
                             <div>
                                 <p className="text-sm text-muted-foreground">Full Name</p>
-                                <p className="font-medium">{MOCK_LOGGED_IN_USER.name}</p>
+                                <p className="font-medium">{user.name}</p>
                             </div>
                         </div>
                         <div className="flex items-center gap-3">
                             <Mail className="text-muted-foreground" />
                             <div>
                                 <p className="text-sm text-muted-foreground">Email Address</p>
-                                <p className="font-medium">{MOCK_LOGGED_IN_USER.email}</p>
+                                <p className="font-medium">{user.email}</p>
                             </div>
                         </div>
                          <div className="flex items-center gap-3">
                             <User className="text-muted-foreground" />
                             <div>
                                 <p className="text-sm text-muted-foreground">Role</p>
-                                <p className="font-medium">{MOCK_LOGGED_IN_USER.role}</p>
+                                <p className="font-medium">{user.role}</p>
                             </div>
                         </div>
                     </div>
