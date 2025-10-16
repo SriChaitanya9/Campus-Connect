@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -22,7 +21,7 @@ export function LandingPage() {
   const handleLogin = (e: FormEvent) => {
     e.preventDefault();
     const data = getMockData();
-    const normalizedEmail = email.toLowerCase();
+    const normalizedEmail = email.toLowerCase().trim();
 
     if (!normalizedEmail) {
         toast({
@@ -33,60 +32,45 @@ export function LandingPage() {
         return;
     }
 
+    // --- Start of New, Simplified Logic ---
+
+    // 1. Check for Admin
     if (normalizedEmail === 'admin@example.com') {
-        const principal = data.admins.find((a: Admin) => a.role === 'Administrator') || data.admins[0];
-        if (principal) {
-            localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: principal.id }));
-            router.push('/admin/dashboard');
-            return;
-        }
+      const adminUser = data.admins.find((a: Admin) => a.role === 'Administrator') || data.admins[0];
+      if (adminUser) {
+        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: adminUser.id }));
+        router.push('/admin/dashboard');
+        return; // Exit after successful login
+      }
     }
 
+    // 2. Check for Teacher
     if (normalizedEmail === 'teacher@example.com') {
-        const firstTeacher = data.teachers[0];
-        if (firstTeacher) {
-            localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: firstTeacher.id }));
-            router.push('/teacher/dashboard');
-            return;
-        }
+      const teacherUser = data.teachers[0];
+      if (teacherUser) {
+        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: teacherUser.id }));
+        router.push('/teacher/dashboard');
+        return; // Exit after successful login
+      }
     }
 
+    // 3. Check for Student
     if (normalizedEmail === 'student@example.com') {
-        const firstStudent = data.students[0];
-        if (firstStudent) {
-            localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: firstStudent.id }));
-            router.push('/student/dashboard');
-            return;
-        }
+      const studentUser = data.students[0];
+      if (studentUser) {
+        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: studentUser.id }));
+        router.push('/student/dashboard');
+        return; // Exit after successful login
+      }
     }
     
-    // Check for specific users only if the generic ones fail.
-    // This makes the generic ones the primary way to log in for testing.
-    const admin = data.admins.find((a: Admin) => a.email.toLowerCase() === normalizedEmail);
-    if (admin) {
-      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: admin.id }));
-      router.push('/admin/dashboard');
-      return;
-    }
+    // --- End of New Logic ---
 
-    const teacher = data.teachers.find((t: Teacher) => t.email.toLowerCase() === normalizedEmail);
-    if (teacher) {
-      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: teacher.id }));
-      router.push('/teacher/dashboard');
-      return;
-    }
-
-    const student = data.students.find((s: Student) => s.email && s.email.toLowerCase() === normalizedEmail);
-    if (student) {
-      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: student.id }));
-      router.push('/student/dashboard');
-      return;
-    }
-
+    // 4. If no match was found above, show the error.
     toast({
       variant: 'destructive',
       title: 'Login Failed',
-      description: 'Please use a valid test email like admin@example.com, teacher@example.com, or student@example.com',
+      description: 'Please use a valid test email: admin@example.com, teacher@example.com, or student@example.com',
     });
   };
 
