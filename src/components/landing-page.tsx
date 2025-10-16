@@ -22,7 +22,7 @@ export function LandingPage() {
     const data = getMockData();
     const normalizedEmail = email.toLowerCase();
 
-    // Specific user logins
+    // Check for specific users first
     const admin = data.admins.find(a => a.email.toLowerCase() === normalizedEmail);
     if (admin) {
         localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: admin.id }));
@@ -44,22 +44,27 @@ export function LandingPage() {
         return;
     }
     
-    // Legacy generic logins for convenience
+    // Fallback to generic role-based logins
     if (normalizedEmail === 'admin@example.com') {
-      const principal = data.admins.find(a => a.role === 'Administrator');
+      const principal = data.admins.find((a: { role: string; }) => a.role === 'Administrator');
       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: principal?.id || 'A01' }));
       router.push('/admin/dashboard');
       return;
-    } else if (normalizedEmail === 'teacher@example.com') {
+    }
+    
+    if (normalizedEmail === 'teacher@example.com') {
       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: data.teachers[0]?.id || 'T01' }));
       router.push('/teacher/dashboard');
       return;
-    } else if (normalizedEmail === 'student@example.com') {
+    }
+    
+    if (normalizedEmail === 'student@example.com') {
       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: data.students[0]?.id || 'S001' }));
       router.push('/student/dashboard');
       return;
     }
 
+    // If no user is found
     toast({
         variant: 'destructive',
         title: 'Login Failed',
