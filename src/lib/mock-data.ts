@@ -174,6 +174,18 @@ const initialMockRoles: Role[] = [
     {
         name: 'Accountant',
         permissions: ['/admin/dashboard', '/admin/fees', '/admin/reports', '/admin/billing']
+    },
+    {
+        name: 'Teacher',
+        permissions: ['/admin/dashboard', '/admin/academics', '/admin/timetable', '/admin/events'],
+    },
+    {
+        name: 'Librarian',
+        permissions: ['/admin/dashboard', '/admin/academics', '/admin/users'],
+    },
+    {
+        name: 'Administrative Officer',
+        permissions: ['/admin/dashboard', '/admin/users', '/admin/communication', '/admin/reports', '/admin/events'],
     }
 ];
 
@@ -336,8 +348,14 @@ export function getMockData() {
                 return JSON.parse(savedData);
             } catch (e) {
                 console.error("Failed to parse mock data from localStorage", e);
-                return mockData;
+                // If parsing fails, reset to initial data
+                localStorage.setItem('campusConnectMockData', JSON.stringify(initialMockData));
+                return initialMockData;
             }
+        } else {
+            // Initialize localStorage if it's empty
+            localStorage.setItem('campusConnectMockData', JSON.stringify(initialMockData));
+            return initialMockData;
         }
     }
     return mockData;
@@ -452,5 +470,3 @@ export function getStudentAttendanceForMonth(studentId: string, month: Date): Da
   studentAttendanceCache.set(cacheKey, attendance);
   return attendance;
 }
-
-    
