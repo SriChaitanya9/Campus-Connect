@@ -22,6 +22,7 @@ export function LandingPage() {
     const data = getMockData();
     const normalizedEmail = email.toLowerCase();
 
+    // Specific user logins
     const admin = data.admins.find(a => a.email.toLowerCase() === normalizedEmail);
     if (admin) {
         localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: admin.id }));
@@ -36,14 +37,14 @@ export function LandingPage() {
         return;
     }
     
-    const student = data.students.find(s => s.email.toLowerCase() === normalizedEmail);
+    const student = data.students.find(s => s.email && s.email.toLowerCase() === normalizedEmail);
     if (student) {
         localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: student.id }));
         router.push('/student/dashboard');
         return;
     }
     
-    // Legacy generic logins
+    // Legacy generic logins for convenience
     if (normalizedEmail === 'admin@example.com') {
       const principal = data.admins.find(a => a.role === 'Administrator');
       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: principal?.id || 'A01' }));
