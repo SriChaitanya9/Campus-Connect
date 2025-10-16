@@ -132,6 +132,7 @@ export default function AdminDashboardPage() {
     { title: 'Fees', href: '/admin/fees', icon: <Receipt /> },
     { title: 'Communication', href: '/admin/communication', icon: <Megaphone /> },
     { title: 'View Reports', href: '/admin/reports', icon: <BarChart3 /> },
+    { title: 'Issue Tracker', href: '/admin/issues', icon: <ShieldAlert /> },
   ];
   
   const initialQuickLinks = allPossibleLinks.slice(0, 4);
@@ -147,6 +148,14 @@ export default function AdminDashboardPage() {
   }
 
   const handleAddQuickLink = (linkToAdd: { title: string; href: string; icon: JSX.Element; }) => {
+    if (quickLinks.length >= 6) {
+        toast({
+            variant: "destructive",
+            title: "Limit Reached",
+            description: "You can add a maximum of 6 quick actions."
+        });
+        return;
+    }
     updateQuickLinks([...quickLinks, linkToAdd]);
     toast({
       title: "Quick Action Added",
@@ -247,7 +256,7 @@ export default function AdminDashboardPage() {
                     </Button>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
+                        <Button variant="ghost" size="icon" disabled={quickLinks.length >= 6}>
                           <PlusCircle className="h-5 w-5" />
                           <span className="sr-only">Add Quick Action</span>
                         </Button>
@@ -304,7 +313,9 @@ export default function AdminDashboardPage() {
                         </CardTitle>
                         <CardDescription>Recent issues reported by students & teachers.</CardDescription>
                     </div>
-                     <Button variant="outline" size="sm">View All</Button>
+                     <Button variant="outline" size="sm" asChild>
+                       <Link href="/admin/issues">View All</Link>
+                     </Button>
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -382,7 +393,3 @@ export default function AdminDashboardPage() {
     </>
   );
 }
-
-    
-
-    

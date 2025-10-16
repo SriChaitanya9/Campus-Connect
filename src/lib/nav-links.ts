@@ -1,3 +1,4 @@
+
 import {
   Archive,
   BookOpen,
@@ -14,6 +15,7 @@ import {
   Receipt,
   CreditCard,
   CalendarClock,
+  ShieldAlert,
 } from 'lucide-react';
 
 export const studentNavLinks = [
@@ -37,6 +39,7 @@ export const adminNavLinks = [
   { href: '/admin/fees', label: 'Fees', icon: Receipt },
   { href: '/admin/communication', label: 'Communication', icon: Megaphone },
   { href: '/admin/reports', label: 'Reports', icon: BarChart3 },
+  { href: '/admin/issues', label: 'Issue Tracker', icon: ShieldAlert },
   { href: '/admin/archive', label: 'Archive', icon: Archive },
   { href: '/admin/billing', label: 'Billing', icon: CreditCard },
 ];
