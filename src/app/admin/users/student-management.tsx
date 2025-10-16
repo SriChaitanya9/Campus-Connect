@@ -106,14 +106,24 @@ export function StudentManagement() {
 
   const handleStudentFormSubmit = (formData: AddStudentFormValues) => {
     if (studentToEdit) {
-      // Edit existing student
-      const updatedStudents = students.map(s => s.id === studentToEdit.id ? { ...s, name: `${formData.firstName} ${formData.lastName}`, ...formData } : s);
-      setStudents(updatedStudents);
-      const studentIndex = defaultStudents.findIndex(s => s.id === studentToEdit.id);
-      if(studentIndex !== -1) {
-          Object.assign(defaultStudents[studentIndex], { ...studentToEdit, name: `${formData.firstName} ${formData.lastName}`, ...formData });
-      }
-      toast({ title: 'Student Updated', description: 'Student details have been saved.' });
+        // Edit existing student
+        const updatedStudentData = {
+            ...studentToEdit,
+            ...formData,
+            name: `${formData.firstName} ${formData.lastName}`,
+        };
+
+        const updatedStudents = students.map(s => 
+            s.id === studentToEdit.id ? updatedStudentData : s
+        );
+        setStudents(updatedStudents);
+
+        const studentIndexInDefault = defaultStudents.findIndex(s => s.id === studentToEdit.id);
+        if (studentIndexInDefault !== -1) {
+            defaultStudents[studentIndexInDefault] = updatedStudentData;
+        }
+
+        toast({ title: 'Student Updated', description: 'Student details have been saved.' });
     } else {
       // Add new student
       if (!selectedClassSection) return;
@@ -223,15 +233,17 @@ export function StudentManagement() {
   };
 
   const handleSectionChange = (studentId: string, newClass: string, newSection: string) => {
+    const classNumber = newClass.split(' ')[1];
     const updatedStudents = students.map(s => 
       s.id === studentId 
-        ? { ...s, class: newClass.split(' ')[1], section: newSection } 
+        ? { ...s, class: classNumber, section: newSection } 
         : s
     );
     setStudents(updatedStudents);
+
     const studentIndex = defaultStudents.findIndex(s => s.id === studentId);
     if(studentIndex !== -1) {
-      defaultStudents[studentIndex].class = newClass.split(' ')[1];
+      defaultStudents[studentIndex].class = classNumber;
       defaultStudents[studentIndex].section = newSection;
     }
     setStudentToMove(null);
@@ -309,27 +321,33 @@ export function StudentManagement() {
   };
 
   const handleBulkDelete = () => {
-    const updatedStudents = students.filter(s => !selectedStudentIds.includes(s.id));
-    setStudents(updatedStudents);
-    selectedStudentIds.forEach(id => {
-      const index = defaultStudents.findIndex(s => s.id === id);
-      if(index !== -1) defaultStudents.splice(index, 1);
-    });
+    // Update local state
+    setStudents(prevStudents => prevStudents.filter(s => !selectedStudentIds.includes(s.id)));
+    
+    // Update master mock data
+    const selectedSet = new Set(selectedStudentIds);
+    const updatedDefaultStudents = defaultStudents.filter(s => !selectedSet.has(s.id));
+    // This is tricky; we need to mutate the original array for other components to see the change.
+    defaultStudents.length = 0;
+    Array.prototype.push.apply(defaultStudents, updatedDefaultStudents);
+
     toast({ title: `${selectedStudentIds.length} Students Deleted`, description: 'The selected students have been removed.' });
     setSelectedStudentIds([]);
   };
 
   const handleBulkSectionChange = (newClass: string, newSection: string) => {
+    const classNumber = newClass.split(' ')[1];
     const updatedStudents = students.map(s => 
       selectedStudentIds.includes(s.id)
-        ? { ...s, class: newClass.split(' ')[1], section: newSection } 
+        ? { ...s, class: classNumber, section: newSection } 
         : s
     );
     setStudents(updatedStudents);
+
     selectedStudentIds.forEach(id => {
       const studentIndex = defaultStudents.findIndex(s => s.id === id);
       if(studentIndex !== -1) {
-        defaultStudents[studentIndex].class = newClass.split(' ')[1];
+        defaultStudents[studentIndex].class = classNumber;
         defaultStudents[studentIndex].section = newSection;
       }
     });

@@ -95,6 +95,20 @@ export default function StudentProfilePage() {
   }, []);
 
   useEffect(() => {
+    // This effect ensures that if the underlying mock data changes (e.g., due to an edit on another page),
+    // this component re-fetches the correct student data.
+    const currentStudentData = defaultStudents.find((s) => s.id === id);
+    if (currentStudentData) {
+        // Simple check to prevent unnecessary re-renders if data is the same
+        if (JSON.stringify(currentStudentData) !== JSON.stringify(student)) {
+            setStudent(currentStudentData);
+        }
+    } else {
+        setStudent(undefined);
+    }
+  }, [id, student]);
+
+  useEffect(() => {
     if (student) {
       const record = getFeeRecordForStudent(student);
       setFeeRecord(record);
@@ -113,8 +127,8 @@ export default function StudentProfilePage() {
     if (studentIndex !== -1) {
         const currentStudent = defaultStudents[studentIndex];
         const updatedStudentData = { ...currentStudent, fees: updatedFees };
-        defaultStudents.splice(studentIndex, 1, updatedStudentData); // Use splice to replace
-        setStudent(updatedStudentData);
+        defaultStudents[studentIndex] = updatedStudentData;
+        setStudent(updatedStudentData); // Update local state to re-render
     }
     
     toast({
@@ -388,5 +402,3 @@ export default function StudentProfilePage() {
     </>
   );
 }
-
-    
