@@ -24,7 +24,6 @@ const sourceCodePro = Source_Code_Pro({
 export const metadata: Metadata = {
   title: 'CampusConnect',
   description: 'A modern solution for school management.',
-  viewport: 'width=device-width, initial-scale=1',
 };
 
 export default function RootLayout({
@@ -34,7 +33,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`dark ${ptSans.variable} ${playfairDisplay.variable} ${sourceCodePro.variable}`}>
-      <head />
+      <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+      </head>
       <body className="font-body antialiased bg-gradient-to-br from-background to-slate-900">
         {children}
         <Toaster />
