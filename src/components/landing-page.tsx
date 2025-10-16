@@ -24,14 +24,11 @@ export function LandingPage() {
     const data = getMockData();
     const normalizedEmail = email.toLowerCase();
     
-    let userFound = false;
-
-    // 1. Check for specific users first
+    // Attempt to log in a specific user
     const admin = data.admins.find((a: Admin) => a.email.toLowerCase() === normalizedEmail);
     if (admin) {
       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: admin.id }));
       router.push('/admin/dashboard');
-      userFound = true;
       return;
     }
 
@@ -39,7 +36,6 @@ export function LandingPage() {
     if (teacher) {
       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: teacher.id }));
       router.push('/teacher/dashboard');
-      userFound = true;
       return;
     }
 
@@ -47,38 +43,32 @@ export function LandingPage() {
     if (student) {
       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: student.id }));
       router.push('/student/dashboard');
-      userFound = true;
       return;
     }
 
-    // 2. If no specific user is found, check for generic roles
-    if (!userFound) {
-      if (normalizedEmail === 'admin@example.com') {
-        const principal = data.admins.find((a: Admin) => a.role === 'Administrator') || data.admins[0];
-        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: principal?.id || 'A01' }));
-        router.push('/admin/dashboard');
-        userFound = true;
-        return;
-      }
+    // If no specific user found, check for generic roles
+    if (normalizedEmail === 'admin@example.com') {
+      const principal = data.admins.find((a: Admin) => a.role === 'Administrator') || data.admins[0];
+      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: principal?.id || 'A01' }));
+      router.push('/admin/dashboard');
+      return;
+    }
 
-      if (normalizedEmail === 'teacher@example.com') {
-        const firstTeacher = data.teachers[0];
-        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: firstTeacher?.id || 'T01' }));
-        router.push('/teacher/dashboard');
-        userFound = true;
-        return;
-      }
+    if (normalizedEmail === 'teacher@example.com') {
+      const firstTeacher = data.teachers[0];
+      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: firstTeacher?.id || 'T01' }));
+      router.push('/teacher/dashboard');
+      return;
+    }
 
-      if (normalizedEmail === 'student@example.com') {
-        const firstStudent = data.students[0];
-        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: firstStudent?.id || 'S001' }));
-        router.push('/student/dashboard');
-        userFound = true;
-        return;
-      }
+    if (normalizedEmail === 'student@example.com') {
+      const firstStudent = data.students[0];
+      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: firstStudent?.id || 'S001' }));
+      router.push('/student/dashboard');
+      return;
     }
     
-    // 3. If no user is found at all
+    // If no user is found at all
     toast({
       variant: 'destructive',
       title: 'Login Failed',
@@ -115,7 +105,7 @@ export function LandingPage() {
                   <Label htmlFor="password">Password</Label>
                   <div className="relative">
                       <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                      <Input id="password" type="password" placeholder="••••••••" className="pl-10" defaultValue="password" />
+                      <Input id="password" type="password" placeholder="••••••••" defaultValue="password" />
                   </div>
               </div>
               
