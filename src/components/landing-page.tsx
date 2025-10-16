@@ -24,66 +24,35 @@ export function LandingPage() {
     const data = getMockData();
     const normalizedEmail = email.toLowerCase().trim();
     
-    let userFound = false;
+    // --- SIMPLE & RELIABLE LOGIN LOGIC ---
 
-    // 1. Check for specific users first
-    const admin = data.admins.find((a: Admin) => a.email === normalizedEmail);
-    if (admin) {
-      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: admin.id }));
-      router.push('/admin/dashboard');
-      userFound = true;
-      return;
-    }
-
-    const teacher = data.teachers.find((t: Teacher) => t.email === normalizedEmail);
-    if (teacher) {
-      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: teacher.id }));
-      router.push('/teacher/dashboard');
-      userFound = true;
-      return;
-    }
-    
-    const student = data.students.find((s: Student) => s.email === normalizedEmail);
-    if (student) {
-      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: student.id }));
-      router.push('/student/dashboard');
-      userFound = true;
-      return;
-    }
-    
-    // 2. If no specific user, check for generic test emails
     if (normalizedEmail === 'admin@example.com') {
-      const adminUser = data.admins.find((a: Admin) => a.role === 'Administrator') || data.admins[0];
+      const adminUser = data.admins.find((a: Admin) => a.email === 'admin@example.com') || data.admins[0];
       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: adminUser.id }));
       router.push('/admin/dashboard');
-      userFound = true;
       return;
-    }
+    } 
     
     if (normalizedEmail === 'teacher@example.com') {
       const teacherUser = data.teachers[0];
       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: teacherUser.id }));
       router.push('/teacher/dashboard');
-      userFound = true;
       return;
-    }
+    } 
     
     if (normalizedEmail === 'student@example.com') {
       const studentUser = data.students[0];
       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: studentUser.id }));
       router.push('/student/dashboard');
-      userFound = true;
       return;
     }
-    
-    // 3. If no user found at all
-    if (!userFound) {
-      toast({
-        variant: 'destructive',
-        title: 'Login Failed',
-        description: 'Please use a valid test email.',
-      });
-    }
+
+    // This will only be reached if none of the above emails match.
+    toast({
+      variant: 'destructive',
+      title: 'Login Failed',
+      description: 'Please use a valid test email: admin@example.com, teacher@example.com, or student@example.com',
+    });
   };
 
   return (
@@ -109,7 +78,7 @@ export function LandingPage() {
                       <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                       <Input id="email" type="email" placeholder="admin@example.com" className="pl-10" value={email} onChange={(e) => setEmail(e.target.value)} />
                   </div>
-                   <p className="text-xs text-muted-foreground">Try: `admin@example.com` or `alice.j@example.com`</p>
+                   <p className="text-xs text-muted-foreground">Try: `admin@example.com`, `teacher@example.com`, etc.</p>
               </div>
                <div className="space-y-2">
                   <Label htmlFor="password">Password</Label>
