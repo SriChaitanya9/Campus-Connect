@@ -1,3 +1,4 @@
+
 'use client';
 import {
   Avatar,
@@ -15,8 +16,17 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 export function UserNav() {
+  const pathname = usePathname();
+  const role = pathname.split('/')[1] || 'student';
+
+  // Determine the correct profile link based on the user's role
+  const profileLink = `/${role}/profile`;
+
+  const settingsLink = role === 'admin' ? '/admin/billing' : `/${role}/settings`;
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -38,11 +48,11 @@ export function UserNav() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem>
-            Profile
+          <DropdownMenuItem asChild>
+            <Link href={profileLink}>Profile</Link>
           </DropdownMenuItem>
-          <DropdownMenuItem>
-            Settings
+          <DropdownMenuItem asChild>
+            <Link href={settingsLink}>Settings</Link>
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
