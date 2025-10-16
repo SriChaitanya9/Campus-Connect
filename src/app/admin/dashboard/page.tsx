@@ -134,7 +134,7 @@ export default function AdminDashboardPage() {
     { title: 'View Reports', href: '/admin/reports', icon: <BarChart3 /> },
   ];
   
-  const initialQuickLinks = allPossibleLinks.slice(0, 3);
+  const initialQuickLinks = allPossibleLinks.slice(0, 4);
   
   const addableLinks = useMemo(() => {
     const existingHrefs = new Set(quickLinks.map(link => link.href));
@@ -267,13 +267,13 @@ export default function AdminDashboardPage() {
                     </DropdownMenu>
                   </div>
                 </CardHeader>
-                <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <CardContent className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
                 {quickLinks.map((link) => (
                     <div key={link.href} className="relative group">
                       <Link href={link.href} passHref>
-                        <Button variant="outline" className="w-full justify-start text-base h-auto min-h-12 py-2 px-4">
-                            <div className="flex items-center gap-2">
-                              {link.icon}
+                        <Button variant="outline" className="w-full justify-start text-base h-auto min-h-[48px] py-2 px-4 whitespace-normal">
+                            <div className="flex items-start text-left gap-3">
+                              <div className="mt-1">{link.icon}</div>
                               <span>{link.title}</span>
                             </div>
                         </Button>
@@ -382,5 +382,7 @@ export default function AdminDashboardPage() {
     </>
   );
 }
+
+    
 
     
