@@ -12,6 +12,7 @@ import { ArrowRight, Bot, Lock, Mail } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
 import { getMockData } from '@/lib/mock-data';
+import type { Admin, Teacher, Student } from '@/lib/types';
 
 export function LandingPage() {
   const router = useRouter();
@@ -24,21 +25,21 @@ export function LandingPage() {
     const normalizedEmail = email.toLowerCase();
 
     // Check for a specific user across all roles
-    const admin = data.admins.find(a => a.email.toLowerCase() === normalizedEmail);
+    const admin = data.admins.find((a: Admin) => a.email.toLowerCase() === normalizedEmail);
     if (admin) {
         localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: admin.id }));
         router.push('/admin/dashboard');
         return;
     }
     
-    const teacher = data.teachers.find(t => t.email.toLowerCase() === normalizedEmail);
+    const teacher = data.teachers.find((t: Teacher) => t.email.toLowerCase() === normalizedEmail);
     if (teacher) {
         localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: teacher.id }));
         router.push('/teacher/dashboard');
         return;
     }
     
-    const student = data.students.find(s => s.email && s.email.toLowerCase() === normalizedEmail);
+    const student = data.students.find((s: Student) => s.email && s.email.toLowerCase() === normalizedEmail);
     if (student) {
         localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: student.id }));
         router.push('/student/dashboard');
@@ -47,20 +48,22 @@ export function LandingPage() {
     
     // If no specific user is found, check for generic role-based logins
     if (normalizedEmail === 'admin@example.com') {
-      const principal = data.admins.find((a: { role: string; }) => a.role === 'Administrator');
+      const principal = data.admins.find((a: Admin) => a.role === 'Administrator');
       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: principal?.id || 'A01' }));
       router.push('/admin/dashboard');
       return;
     }
     
     if (normalizedEmail === 'teacher@example.com') {
-      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: data.teachers[0]?.id || 'T01' }));
+      const firstTeacher = data.teachers[0];
+      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: firstTeacher?.id || 'T01' }));
       router.push('/teacher/dashboard');
       return;
     }
     
     if (normalizedEmail === 'student@example.com') {
-      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: data.students[0]?.id || 'S001' }));
+      const firstStudent = data.students[0];
+      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: firstStudent?.id || 'S001' }));
       router.push('/student/dashboard');
       return;
     }
@@ -96,7 +99,7 @@ export function LandingPage() {
                       <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                       <Input id="email" type="email" placeholder="admin@example.com" className="pl-10" value={email} onChange={(e) => setEmail(e.target.value)} />
                   </div>
-                   <p className="text-xs text-muted-foreground">Try: `alice.j@example.com` or `john.smith@example.com`</p>
+                   <p className="text-xs text-muted-foreground">Try: `alice.j@example.com` or `admin@example.com`</p>
               </div>
                <div className="space-y-2">
                   <Label htmlFor="password">Password</Label>
@@ -115,7 +118,7 @@ export function LandingPage() {
 
       <footer className="mt-20 text-center text-sm text-muted-foreground z-10">
         <p>&copy; {new Date().getFullYear()} CampusConnect. All rights reserved.</p>
-        <p className="text-xs">Mock Emails: admin@example.com, alice.j@example.com, bob.w@example.com, john.smith@example.com, emily.clark@example.com</p>
+        <p className="text-xs">Mock Emails: `alice.j@example.com`, `john.smith@example.com`, `admin@example.com`</p>
       </footer>
     </div>
   );
