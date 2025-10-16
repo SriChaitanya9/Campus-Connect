@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -23,50 +24,50 @@ export function LandingPage() {
     const data = getMockData();
     const normalizedEmail = email.toLowerCase().trim();
 
-    if (!normalizedEmail) {
-        toast({
-            variant: 'destructive',
-            title: 'Login Failed',
-            description: 'Please enter an email address.',
-        });
+    if (normalizedEmail === 'admin@example.com') {
+      const adminUser = data.admins.find((a: Admin) => a.role === 'Administrator') || data.admins[0];
+      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: adminUser.id }));
+      router.push('/admin/dashboard');
+      return;
+    }
+    
+    if (normalizedEmail === 'teacher@example.com') {
+      const teacherUser = data.teachers[0];
+      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: teacherUser.id }));
+      router.push('/teacher/dashboard');
+      return;
+    }
+    
+    if (normalizedEmail === 'student@example.com') {
+      const studentUser = data.students[0];
+      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: studentUser.id }));
+      router.push('/student/dashboard');
+      return;
+    }
+    
+    // Fallback for any specific user emails if needed in the future, but the primary logins are the ones above.
+    const specificStudent = data.students.find((s: Student) => s.email === normalizedEmail);
+    if (specificStudent) {
+        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: specificStudent.id }));
+        router.push('/student/dashboard');
         return;
     }
 
-    // --- Start of New, Simplified Logic ---
-
-    // 1. Check for Admin
-    if (normalizedEmail === 'admin@example.com') {
-      const adminUser = data.admins.find((a: Admin) => a.role === 'Administrator') || data.admins[0];
-      if (adminUser) {
-        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: adminUser.id }));
-        router.push('/admin/dashboard');
-        return; // Exit after successful login
-      }
-    }
-
-    // 2. Check for Teacher
-    if (normalizedEmail === 'teacher@example.com') {
-      const teacherUser = data.teachers[0];
-      if (teacherUser) {
-        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: teacherUser.id }));
+    const specificTeacher = data.teachers.find((t: Teacher) => t.email === normalizedEmail);
+    if (specificTeacher) {
+        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: specificTeacher.id }));
         router.push('/teacher/dashboard');
-        return; // Exit after successful login
-      }
+        return;
     }
 
-    // 3. Check for Student
-    if (normalizedEmail === 'student@example.com') {
-      const studentUser = data.students[0];
-      if (studentUser) {
-        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: studentUser.id }));
-        router.push('/student/dashboard');
-        return; // Exit after successful login
-      }
+    const specificAdmin = data.admins.find((a: Admin) => a.email === normalizedEmail);
+    if (specificAdmin) {
+        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: specificAdmin.id }));
+        router.push('/admin/dashboard');
+        return;
     }
-    
-    // --- End of New Logic ---
 
-    // 4. If no match was found above, show the error.
+
     toast({
       variant: 'destructive',
       title: 'Login Failed',
@@ -97,7 +98,7 @@ export function LandingPage() {
                       <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                       <Input id="email" type="email" placeholder="admin@example.com" className="pl-10" value={email} onChange={(e) => setEmail(e.target.value)} />
                   </div>
-                   <p className="text-xs text-muted-foreground">Try: `admin@example.com` or `teacher@example.com`</p>
+                   <p className="text-xs text-muted-foreground">Try: `admin@example.com`, `teacher@example.com`, or `student@example.com`</p>
               </div>
                <div className="space-y-2">
                   <Label htmlFor="password">Password</Label>
