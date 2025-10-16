@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
@@ -123,6 +124,14 @@ export function StudentManagement() {
         class: selectedClassSection.className.split(' ')[1],
         section: selectedClassSection.section,
         avatar: `https://picsum.photos/seed/${Math.random()}/100/100`,
+        fees: {
+            isHostelOpted: false,
+            isBusOpted: false,
+            tuition: 40000,
+            hostel: 15000,
+            bus: 5000,
+        },
+        payments: [],
       };
       const updatedStudents = [...students, newStudent];
       setStudents(updatedStudents);
