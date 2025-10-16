@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
@@ -98,15 +96,9 @@ export default function StudentProfilePage() {
     // This effect ensures that if the underlying mock data changes (e.g., due to an edit on another page),
     // this component re-fetches the correct student data.
     const currentStudentData = defaultStudents.find((s) => s.id === id);
-    if (currentStudentData) {
-        // Simple check to prevent unnecessary re-renders if data is the same
-        if (JSON.stringify(currentStudentData) !== JSON.stringify(student)) {
-            setStudent(currentStudentData);
-        }
-    } else {
-        setStudent(undefined);
-    }
-  }, [id, student]);
+    setStudent(currentStudentData);
+
+  }, [id, defaultStudents]);
 
   useEffect(() => {
     if (student) {
@@ -117,6 +109,8 @@ export default function StudentProfilePage() {
           hostel: String(student.fees.hostel),
           bus: String(student.fees.bus)
       });
+    } else {
+        setFeeRecord(undefined);
     }
   }, [student]);
   
@@ -125,10 +119,9 @@ export default function StudentProfilePage() {
   
     const studentIndex = defaultStudents.findIndex(s => s.id === student.id);
     if (studentIndex !== -1) {
-        const currentStudent = defaultStudents[studentIndex];
-        const updatedStudentData = { ...currentStudent, fees: updatedFees };
+        const updatedStudentData = { ...defaultStudents[studentIndex], fees: updatedFees };
         defaultStudents[studentIndex] = updatedStudentData;
-        setStudent(updatedStudentData); // Update local state to re-render
+        setStudent(updatedStudentData);
     }
     
     toast({
@@ -140,14 +133,13 @@ export default function StudentProfilePage() {
 
   const handlePhotoChange = () => {
     if (!student) return;
-    const newAvatarUrl = `https://picsum.photos/seed/${Math.random()}/100/100`;
-    const updatedStudent = { ...student, avatar: newAvatarUrl };
+    const newAvatarUrl = `https://picsum.photos/seed/${Date.now()}/100/100`;
     
-    setStudent(updatedStudent);
-
-    const studentIndex = defaultStudents.findIndex(s => s.id === student.id);
+    const studentIndex = defaultStudents.findIndex(t => t.id === student.id);
     if(studentIndex !== -1) {
+        const updatedStudent = { ...defaultStudents[studentIndex], avatar: newAvatarUrl };
         defaultStudents[studentIndex] = updatedStudent;
+        setStudent(updatedStudent);
     }
   };
   
@@ -166,11 +158,13 @@ export default function StudentProfilePage() {
     setEditableFees(prev => ({ ...prev, [feeType]: value }));
   
     const numericValue = Number(value);
-    const updatedFeesForSave = {
-      ...student.fees,
-      [feeType]: isNaN(numericValue) ? 0 : numericValue,
+    if(!isNaN(numericValue)) {
+        const updatedFeesForSave = {
+            ...student.fees,
+            [feeType]: numericValue,
+        }
+        handleSaveFeeChanges(updatedFeesForSave);
     }
-    handleSaveFeeChanges(updatedFeesForSave);
   };
   
   const handleResetPassword = () => {
@@ -194,8 +188,19 @@ export default function StudentProfilePage() {
 
   if (!student) {
     return (
-      <div className="flex h-full items-center justify-center">
-        <p>Student not found.</p>
+      <div className="flex h-full items-center justify-center p-8">
+        <Card className="w-full max-w-md text-center">
+            <CardHeader>
+                <CardTitle>Student Not Found</CardTitle>
+                <CardDescription>The student you are looking for does not exist or may have been deleted.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Button onClick={() => router.push('/admin/users')}>
+                    <ArrowLeft className="mr-2"/>
+                    Back to User Management
+                </Button>
+            </CardContent>
+        </Card>
       </div>
     );
   }
@@ -402,3 +407,5 @@ export default function StudentProfilePage() {
     </>
   );
 }
+
+    

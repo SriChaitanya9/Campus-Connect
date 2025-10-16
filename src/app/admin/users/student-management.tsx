@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
@@ -107,33 +105,29 @@ export function StudentManagement() {
   const handleStudentFormSubmit = (formData: AddStudentFormValues) => {
     if (studentToEdit) {
         // Edit existing student
-        const updatedStudentData = {
+        const updatedStudentData: Student = {
             ...studentToEdit,
             ...formData,
-            name: `${formData.firstName} ${formData.lastName}`,
+            name: `${formData.firstName} ${formData.middleName || ''} ${formData.lastName}`.replace(/\s+/g, ' ').trim(),
         };
-
-        const updatedStudents = students.map(s => 
-            s.id === studentToEdit.id ? updatedStudentData : s
-        );
-        setStudents(updatedStudents);
 
         const studentIndexInDefault = defaultStudents.findIndex(s => s.id === studentToEdit.id);
         if (studentIndexInDefault !== -1) {
             defaultStudents[studentIndexInDefault] = updatedStudentData;
         }
+        setStudents([...defaultStudents]);
 
         toast({ title: 'Student Updated', description: 'Student details have been saved.' });
     } else {
       // Add new student
       if (!selectedClassSection) return;
       const newStudent: Student = {
-        id: `S${Math.random().toString(36).substring(2, 7)}`,
+        id: `S${Date.now()}`,
         ...formData,
-        name: `${formData.firstName} ${formData.lastName}`,
+        name: `${formData.firstName} ${formData.middleName || ''} ${formData.lastName}`.replace(/\s+/g, ' ').trim(),
         class: selectedClassSection.className.split(' ')[1],
         section: selectedClassSection.section,
-        avatar: `https://picsum.photos/seed/${Math.random()}/100/100`,
+        avatar: `https://picsum.photos/seed/${Date.now()}/100/100`,
         fees: {
             isHostelOpted: false,
             isBusOpted: false,
@@ -143,9 +137,8 @@ export function StudentManagement() {
         },
         payments: [],
       };
-      const updatedStudents = [...students, newStudent];
-      setStudents(updatedStudents);
       defaultStudents.push(newStudent);
+      setStudents([...defaultStudents]);
       toast({ title: 'Student Added', description: 'The new student has been added to the roster.' });
     }
     setStudentToEdit(null);
@@ -225,48 +218,36 @@ export function StudentManagement() {
   };
 
   const handleDeleteStudent = (studentId: string) => {
-    const updatedStudents = students.filter(s => s.id !== studentId);
-    setStudents(updatedStudents);
     const index = defaultStudents.findIndex(s => s.id === studentId);
     if(index !== -1) defaultStudents.splice(index, 1);
+    setStudents([...defaultStudents]);
     toast({ title: 'Student Deleted', description: 'The student has been removed from the roster.' });
   };
 
   const handleSectionChange = (studentId: string, newClass: string, newSection: string) => {
     const classNumber = newClass.split(' ')[1];
-    const updatedStudents = students.map(s => 
-      s.id === studentId 
-        ? { ...s, class: classNumber, section: newSection } 
-        : s
-    );
-    setStudents(updatedStudents);
 
     const studentIndex = defaultStudents.findIndex(s => s.id === studentId);
     if(studentIndex !== -1) {
       defaultStudents[studentIndex].class = classNumber;
       defaultStudents[studentIndex].section = newSection;
     }
+    setStudents([...defaultStudents]);
     setStudentToMove(null);
     toast({ title: 'Student Moved', description: `The student has been moved to ${newClass}, Section ${newSection}.` });
   };
   
   const handlePhotoChange = (studentId: string) => {
-    const updatedStudents = students.map(s => {
-      if (s.id === studentId) {
-        const newAvatar = `https://picsum.photos/seed/${Math.random()}/100/100`;
-        const studentIndex = defaultStudents.findIndex(ds => ds.id === studentId);
-        if(studentIndex !== -1) {
-          defaultStudents[studentIndex].avatar = newAvatar;
-        }
-        return { ...s, avatar: newAvatar };
-      }
-      return s;
-    });
-    setStudents(updatedStudents);
-    toast({
-        title: 'Photo Changed',
-        description: 'The student\'s profile photo has been updated.',
-    });
+    const studentIndex = defaultStudents.findIndex(ds => ds.id === studentId);
+    if(studentIndex !== -1) {
+      const newAvatar = `https://picsum.photos/seed/${Date.now()}/100/100`;
+      defaultStudents[studentIndex].avatar = newAvatar;
+      setStudents([...defaultStudents]);
+      toast({
+          title: 'Photo Changed',
+          description: "The student's profile photo has been updated.",
+      });
+    }
   };
 
   const handleExport = (
@@ -321,29 +302,20 @@ export function StudentManagement() {
   };
 
   const handleBulkDelete = () => {
-    // Update local state
-    setStudents(prevStudents => prevStudents.filter(s => !selectedStudentIds.includes(s.id)));
-    
-    // Update master mock data
     const selectedSet = new Set(selectedStudentIds);
     const updatedDefaultStudents = defaultStudents.filter(s => !selectedSet.has(s.id));
-    // This is tricky; we need to mutate the original array for other components to see the change.
+
     defaultStudents.length = 0;
     Array.prototype.push.apply(defaultStudents, updatedDefaultStudents);
 
+    setStudents([...defaultStudents]);
     toast({ title: `${selectedStudentIds.length} Students Deleted`, description: 'The selected students have been removed.' });
     setSelectedStudentIds([]);
   };
 
   const handleBulkSectionChange = (newClass: string, newSection: string) => {
     const classNumber = newClass.split(' ')[1];
-    const updatedStudents = students.map(s => 
-      selectedStudentIds.includes(s.id)
-        ? { ...s, class: classNumber, section: newSection } 
-        : s
-    );
-    setStudents(updatedStudents);
-
+    
     selectedStudentIds.forEach(id => {
       const studentIndex = defaultStudents.findIndex(s => s.id === id);
       if(studentIndex !== -1) {
@@ -351,6 +323,7 @@ export function StudentManagement() {
         defaultStudents[studentIndex].section = newSection;
       }
     });
+    setStudents([...defaultStudents]);
     toast({ title: 'Students Moved', description: `${selectedStudentIds.length} students moved to ${newClass}, Section ${newSection}.` });
     setSelectedStudentIds([]);
   };
@@ -398,7 +371,7 @@ export function StudentManagement() {
       </TableCell>
       <TableCell className="font-medium p-2">
         <Link href={`/admin/users/${student.id}`} className="hover:underline">
-            {student.firstName} {student.lastName}
+            {student.name}
         </Link>
       </TableCell>
       <TableCell className="hidden md:table-cell p-2">
@@ -445,7 +418,7 @@ export function StudentManagement() {
               Delete
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => handleResetPassword(`${student.firstName} ${student.lastName}`)}>
+            <DropdownMenuItem onClick={() => handleResetPassword(student.name)}>
               Reset Password
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -733,3 +706,5 @@ export function StudentManagement() {
     </>
   );
 }
+
+    
