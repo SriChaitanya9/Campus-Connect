@@ -18,40 +18,56 @@ import {
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
-
-// In a real app, this would come from an auth context
-const MOCK_LOGGED_IN_USER_BASE = {
-    name: 'Principal Davis',
-    email: 'principal.davis@example.com',
-    role: 'Administrator',
-    avatar: 'https://picsum.photos/seed/a1/100/100'
-};
+import { getMockData } from '@/lib/mock-data';
+import type { Student, Teacher, Admin } from '@/lib/types';
 
 export function UserNav() {
   const pathname = usePathname();
-  const role = pathname.split('/')[1] || 'student';
-
-  const [avatarUrl, setAvatarUrl] = useState(MOCK_LOGGED_IN_USER_BASE.avatar);
+  const [currentUser, setCurrentUser] = useState<{name: string, email: string, avatar: string} | null>(null);
 
   useEffect(() => {
-    const updateAvatar = () => {
-      const savedAvatar = localStorage.getItem('adminAvatar');
-      setAvatarUrl(savedAvatar || MOCK_LOGGED_IN_USER_BASE.avatar);
+    const updateUser = () => {
+      const loggedInUserStr = localStorage.getItem('loggedInUser');
+      const data = getMockData();
+      
+      let user: Student | Teacher | Admin | undefined;
+
+      if (loggedInUserStr) {
+        const { role, id } = JSON.parse(loggedInUserStr);
+        if (role === 'admin') {
+          user = data.admins.find(u => u.id === id);
+        } else if (role === 'teacher') {
+          user = data.teachers.find(u => u.id === id);
+        } else if (role === 'student') {
+          user = data.students.find(u => u.id === id);
+        }
+      }
+
+      // Fallback to default if no specific user is found
+      if (!user) {
+        const currentRole = pathname.split('/')[1] || 'student';
+        if (currentRole === 'admin') user = data.admins[0];
+        else if (currentRole === 'teacher') user = data.teachers[0];
+        else user = data.students[0];
+      }
+      
+      if (user) {
+        setCurrentUser({ name: user.name, email: user.email, avatar: user.avatar });
+      }
     };
 
-    // Initial load
-    updateAvatar();
-
-    // Listen for changes from other tabs/windows or our manual dispatch
-    window.addEventListener('storage', updateAvatar);
-
-    // Cleanup
+    updateUser();
+    window.addEventListener('storage', updateUser);
     return () => {
-      window.removeEventListener('storage', updateAvatar);
+      window.removeEventListener('storage', updateUser);
     };
-  }, []);
+  }, [pathname]);
 
-  // Determine the correct profile link based on the user's role
+  if (!currentUser) {
+    return null; // Or a loading skeleton
+  }
+  
+  const role = pathname.split('/')[1] || 'student';
   const profileLink = `/${role}/profile`;
 
   return (
@@ -59,17 +75,17 @@ export function UserNav() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-8 w-8">
-            <AvatarImage src={avatarUrl} alt="User" data-ai-hint="person portrait" />
-            <AvatarFallback>{MOCK_LOGGED_IN_USER_BASE.name.charAt(0)}</AvatarFallback>
+            <AvatarImage src={currentUser.avatar} alt="User" data-ai-hint="person portrait" />
+            <AvatarFallback>{currentUser.name.charAt(0)}</AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{MOCK_LOGGED_IN_USER_BASE.name}</p>
+            <p className="text-sm font-medium leading-none">{currentUser.name}</p>
             <p className="text-xs leading-none text-muted-foreground">
-              {MOCK_LOGGED_IN_USER_BASE.email}
+              {currentUser.email}
             </p>
           </div>
         </DropdownMenuLabel>

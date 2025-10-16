@@ -3,13 +3,10 @@
 
 import { useEffect, useState } from 'react';
 import { getMockData } from '@/lib/mock-data';
-import type { Period, Timetable } from '@/lib/types';
+import type { Period, Teacher, Timetable } from '@/lib/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { Clock, Book, School } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-
-// Mock logged-in teacher, in a real app this would come from an auth context
-const MOCK_TEACHER_ID = 'T01';
 
 type TeacherPeriod = Period & {
     classInfo: string;
@@ -22,6 +19,7 @@ const getDayOfWeek = () => {
 
 export function TimetableWidget() {
     const [todaySchedule, setTodaySchedule] = useState<TeacherPeriod[]>([]);
+    const [currentUser, setCurrentUser] = useState<Teacher | null>(null);
     
     useEffect(() => {
         const dayOfWeek = getDayOfWeek();
@@ -30,14 +28,28 @@ export function TimetableWidget() {
             return;
         }
 
+        const data = getMockData();
+        const loggedInUser = localStorage.getItem('loggedInUser');
+        let currentTeacher = null;
+
+        if (loggedInUser) {
+            const { id } = JSON.parse(loggedInUser);
+            currentTeacher = data.teachers.find((t: Teacher) => t.id === id);
+        } else {
+            currentTeacher = data.teachers[0];
+        }
+        
+        setCurrentUser(currentTeacher || null);
+        if (!currentTeacher) return;
+
         const teacherPeriods: TeacherPeriod[] = [];
-        const { timetables } = getMockData();
+        const { timetables } = data;
 
         timetables.forEach((timetable: Timetable) => {
             const daySchedule = timetable.schedule[dayOfWeek];
             if (daySchedule) {
                 daySchedule.forEach(period => {
-                    if (period.teacherId === MOCK_TEACHER_ID) {
+                    if (period.teacherId === currentTeacher.id) {
                         teacherPeriods.push({
                             ...period,
                             classInfo: `Class ${timetable.classId} - ${timetable.sectionId}`
@@ -95,5 +107,3 @@ export function TimetableWidget() {
         </div>
     )
 }
-
-    

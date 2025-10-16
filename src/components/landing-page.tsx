@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { ArrowRight, Bot, Lock, Mail } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
+import { getMockData } from '@/lib/mock-data';
 
 export function LandingPage() {
   const router = useRouter();
@@ -18,22 +19,51 @@ export function LandingPage() {
 
   const handleLogin = (e: FormEvent) => {
     e.preventDefault();
-    if (email.toLowerCase() === 'admin@example.com') {
-      router.push('/admin/dashboard');
-    } else if (email.toLowerCase() === 'teacher@example.com') {
-        router.push('/teacher/dashboard');
-    } else if (email.toLowerCase() === 'student@example.com') {
-        router.push('/student/dashboard');
-    } else if (email.toLowerCase() === 'accountant@example.com') {
+    const data = getMockData();
+    const normalizedEmail = email.toLowerCase();
+
+    const admin = data.admins.find(a => a.email.toLowerCase() === normalizedEmail);
+    if (admin) {
+        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: admin.id }));
         router.push('/admin/dashboard');
+        return;
     }
-     else {
-      toast({
+    
+    const teacher = data.teachers.find(t => t.email.toLowerCase() === normalizedEmail);
+    if (teacher) {
+        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: teacher.id }));
+        router.push('/teacher/dashboard');
+        return;
+    }
+    
+    const student = data.students.find(s => s.email.toLowerCase() === normalizedEmail);
+    if (student) {
+        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: student.id }));
+        router.push('/student/dashboard');
+        return;
+    }
+    
+    // Legacy generic logins
+    if (normalizedEmail === 'admin@example.com') {
+      const principal = data.admins.find(a => a.role === 'Administrator');
+      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: principal?.id || 'A01' }));
+      router.push('/admin/dashboard');
+      return;
+    } else if (normalizedEmail === 'teacher@example.com') {
+      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: data.teachers[0]?.id || 'T01' }));
+      router.push('/teacher/dashboard');
+      return;
+    } else if (normalizedEmail === 'student@example.com') {
+      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: data.students[0]?.id || 'S001' }));
+      router.push('/student/dashboard');
+      return;
+    }
+
+    toast({
         variant: 'destructive',
         title: 'Login Failed',
-        description: 'Unknown user role. Please use a valid test email.',
-      });
-    }
+        description: 'Unknown user. Please use a valid test email.',
+    });
   };
 
   return (
@@ -43,18 +73,6 @@ export function LandingPage() {
       <div className="absolute bottom-0 right-0 w-72 h-72 bg-accent/30 rounded-full mix-blend-screen filter blur-3xl animate-blob animation-delay-2000 opacity-70"></div>
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-secondary/20 rounded-full mix-blend-screen filter blur-3xl animate-blob animation-delay-4000 opacity-50"></div>
 
-
-      <div className="mb-12 text-center z-10">
-        <div className="inline-flex items-center justify-center mb-4">
-            <Bot className="h-16 w-16 text-primary" />
-        </div>
-        <h1 className="font-headline text-5xl font-bold tracking-tight md:text-6xl">
-          Welcome to CampusConnect
-        </h1>
-        <p className="mt-4 text-lg text-muted-foreground">
-          Your all-in-one solution for modern school management.
-        </p>
-      </div>
 
       <Card className="w-full max-w-sm glass-card z-10">
           <CardHeader className="items-center text-center">
@@ -71,7 +89,7 @@ export function LandingPage() {
                       <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                       <Input id="email" type="email" placeholder="admin@example.com" className="pl-10" value={email} onChange={(e) => setEmail(e.target.value)} />
                   </div>
-                   <p className="text-xs text-muted-foreground">Try: `student@example.com` or `teacher@example.com`</p>
+                   <p className="text-xs text-muted-foreground">Try: `alice.j@example.com` or `john.smith@example.com`</p>
               </div>
                <div className="space-y-2">
                   <Label htmlFor="password">Password</Label>
@@ -90,6 +108,7 @@ export function LandingPage() {
 
       <footer className="mt-20 text-center text-sm text-muted-foreground z-10">
         <p>&copy; {new Date().getFullYear()} CampusConnect. All rights reserved.</p>
+        <p className="text-xs">Mock Emails: admin@example.com, alice.j@example.com, bob.w@example.com, john.smith@example.com, emily.clark@example.com</p>
       </footer>
     </div>
   );

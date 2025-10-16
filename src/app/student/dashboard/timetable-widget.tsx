@@ -3,13 +3,10 @@
 
 import { useEffect, useState } from 'react';
 import { getMockData } from '@/lib/mock-data';
-import type { Period, Timetable, Teacher } from '@/lib/types';
+import type { Period, Timetable, Teacher, Student } from '@/lib/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { Clock, Book, User } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-
-// Mock logged-in student, in a real app this would come from an auth context
-const MOCK_STUDENT_ID = 'S001';
 
 const getDayOfWeek = () => {
     const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -18,15 +15,26 @@ const getDayOfWeek = () => {
 
 export function TimetableWidget() {
     const [todaySchedule, setTodaySchedule] = useState<Period[]>([]);
-    const [student, setStudent] = useState(() => getMockData().students.find((s:any) => s.id === MOCK_STUDENT_ID));
+    const [student, setStudent] = useState<Student | null>(null);
     const [teachers, setTeachers] = useState<Teacher[]>([]);
 
     useEffect(() => {
         const data = getMockData();
-        setStudent(data.students.find((s:any) => s.id === MOCK_STUDENT_ID));
+        const loggedInUser = localStorage.getItem('loggedInUser');
+        let currentStudent = null;
+
+        if (loggedInUser) {
+            const { id } = JSON.parse(loggedInUser);
+            currentStudent = data.students.find((s: Student) => s.id === id);
+        } else {
+            // Fallback for direct navigation or if localStorage is not set
+            currentStudent = data.students[0];
+        }
+
+        setStudent(currentStudent || null);
         setTeachers(data.teachers);
 
-        if (!student) return;
+        if (!currentStudent) return;
 
         const dayOfWeek = getDayOfWeek();
         if (dayOfWeek === 'Saturday' || dayOfWeek === 'Sunday') {
@@ -35,7 +43,7 @@ export function TimetableWidget() {
         }
 
         const studentTimetable = data.timetables.find(
-            (t: Timetable) => t.classId === student.class && t.sectionId === student.section
+            (t: Timetable) => t.classId === currentStudent.class && t.sectionId === currentStudent.section
         );
         
         const schedule = studentTimetable?.schedule[dayOfWeek] || [];
@@ -50,7 +58,7 @@ export function TimetableWidget() {
         });
 
         setTodaySchedule(schedule);
-    }, [student]);
+    }, []);
 
 
     if (!student) return <div>Loading...</div>;
@@ -92,5 +100,3 @@ export function TimetableWidget() {
         </div>
     )
 }
-
-    

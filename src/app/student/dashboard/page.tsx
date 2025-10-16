@@ -27,24 +27,38 @@ import { Badge } from '@/components/ui/badge';
 import { getMockData } from '@/lib/mock-data';
 import { TimetableWidget } from './timetable-widget';
 import { useState, useEffect } from 'react';
-import type { Notice, AcademicRecord, Mark } from '@/lib/types';
+import type { Notice, AcademicRecord, Mark, Student } from '@/lib/types';
 
 
 export default function StudentDashboardPage() {
   const [notices, setNotices] = useState<Notice[]>([]);
   const [academicHistory, setAcademicHistory] = useState<AcademicRecord[]>([]);
   const [studentMarks, setStudentMarks] = useState<Mark[]>([]);
+  const [currentUser, setCurrentUser] = useState<Student | null>(null);
   
   useEffect(() => {
     const data = getMockData();
+    const loggedInUser = localStorage.getItem('loggedInUser');
+    if (loggedInUser) {
+      const { id } = JSON.parse(loggedInUser);
+      const student = data.students.find(s => s.id === id);
+      setCurrentUser(student || null);
+    } else {
+      // Fallback for direct navigation
+      setCurrentUser(data.students[0]);
+    }
     setNotices(data.notices);
     setAcademicHistory(data.academicHistory);
     setStudentMarks(data.studentMarks);
   }, []);
 
+  if (!currentUser) {
+    return <div>Loading dashboard...</div>;
+  }
+
   return (
     <div className="space-y-6">
-      <h1 className="font-headline text-3xl font-bold">Student Dashboard</h1>
+      <h1 className="font-headline text-3xl font-bold">Welcome, {currentUser.firstName}!</h1>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>

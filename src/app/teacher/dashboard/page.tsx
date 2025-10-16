@@ -15,7 +15,7 @@ import { getMockData } from '@/lib/mock-data';
 import { Badge } from '@/components/ui/badge';
 import { TimetableWidget } from './timetable-widget';
 import { useState, useEffect } from 'react';
-import type { SchoolClass, Notice } from '@/lib/types';
+import type { SchoolClass, Notice, Teacher } from '@/lib/types';
 
 
 const quickLinks = [
@@ -27,16 +27,31 @@ const quickLinks = [
 export default function TeacherDashboardPage() {
   const [mockClasses, setMockClasses] = useState<SchoolClass[]>([]);
   const [mockNotices, setMockNotices] = useState<Notice[]>([]);
+  const [currentUser, setCurrentUser] = useState<Teacher | null>(null);
+
 
   useEffect(() => {
     const data = getMockData();
+    const loggedInUser = localStorage.getItem('loggedInUser');
+    if (loggedInUser) {
+      const { id } = JSON.parse(loggedInUser);
+      const teacher = data.teachers.find(t => t.id === id);
+      setCurrentUser(teacher || null);
+    } else {
+      // Fallback for direct navigation
+      setCurrentUser(data.teachers[0]);
+    }
     setMockClasses(data.classes);
     setMockNotices(data.notices);
   }, []);
 
+  if (!currentUser) {
+    return <div>Loading dashboard...</div>;
+  }
+
   return (
     <div className="space-y-6">
-      <h1 className="font-headline text-3xl font-bold">Teacher Dashboard</h1>
+      <h1 className="font-headline text-3xl font-bold">Welcome, {currentUser.name}!</h1>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <Card className="lg:col-span-2">
@@ -77,7 +92,7 @@ export default function TeacherDashboardPage() {
                 <CardDescription>Classes you are assigned to.</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-wrap gap-2">
-                {mockClasses.flatMap(c => c.sections.map(s => `${c.name} - ${s.name}`)).map((className) => (
+                {currentUser.assignedClasses.map((className) => (
                 <Badge key={className} variant="secondary" className="text-sm">
                     {className}
                 </Badge>
