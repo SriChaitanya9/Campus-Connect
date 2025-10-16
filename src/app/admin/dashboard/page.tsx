@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import Link from 'next/link';
@@ -272,7 +271,7 @@ export default function AdminDashboardPage() {
                 {quickLinks.map((link) => (
                     <div key={link.href} className="relative group">
                       <Link href={link.href} passHref>
-                        <Button variant="outline" className="w-full justify-start h-12 text-base">
+                        <Button variant="outline" className="w-full justify-start text-base h-auto min-h-12 py-2 px-4">
                             <div className="flex items-center gap-2">
                               {link.icon}
                               <span>{link.title}</span>
