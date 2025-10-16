@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
@@ -33,9 +34,9 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { MoreHorizontal, PlusCircle, Users, Search, FileDown, Camera, X, ArrowRight, Megaphone } from 'lucide-react';
-import { mockClasses as defaultClasses, mockStudents as defaultStudents } from '@/lib/mock-data';
+import { getMockData, saveMockData } from '@/lib/mock-data';
 import Image from 'next/image';
-import type { Student } from '@/lib/types';
+import type { Student, SchoolClass } from '@/lib/types';
 import { AddStudentDialog, AddStudentFormValues } from './add-student-dialog';
 import { ChangeSectionDialog } from './change-section-dialog';
 import { useToast } from '@/hooks/use-toast';
@@ -47,8 +48,15 @@ import { AddSectionDialog, AddSectionFormValues } from './add-section-dialog';
 import { useRouter } from 'next/navigation';
 
 export function StudentManagement() {
-  const [students, setStudents] = useState<Student[]>(defaultStudents);
-  const [mockClasses, setMockClasses] = useState(defaultClasses);
+  const [students, setStudents] = useState<Student[]>([]);
+  const [mockClasses, setMockClasses] = useState<SchoolClass[]>([]);
+  
+  useEffect(() => {
+    const data = getMockData();
+    setStudents(data.students);
+    setMockClasses(data.classes);
+  }, []);
+
   const [studentSearch, setStudentSearch] = useState('');
   const [isStudentFormOpen, setIsStudentFormOpen] = useState(false);
   const [isAddClassDialogOpen, setIsAddClassDialogOpen] = useState(false);
@@ -103,23 +111,24 @@ export function StudentManagement() {
   };
 
   const handleStudentFormSubmit = (formData: AddStudentFormValues) => {
+    let currentStudents = getMockData().students;
     if (studentToEdit) {
-        // Edit existing student
         const updatedStudentData: Student = {
             ...studentToEdit,
             ...formData,
             name: `${formData.firstName} ${formData.middleName || ''} ${formData.lastName}`.replace(/\s+/g, ' ').trim(),
         };
 
-        const studentIndexInDefault = defaultStudents.findIndex(s => s.id === studentToEdit.id);
-        if (studentIndexInDefault !== -1) {
-            defaultStudents[studentIndexInDefault] = updatedStudentData;
+        const studentIndex = currentStudents.findIndex((s: Student) => s.id === studentToEdit.id);
+        if (studentIndex !== -1) {
+            currentStudents[studentIndex] = updatedStudentData;
         }
-        setStudents([...defaultStudents]);
+        
+        saveMockData({ students: currentStudents });
+        setStudents(currentStudents);
 
         toast({ title: 'Student Updated', description: 'Student details have been saved.' });
     } else {
-      // Add new student
       if (!selectedClassSection) return;
       const newStudent: Student = {
         id: `S${Date.now()}`,
@@ -137,23 +146,24 @@ export function StudentManagement() {
         },
         payments: [],
       };
-      defaultStudents.push(newStudent);
-      setStudents([...defaultStudents]);
+      const updatedStudents = [...currentStudents, newStudent];
+      saveMockData({ students: updatedStudents });
+      setStudents(updatedStudents);
       toast({ title: 'Student Added', description: 'The new student has been added to the roster.' });
     }
     setStudentToEdit(null);
   };
 
   const handleAddClassSubmit = (data: AddClassFormValues) => {
-    // For sections, we need to create them with a default null inchargeId
     const newSections = data.sections.split(',').map(s => ({ name: s.trim(), inchargeId: null })).filter(s => s.name);
     
     const newClass = {
         name: data.name,
         sections: newSections
     };
-
-    if (mockClasses.some(c => c.name === newClass.name)) {
+    
+    const currentClasses = getMockData().classes;
+    if (currentClasses.some((c: SchoolClass) => c.name === newClass.name)) {
         toast({
             variant: 'destructive',
             title: 'Class Exists',
@@ -161,9 +171,10 @@ export function StudentManagement() {
         });
         return;
     }
-
-    setMockClasses(prev => [...prev, newClass]);
-    defaultClasses.push(newClass);
+    
+    const updatedClasses = [...currentClasses, newClass];
+    saveMockData({ classes: updatedClasses });
+    setMockClasses(updatedClasses);
 
     toast({
         title: 'Class Added',
@@ -181,73 +192,79 @@ export function StudentManagement() {
 
     const newSections = data.sections.split(',').map(s => ({ name: s.trim(), inchargeId: null })).filter(s => s.name);
     
-    setMockClasses(prevClasses => {
-        return prevClasses.map(c => {
-            if (c.name === classToAddTo) {
-                const existingSectionNames = new Set(c.sections.map(s => s.name));
-                const uniqueNewSections = newSections.filter(ns => !existingSectionNames.has(ns.name));
-                
-                if (uniqueNewSections.length < newSections.length) {
-                     toast({
-                        variant: 'destructive',
-                        title: 'Duplicate Section',
-                        description: `One or more sections already exist in ${classToAddTo}.`,
-                    });
-                }
-                
-                if(uniqueNewSections.length > 0) {
-                    toast({
-                        title: 'Sections Added',
-                        description: `Added sections: ${uniqueNewSections.map(s => s.name).join(', ')} to ${classToAddTo}.`
-                    });
-                }
-                
-                const updatedSections = [...c.sections, ...uniqueNewSections].sort((a, b) => a.name.localeCompare(b.name));
-                
-                // Also update the default export
-                const defaultClassIndex = defaultClasses.findIndex(dc => dc.name === classToAddTo);
-                if (defaultClassIndex !== -1) {
-                    defaultClasses[defaultClassIndex].sections = updatedSections;
-                }
-
-                return { ...c, sections: updatedSections };
+    const currentClasses = getMockData().classes;
+    const updatedClasses = currentClasses.map((c: SchoolClass) => {
+        if (c.name === classToAddTo) {
+            const existingSectionNames = new Set(c.sections.map(s => s.name));
+            const uniqueNewSections = newSections.filter(ns => !existingSectionNames.has(ns.name));
+            
+            if (uniqueNewSections.length < newSections.length) {
+                 toast({
+                    variant: 'destructive',
+                    title: 'Duplicate Section',
+                    description: `One or more sections already exist in ${classToAddTo}.`,
+                });
             }
-            return c;
-        });
+            
+            if(uniqueNewSections.length > 0) {
+                toast({
+                    title: 'Sections Added',
+                    description: `Added sections: ${uniqueNewSections.map(s => s.name).join(', ')} to ${classToAddTo}.`
+                });
+            }
+            
+            const updatedSections = [...c.sections, ...uniqueNewSections].sort((a, b) => a.name.localeCompare(b.name));
+            return { ...c, sections: updatedSections };
+        }
+        return c;
     });
+
+    saveMockData({ classes: updatedClasses });
+    setMockClasses(updatedClasses);
   };
 
   const handleDeleteStudent = (studentId: string) => {
-    const index = defaultStudents.findIndex(s => s.id === studentId);
-    if(index !== -1) defaultStudents.splice(index, 1);
-    setStudents([...defaultStudents]);
+    const currentStudents = getMockData().students;
+    const updatedStudents = currentStudents.filter((s: Student) => s.id !== studentId);
+    saveMockData({ students: updatedStudents });
+    setStudents(updatedStudents);
     toast({ title: 'Student Deleted', description: 'The student has been removed from the roster.' });
   };
 
   const handleSectionChange = (studentId: string, newClass: string, newSection: string) => {
     const classNumber = newClass.split(' ')[1];
+    
+    const currentStudents = getMockData().students;
+    const updatedStudents = currentStudents.map((s: Student) => {
+      if (s.id === studentId) {
+        return { ...s, class: classNumber, section: newSection };
+      }
+      return s;
+    });
 
-    const studentIndex = defaultStudents.findIndex(s => s.id === studentId);
-    if(studentIndex !== -1) {
-      defaultStudents[studentIndex].class = classNumber;
-      defaultStudents[studentIndex].section = newSection;
-    }
-    setStudents([...defaultStudents]);
+    saveMockData({ students: updatedStudents });
+    setStudents(updatedStudents);
     setStudentToMove(null);
     toast({ title: 'Student Moved', description: `The student has been moved to ${newClass}, Section ${newSection}.` });
   };
   
   const handlePhotoChange = (studentId: string) => {
-    const studentIndex = defaultStudents.findIndex(ds => ds.id === studentId);
-    if(studentIndex !== -1) {
-      const newAvatar = `https://picsum.photos/seed/${Date.now()}/100/100`;
-      defaultStudents[studentIndex].avatar = newAvatar;
-      setStudents([...defaultStudents]);
-      toast({
-          title: 'Photo Changed',
-          description: "The student's profile photo has been updated.",
-      });
-    }
+    const currentStudents = getMockData().students;
+    const newAvatar = `https://picsum.photos/seed/${Date.now()}/100/100`;
+
+    const updatedStudents = currentStudents.map((s: Student) => {
+        if (s.id === studentId) {
+            return { ...s, avatar: newAvatar };
+        }
+        return s;
+    });
+
+    saveMockData({ students: updatedStudents });
+    setStudents(updatedStudents);
+    toast({
+        title: 'Photo Changed',
+        description: "The student's profile photo has been updated.",
+    });
   };
 
   const handleExport = (
@@ -302,13 +319,12 @@ export function StudentManagement() {
   };
 
   const handleBulkDelete = () => {
+    let currentStudents = getMockData().students;
     const selectedSet = new Set(selectedStudentIds);
-    const updatedDefaultStudents = defaultStudents.filter(s => !selectedSet.has(s.id));
+    const updatedStudents = currentStudents.filter((s: Student) => !selectedSet.has(s.id));
 
-    defaultStudents.length = 0;
-    Array.prototype.push.apply(defaultStudents, updatedDefaultStudents);
-
-    setStudents([...defaultStudents]);
+    saveMockData({ students: updatedStudents });
+    setStudents(updatedStudents);
     toast({ title: `${selectedStudentIds.length} Students Deleted`, description: 'The selected students have been removed.' });
     setSelectedStudentIds([]);
   };
@@ -316,14 +332,16 @@ export function StudentManagement() {
   const handleBulkSectionChange = (newClass: string, newSection: string) => {
     const classNumber = newClass.split(' ')[1];
     
-    selectedStudentIds.forEach(id => {
-      const studentIndex = defaultStudents.findIndex(s => s.id === id);
-      if(studentIndex !== -1) {
-        defaultStudents[studentIndex].class = classNumber;
-        defaultStudents[studentIndex].section = newSection;
-      }
+    let currentStudents = getMockData().students;
+    const updatedStudents = currentStudents.map((s: Student) => {
+        if (selectedStudentIds.includes(s.id)) {
+            return { ...s, class: classNumber, section: newSection };
+        }
+        return s;
     });
-    setStudents([...defaultStudents]);
+
+    saveMockData({ students: updatedStudents });
+    setStudents(updatedStudents);
     toast({ title: 'Students Moved', description: `${selectedStudentIds.length} students moved to ${newClass}, Section ${newSection}.` });
     setSelectedStudentIds([]);
   };

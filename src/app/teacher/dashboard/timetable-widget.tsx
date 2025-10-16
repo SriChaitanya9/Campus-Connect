@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { mockTeachers, mockTimetables } from '@/lib/mock-data';
+import { getMockData } from '@/lib/mock-data';
 import type { Period, Timetable } from '@/lib/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { Clock, Book, School } from 'lucide-react';
@@ -31,8 +31,9 @@ export function TimetableWidget() {
         }
 
         const teacherPeriods: TeacherPeriod[] = [];
+        const { timetables } = getMockData();
 
-        mockTimetables.forEach((timetable: Timetable) => {
+        timetables.forEach((timetable: Timetable) => {
             const daySchedule = timetable.schedule[dayOfWeek];
             if (daySchedule) {
                 daySchedule.forEach(period => {
@@ -94,3 +95,5 @@ export function TimetableWidget() {
         </div>
     )
 }
+
+    

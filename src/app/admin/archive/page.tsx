@@ -1,4 +1,5 @@
 
+
 import Link from 'next/link';
 import {
   Card,
@@ -16,16 +17,25 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { mockStudents } from '@/lib/mock-data';
+import { getMockData } from '@/lib/mock-data';
 import { ArrowLeft } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Student } from '@/lib/types';
 
-const archivedStudents = mockStudents.slice(0, 2).map(s => ({
-  ...s,
-  graduationYear: 2023,
-  finalGrade: 'A+'
-}));
 
 export default function ArchivePage() {
+  const [archivedStudents, setArchivedStudents] = useState<{ student: Student, graduationYear: number, finalGrade: string }[]>([]);
+
+  useEffect(() => {
+    const { students } = getMockData();
+    const archived = students.slice(0, 2).map(s => ({
+      student: s,
+      graduationYear: 2023,
+      finalGrade: 'A+'
+    }));
+    setArchivedStudents(archived);
+  }, []);
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -56,12 +66,12 @@ export default function ArchivePage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {archivedStudents.map((student) => (
+              {archivedStudents.map(({ student, graduationYear, finalGrade }) => (
                 <TableRow key={student.id}>
                   <TableCell>{student.id}</TableCell>
                   <TableCell className="font-medium">{student.name}</TableCell>
-                  <TableCell>{student.graduationYear}</TableCell>
-                  <TableCell>{student.finalGrade}</TableCell>
+                  <TableCell>{graduationYear}</TableCell>
+                  <TableCell>{finalGrade}</TableCell>
                   <TableCell className="text-right">
                     <Button variant="outline" size="sm">
                       View Full Record

@@ -8,14 +8,32 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ArrowRight, Bot, Lock, Mail } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { useState } from 'react';
 
 export function LandingPage() {
   const router = useRouter();
+  const { toast } = useToast();
+  const [email, setEmail] = useState('');
 
   const handleLogin = (e: FormEvent) => {
     e.preventDefault();
-    // In a real app, you'd have validation and authentication logic here.
-    router.push('/admin/dashboard');
+    if (email.toLowerCase() === 'admin@example.com') {
+      router.push('/admin/dashboard');
+    } else if (email.toLowerCase() === 'teacher@example.com') {
+        router.push('/teacher/dashboard');
+    } else if (email.toLowerCase() === 'student@example.com') {
+        router.push('/student/dashboard');
+    } else if (email.toLowerCase() === 'accountant@example.com') {
+        router.push('/admin/dashboard');
+    }
+     else {
+      toast({
+        variant: 'destructive',
+        title: 'Login Failed',
+        description: 'Unknown user role. Please use a valid test email.',
+      });
+    }
   };
 
   return (
@@ -42,7 +60,7 @@ export function LandingPage() {
           <CardHeader className="items-center text-center">
             <CardTitle className="font-headline text-2xl">Login</CardTitle>
             <CardDescription>
-              Access your dashboard to get started.
+              Use a test email to access a dashboard.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -51,14 +69,15 @@ export function LandingPage() {
                   <Label htmlFor="email">Email</Label>
                   <div className="relative">
                       <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                      <Input id="email" type="email" placeholder="user@example.com" className="pl-10" />
+                      <Input id="email" type="email" placeholder="admin@example.com" className="pl-10" value={email} onChange={(e) => setEmail(e.target.value)} />
                   </div>
+                   <p className="text-xs text-muted-foreground">Try: `student@example.com` or `teacher@example.com`</p>
               </div>
                <div className="space-y-2">
                   <Label htmlFor="password">Password</Label>
                   <div className="relative">
                       <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                      <Input id="password" type="password" placeholder="••••••••" className="pl-10" />
+                      <Input id="password" type="password" placeholder="••••••••" className="pl-10" defaultValue="password" />
                   </div>
               </div>
               

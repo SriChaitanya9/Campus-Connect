@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Card,
   CardContent,
@@ -17,14 +17,21 @@ import {
   SelectGroup,
   SelectLabel,
 } from '@/components/ui/select';
-import { mockClasses } from '@/lib/mock-data';
+import { getMockData } from '@/lib/mock-data';
 import { useToast } from '@/hooks/use-toast';
 import { Copy } from 'lucide-react';
+import type { SchoolClass } from '@/lib/types';
 
 export default function AttendancePage() {
   const [selectedClassAndSection, setSelectedClassAndSection] = useState('');
   const [generatedLink, setGeneratedLink] = useState('');
   const { toast } = useToast();
+  const [mockClasses, setMockClasses] = useState<SchoolClass[]>([]);
+
+  useEffect(() => {
+    const data = getMockData();
+    setMockClasses(data.classes);
+  }, []);
 
   const handleGenerateLink = () => {
     if (!selectedClassAndSection) {

@@ -18,7 +18,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { mockStudents } from '@/lib/mock-data';
+import { getMockData } from '@/lib/mock-data';
 import { useToast } from '@/hooks/use-toast';
 import { useState, useEffect } from 'react';
 import type { Student } from '@/lib/types';
@@ -36,7 +36,8 @@ export default function MarkAttendancePage({
   const [attendance, setAttendance] = useState<AttendanceState>({});
 
   useEffect(() => {
-    const classStudents = mockStudents.filter(
+    const data = getMockData();
+    const classStudents = data.students.filter(
       (s) => s.class === params.classId
     );
     setStudents(classStudents);
@@ -59,6 +60,7 @@ export default function MarkAttendancePage({
       title: 'Attendance Submitted',
       description: `Class ${params.classId}: ${presentCount} present, ${absentCount} absent.`,
     });
+    // Here you would typically save the attendance data to your backend
   };
 
   return (

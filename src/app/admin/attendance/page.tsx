@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   Card,
@@ -21,9 +21,9 @@ import {
   SelectGroup,
   SelectLabel,
 } from '@/components/ui/select';
-import { mockClasses, mockTeachers } from '@/lib/mock-data';
+import { getMockData } from '@/lib/mock-data';
 import { useToast } from '@/hooks/use-toast';
-import type { Teacher } from '@/lib/types';
+import type { Teacher, SchoolClass } from '@/lib/types';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { cn } from '@/lib/utils';
@@ -44,6 +44,14 @@ export default function AttendanceManagementPage() {
   const [classIncharge, setClassIncharge] = useState<Teacher | null>(null);
   const [selectedTeacher, setSelectedTeacher] = useState<Teacher | null>(null);
   const [isTeacherPopoverOpen, setIsTeacherPopoverOpen] = useState(false);
+  const [mockClasses, setMockClasses] = useState<SchoolClass[]>([]);
+  const [mockTeachers, setMockTeachers] = useState<Teacher[]>([]);
+
+  useEffect(() => {
+    const data = getMockData();
+    setMockClasses(data.classes);
+    setMockTeachers(data.teachers);
+  }, []);
 
   const { toast } = useToast();
 
@@ -249,4 +257,3 @@ export default function AttendanceManagementPage() {
     </div>
   );
 }
-

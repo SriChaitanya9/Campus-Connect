@@ -1,3 +1,4 @@
+'use client';
 import {
   Card,
   CardContent,
@@ -14,7 +15,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { mockQuizzes } from '@/lib/mock-data';
+import { getMockData } from '@/lib/mock-data';
 import { Badge } from '@/components/ui/badge';
 import { MoreHorizontal, PlusCircle } from 'lucide-react';
 import {
@@ -24,8 +25,18 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useState, useEffect } from 'react';
+import type { Quiz } from '@/lib/types';
+
 
 export default function TeacherQuizzesPage() {
+  const [quizzes, setQuizzes] = useState<Quiz[]>([]);
+  
+  useEffect(() => {
+    const data = getMockData();
+    setQuizzes(data.quizzes);
+  }, []);
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -55,7 +66,7 @@ export default function TeacherQuizzesPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {mockQuizzes.map((quiz) => (
+              {quizzes.map((quiz) => (
                 <TableRow key={quiz.id}>
                   <TableCell className="font-medium">{quiz.title}</TableCell>
                   <TableCell>

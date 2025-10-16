@@ -1,7 +1,8 @@
+
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
-import { mockStudents as defaultStudents, getFeeRecordForStudent } from '@/lib/mock-data';
+import { getMockData, saveMockData, getFeeRecordForStudent } from '@/lib/mock-data';
 import {
   Card,
   CardContent,
@@ -69,7 +70,7 @@ export default function StudentProfilePage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  const [student, setStudent] = useState<Student | undefined>(() => defaultStudents.find((s) => s.id === id));
+  const [student, setStudent] = useState<Student | undefined>(() => getMockData().students.find((s) => s.id === id));
   const [feeRecord, setFeeRecord] = useState<FeeRecord | undefined>(undefined);
   const [editableFees, setEditableFees] = useState({
     tuition: '',
@@ -90,15 +91,21 @@ export default function StudentProfilePage() {
         setIsBusFeeEnabled(bus);
       } catch(e) { console.error(e); }
     }
-  }, []);
 
-  useEffect(() => {
-    // This effect ensures that if the underlying mock data changes (e.g., due to an edit on another page),
-    // this component re-fetches the correct student data.
-    const currentStudentData = defaultStudents.find((s) => s.id === id);
-    setStudent(currentStudentData);
+    const currentStudentData = getMockData().students.find((s) => s.id === id);
+    if (!currentStudentData) {
+        // If student not found, maybe show a toast and redirect
+        toast({
+            variant: 'destructive',
+            title: 'Student not found',
+            description: 'The student you are looking for does not exist.',
+        });
+        router.push('/admin/users');
+    } else {
+        setStudent(currentStudentData);
+    }
+  }, [id, router, toast]);
 
-  }, [id, defaultStudents]);
 
   useEffect(() => {
     if (student) {
@@ -117,17 +124,18 @@ export default function StudentProfilePage() {
   const handleSaveFeeChanges = (updatedFees: Student['fees']) => {
     if (!student) return;
   
-    const studentIndex = defaultStudents.findIndex(s => s.id === student.id);
+    const currentData = getMockData();
+    const studentIndex = currentData.students.findIndex((s: Student) => s.id === student.id);
     if (studentIndex !== -1) {
-        const updatedStudentData = { ...defaultStudents[studentIndex], fees: updatedFees };
-        defaultStudents[studentIndex] = updatedStudentData;
+        const updatedStudentData = { ...currentData.students[studentIndex], fees: updatedFees };
+        currentData.students[studentIndex] = updatedStudentData;
+        saveMockData(currentData);
         setStudent(updatedStudentData);
+        toast({
+            title: 'Fee Structure Saved',
+            description: `The fee structure for ${student.name} has been updated.`
+        });
     }
-    
-    toast({
-        title: 'Fee Structure Saved',
-        description: `The fee structure for ${student.name} has been updated.`
-    });
   };
   
 
@@ -135,10 +143,12 @@ export default function StudentProfilePage() {
     if (!student) return;
     const newAvatarUrl = `https://picsum.photos/seed/${Date.now()}/100/100`;
     
-    const studentIndex = defaultStudents.findIndex(t => t.id === student.id);
+    const currentData = getMockData();
+    const studentIndex = currentData.students.findIndex((s: Student) => s.id === student.id);
     if(studentIndex !== -1) {
-        const updatedStudent = { ...defaultStudents[studentIndex], avatar: newAvatarUrl };
-        defaultStudents[studentIndex] = updatedStudent;
+        const updatedStudent = { ...currentData.students[studentIndex], avatar: newAvatarUrl };
+        currentData.students[studentIndex] = updatedStudent;
+        saveMockData(currentData);
         setStudent(updatedStudent);
     }
   };
@@ -175,11 +185,9 @@ export default function StudentProfilePage() {
     });
   };
 
-  
-
   const handlePaymentReverted = () => {
       if (!student) return;
-      const updatedStudent = defaultStudents.find((s) => s.id === id);
+      const updatedStudent = getMockData().students.find((s) => s.id === id);
       setStudent(updatedStudent);
       if (updatedStudent) {
           setFeeRecord(getFeeRecordForStudent(updatedStudent));
@@ -191,15 +199,9 @@ export default function StudentProfilePage() {
       <div className="flex h-full items-center justify-center p-8">
         <Card className="w-full max-w-md text-center">
             <CardHeader>
-                <CardTitle>Student Not Found</CardTitle>
-                <CardDescription>The student you are looking for does not exist or may have been deleted.</CardDescription>
+                <CardTitle>Loading Student...</CardTitle>
+                <CardDescription>Please wait while we fetch the student details.</CardDescription>
             </CardHeader>
-            <CardContent>
-                <Button onClick={() => router.push('/admin/users')}>
-                    <ArrowLeft className="mr-2"/>
-                    Back to User Management
-                </Button>
-            </CardContent>
         </Card>
       </div>
     );
@@ -407,5 +409,3 @@ export default function StudentProfilePage() {
     </>
   );
 }
-
-    

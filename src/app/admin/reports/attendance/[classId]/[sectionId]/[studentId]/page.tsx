@@ -26,8 +26,8 @@ import {
   parseISO,
 } from 'date-fns';
 import { cn } from '@/lib/utils';
-import { mockStudents, getStudentAttendanceForMonth, mockEvents } from '@/lib/mock-data';
-import type { DailyAttendance, AttendanceStatus, SchoolEvent } from '@/lib/types';
+import { getMockData, getStudentAttendanceForMonth } from '@/lib/mock-data';
+import type { DailyAttendance, AttendanceStatus, SchoolEvent, Student } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -49,7 +49,7 @@ function StudentAttendanceDetailContent() {
   const classId = params.classId as string;
   const sectionId = params.sectionId as string;
 
-  const [student] = useState(() => mockStudents.find(s => s.id === studentId));
+  const [student, setStudent] = useState<Student | undefined>();
   
   const dateFromParams = searchParams.get('date');
   const initialDate = dateFromParams ? parseISO(dateFromParams) : new Date();
@@ -58,9 +58,13 @@ function StudentAttendanceDetailContent() {
   const [attendanceData, setAttendanceData] = useState<DailyAttendance[]>([]);
   const [openPopoverDate, setOpenPopoverDate] = useState<Date | null>(null);
   
-  const holidays = useMemo(() => {
-    return new Set(mockEvents.filter(e => e.type === 'Holiday').map(e => format(parseISO(e.date), 'yyyy-MM-dd')));
-  }, []);
+  const [holidays, setHolidays] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    const data = getMockData();
+    setStudent(data.students.find(s => s.id === studentId));
+    setHolidays(new Set(data.events.filter(e => e.type === 'Holiday').map(e => format(parseISO(e.date), 'yyyy-MM-dd'))));
+  }, [studentId]);
 
   useEffect(() => {
     if (student) {
@@ -93,6 +97,9 @@ function StudentAttendanceDetailContent() {
           title: `Attendance Updated for ${student?.name}`,
           description: `${format(dateToUpdate, 'PPP')} marked as ${newStatus}.`,
         });
+
+        // In a real app, you would save this change to your backend.
+        // For this demo, we can simulate saving it if needed.
 
         return newData;
     });

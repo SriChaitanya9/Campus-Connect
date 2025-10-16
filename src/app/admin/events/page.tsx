@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, PlusCircle, Calendar as CalendarIcon, MoreHorizontal, Edit, Trash2 } from 'lucide-react';
-import { mockEvents as defaultEvents } from '@/lib/mock-data';
+import { getMockData, saveMockData } from '@/lib/mock-data';
 import type { SchoolEvent, EventType } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Calendar } from '@/components/ui/calendar';
@@ -35,13 +35,18 @@ const eventTypeColors: Record<EventType, string> = {
 }
 
 export default function EventsPage() {
-  const [events, setEvents] = useState<SchoolEvent[]>(defaultEvents);
+  const [events, setEvents] = useState<SchoolEvent[]>([]);
   const [upcomingEvents, setUpcomingEvents] = useState<SchoolEvent[]>([]);
   const [isEventDialogOpen, setIsEventDialogOpen] = useState(false);
   const [eventToEdit, setEventToEdit] = useState<SchoolEvent | null>(null);
   const [selectedDateForNewEvent, setSelectedDateForNewEvent] = useState<Date | undefined>();
   const [month, setMonth] = useState<Date>(new Date());
   const { toast } = useToast();
+  
+  useEffect(() => {
+    const data = getMockData();
+    setEvents(data.events);
+  }, []);
   
   useEffect(() => {
     const today = new Date();
@@ -53,16 +58,15 @@ export default function EventsPage() {
   }, [events]);
 
   const handleDayClick = (day: Date) => {
-    // Open dialog to add a new event for the clicked day
     setEventToEdit(null);
     setSelectedDateForNewEvent(day);
     setIsEventDialogOpen(true);
   };
 
   const handleEventSubmit = (values: AddEventFormValues) => {
+    let updatedEvents;
     if (eventToEdit) {
-      const updatedEvents = events.map(e => e.id === eventToEdit.id ? { ...e, ...values, date: new Date(values.date).toISOString().split('T')[0] } : e);
-      setEvents(updatedEvents);
+      updatedEvents = events.map(e => e.id === eventToEdit.id ? { ...e, ...values, date: new Date(values.date).toISOString().split('T')[0] } : e);
       toast({ title: "Event Updated", description: `"${values.title}" has been updated.` });
     } else {
       const newEvent: SchoolEvent = {
@@ -70,9 +74,11 @@ export default function EventsPage() {
         ...values,
         date: new Date(values.date).toISOString().split('T')[0]
       };
-      setEvents(prev => [...prev, newEvent]);
+      updatedEvents = [...events, newEvent];
       toast({ title: "Event Added", description: `"${values.title}" has been added to the calendar.` });
     }
+    setEvents(updatedEvents);
+    saveMockData({ events: updatedEvents });
     setEventToEdit(null);
   };
   
@@ -83,7 +89,9 @@ export default function EventsPage() {
   }
   
   const handleDeleteEvent = (eventId: string) => {
-    setEvents(prev => prev.filter(e => e.id !== eventId));
+    const updatedEvents = events.filter(e => e.id !== eventId);
+    setEvents(updatedEvents);
+    saveMockData({ events: updatedEvents });
     toast({ variant: 'destructive', title: "Event Deleted", description: "The event has been removed from the calendar." });
   }
 

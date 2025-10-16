@@ -26,11 +26,11 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, FileDown, Calendar as CalendarIcon, ArrowRight, ArrowUpDown, RotateCcw } from 'lucide-react';
-import { mockClasses, mockStudents, getStudentAttendanceForMonth } from '@/lib/mock-data';
+import { getMockData, getStudentAttendanceForMonth } from '@/lib/mock-data';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { format, isSameDay } from 'date-fns';
-import { DailyAttendance, Student, AttendanceStatus } from '@/lib/types';
+import type { Student, SchoolClass } from '@/lib/types';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 
@@ -56,6 +56,8 @@ export default function AttendanceReportPage() {
 
   useEffect(() => {
     if (!date) return;
+
+    const { classes: mockClasses, students: mockStudents } = getMockData();
 
     const summaries: SectionSummary[] = [];
 

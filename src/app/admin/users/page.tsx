@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal, PlusCircle, Search, FileDown, Megaphone, ArrowLeft, ShieldCheck, UserCog, Trash2, Edit } from 'lucide-react';
-import { mockTeachers as defaultTeachers, mockAdmins as defaultAdmins, mockStaff as defaultStaff, mockRoles as defaultRoles } from '@/lib/mock-data';
+import { getMockData, saveMockData } from '@/lib/mock-data';
 import Image from 'next/image';
 import {
   DropdownMenu,
@@ -43,7 +43,7 @@ import {
 
 import { Badge } from '@/components/ui/badge';
 import { StudentManagement } from './student-management';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import type { Teacher, Admin, Staff, Role } from '@/lib/types';
@@ -57,14 +57,22 @@ import { adminNavLinks } from '@/lib/nav-links';
 import { AddRoleDialog, AddRoleFormValues } from './add-role-dialog';
 
 // Simulate a logged-in user. In a real app, this would come from an auth context.
-const MOCK_LOGGED_IN_USER_EMAIL = 'principal.davis@example.com';
-const MASTER_ADMIN_EMAIL = 'principal.davis@example.com';
+const MOCK_LOGGED_IN_USER_EMAIL = 'admin@example.com';
+const MASTER_ADMIN_EMAIL = 'admin@example.com';
 
 export default function ManageUsersPage() {
-  const [teachers, setTeachers] = useState<Teacher[]>(defaultTeachers);
-  const [admins, setAdmins] = useState<Admin[]>(defaultAdmins);
-  const [staff, setStaff] = useState<Staff[]>(defaultStaff);
-  const [roles, setRoles] = useState<Role[]>(defaultRoles);
+  const [teachers, setTeachers] = useState<Teacher[]>([]);
+  const [admins, setAdmins] = useState<Admin[]>([]);
+  const [staff, setStaff] = useState<Staff[]>([]);
+  const [roles, setRoles] = useState<Role[]>([]);
+
+  useEffect(() => {
+    const data = getMockData();
+    setTeachers(data.teachers);
+    setAdmins(data.admins);
+    setStaff(data.staff);
+    setRoles(data.roles);
+  }, []);
 
   const [teacherSearch, setTeacherSearch] = useState('');
   const [staffSearch, setStaffSearch] = useState('');
@@ -119,7 +127,9 @@ export default function ManageUsersPage() {
   };
 
   const handleDeleteTeacher = (teacherId: string) => {
-    setTeachers((prev) => prev.filter((t) => t.id !== teacherId));
+    const updatedTeachers = teachers.filter((t) => t.id !== teacherId);
+    setTeachers(updatedTeachers);
+    saveMockData({ teachers: updatedTeachers });
     toast({
       title: 'Teacher Deleted',
       description: 'The teacher has been removed.',
@@ -138,16 +148,16 @@ export default function ManageUsersPage() {
     
     if (teacherToEdit) {
       // Edit existing teacher
-      setTeachers((prev) =>
-        prev.map((t) =>
+      const updatedTeachers = teachers.map((t) =>
           t.id === teacherToEdit.id
             ? {
                 ...t, // Keep existing data like id and avatar
                 ...processFormData(formData),
               }
             : t
-        )
-      );
+        );
+      setTeachers(updatedTeachers);
+      saveMockData({ teachers: updatedTeachers });
       toast({
         title: 'Teacher Updated',
         description: 'Teacher details have been saved.',
@@ -159,7 +169,9 @@ export default function ManageUsersPage() {
         avatar: `https://picsum.photos/seed/${Math.random()}/100/100`,
         ...processFormData(formData),
       };
-      setTeachers((prev) => [...prev, newTeacher]);
+      const updatedTeachers = [...teachers, newTeacher];
+      setTeachers(updatedTeachers);
+      saveMockData({ teachers: updatedTeachers });
       toast({
         title: 'Teacher Added',
         description: 'The new teacher has been added.',
@@ -190,7 +202,9 @@ export default function ManageUsersPage() {
       return;
     }
 
-    setAdmins((prev) => prev.filter((a) => a.id !== adminId));
+    const updatedAdmins = admins.filter((a) => a.id !== adminId);
+    setAdmins(updatedAdmins);
+    saveMockData({ admins: updatedAdmins });
     toast({
       title: 'Admin Removed',
       description: 'The administrator has been removed.',
@@ -200,9 +214,9 @@ export default function ManageUsersPage() {
   const handleAdminFormSubmit = (formData: AddAdminFormValues) => {
     if (adminToEdit) {
       // Edit existing admin
-      setAdmins((prev) =>
-        prev.map((a) => (a.id === adminToEdit.id ? { ...a, ...formData, role: adminToEdit.role } : a))
-      );
+      const updatedAdmins = admins.map((a) => (a.id === adminToEdit.id ? { ...a, ...formData, role: adminToEdit.role } : a));
+      setAdmins(updatedAdmins);
+      saveMockData({ admins: updatedAdmins });
       toast({
         title: 'Admin Updated',
         description: 'Administrator details have been saved.',
@@ -215,7 +229,9 @@ export default function ManageUsersPage() {
         ...formData,
         role: 'Administrator', // Default role
       };
-      setAdmins((prev) => [...prev, newAdmin]);
+      const updatedAdmins = [...admins, newAdmin];
+      setAdmins(updatedAdmins);
+      saveMockData({ admins: updatedAdmins });
       toast({
         title: 'Admin Added',
         description: 'The new administrator has been added.',
@@ -249,7 +265,9 @@ export default function ManageUsersPage() {
       email: teacherToPromote.email,
       role: 'Administrator'
     };
-    setAdmins(prevAdmins => [...prevAdmins, newAdmin]);
+    const updatedAdmins = [...admins, newAdmin];
+    setAdmins(updatedAdmins);
+    saveMockData({ admins: updatedAdmins });
     toast({
       title: 'Promotion Successful',
       description: `${teacherToPromote.name} has been promoted to an administrator.`,
@@ -269,7 +287,9 @@ export default function ManageUsersPage() {
   };
 
   const handleDeleteStaff = (staffId: string) => {
-    setStaff((prev) => prev.filter((s) => s.id !== staffId));
+    const updatedStaff = staff.filter((s) => s.id !== staffId);
+    setStaff(updatedStaff);
+    saveMockData({ staff: updatedStaff });
     toast({
       title: 'Staff Member Deleted',
       description: 'The staff member has been removed.',
@@ -284,11 +304,11 @@ export default function ManageUsersPage() {
     });
 
     if (staffToEdit) {
-      setStaff((prev) =>
-        prev.map((s) =>
+      const updatedStaff = staff.map((s) =>
           s.id === staffToEdit.id ? { ...s, ...processFormData(formData) } : s
-        )
-      );
+        );
+      setStaff(updatedStaff);
+      saveMockData({ staff: updatedStaff });
       toast({
         title: 'Staff Updated',
         description: 'Staff member details have been saved.',
@@ -299,7 +319,9 @@ export default function ManageUsersPage() {
         avatar: `https://picsum.photos/seed/${Math.random()}/100/100`,
         ...processFormData(formData),
       };
-      setStaff((prev) => [...prev, newStaffMember]);
+      const updatedStaff = [...staff, newStaffMember];
+      setStaff(updatedStaff);
+      saveMockData({ staff: updatedStaff });
       toast({
         title: 'Staff Member Added',
         description: 'The new staff member has been added.',
@@ -314,11 +336,9 @@ export default function ManageUsersPage() {
   }
 
   const handleSaveRolePermissions = (roleName: Role['name'], newPermissions: string[]) => {
-    setRoles(prevRoles => prevRoles.map(r => r.name === roleName ? { ...r, permissions: newPermissions } : r));
-    const roleIndex = defaultRoles.findIndex(r => r.name === roleName);
-    if(roleIndex !== -1) {
-      defaultRoles[roleIndex].permissions = newPermissions;
-    }
+    const updatedRoles = roles.map(r => r.name === roleName ? { ...r, permissions: newPermissions } : r);
+    setRoles(updatedRoles);
+    saveMockData({ roles: updatedRoles });
     toast({
       title: 'Role Updated',
       description: `Permissions for ${roleName} have been updated.`
@@ -339,8 +359,9 @@ export default function ManageUsersPage() {
         name: data.name,
         permissions: data.permissions || [],
     };
-    setRoles(prev => [...prev, newRole]);
-    defaultRoles.push(newRole);
+    const updatedRoles = [...roles, newRole];
+    setRoles(updatedRoles);
+    saveMockData({ roles: updatedRoles });
     toast({
         title: 'Role Created',
         description: `The "${data.name}" role has been created.`,
@@ -348,11 +369,9 @@ export default function ManageUsersPage() {
   };
 
   const handleDeleteRole = (roleNameToDelete: string) => {
-    setRoles(prev => prev.filter(r => r.name !== roleNameToDelete));
-    const roleIndex = defaultRoles.findIndex(r => r.name === roleNameToDelete);
-    if(roleIndex !== -1) {
-      defaultRoles.splice(roleIndex, 1);
-    }
+    const updatedRoles = roles.filter(r => r.name !== roleNameToDelete);
+    setRoles(updatedRoles);
+    saveMockData({ roles: updatedRoles });
     toast({
       title: 'Role Deleted',
       description: `The role "${roleNameToDelete}" has been removed.`,
@@ -828,7 +847,7 @@ export default function ManageUsersPage() {
                               </AlertDialog>
                             </DropdownMenuContent>
                            </DropdownMenu>
-                        </TableCell>
+                        </TableCell>                      
                       </TableRow>
                     ))}
                   </TableBody>

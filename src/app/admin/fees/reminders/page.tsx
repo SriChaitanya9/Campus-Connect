@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import {
   Card,
@@ -20,7 +20,7 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { BellRing, ArrowLeft, Send, CalendarPlus } from 'lucide-react';
-import { mockStudents, getFeeRecordForStudent } from '@/lib/mock-data';
+import { getMockData, getFeeRecordForStudent } from '@/lib/mock-data';
 import { Badge } from '@/components/ui/badge';
 import type { Student, FeeRecord } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
@@ -52,14 +52,14 @@ export default function FeeRemindersPage() {
   const [isScheduleDialogOpen, setIsScheduleDialogOpen] = useState(false);
   
   const studentsWithOutstandingFees = useMemo((): StudentWithFees[] => {
-    return mockStudents
-      .map(student => {
+    return getMockData().students
+      .map((student: Student) => {
         const feeRecord = getFeeRecordForStudent(student);
         const status = getFeeStatus(feeRecord);
         return { student, feeRecord: {...feeRecord, status} };
       })
-      .filter(({ feeRecord }) => feeRecord.totalBalance > 0)
-      .sort((a, b) => a.feeRecord.dueDate.localeCompare(b.feeRecord.dueDate));
+      .filter(({ feeRecord }: { feeRecord: FeeRecord }) => feeRecord.totalBalance > 0)
+      .sort((a: StudentWithFees, b: StudentWithFees) => a.feeRecord.dueDate.localeCompare(b.feeRecord.dueDate));
   }, []);
 
   const handleSendReminder = (student: Student) => {
@@ -186,3 +186,5 @@ export default function FeeRemindersPage() {
     </>
   );
 }
+
+    

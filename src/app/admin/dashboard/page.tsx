@@ -33,6 +33,7 @@ import {
   Calendar,
   X,
   Edit,
+  CalendarClock,
 } from 'lucide-react';
 import {
   Table,
@@ -43,71 +44,50 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { mockStudents, mockTeachers, mockNotices, mockEvents, mockReportedIssues } from '@/lib/mock-data';
+import { getMockData, saveMockData } from '@/lib/mock-data';
 import { SendNoticeDialog } from './send-notice-dialog';
 import { useToast } from '@/hooks/use-toast';
-import type { Notice, SendNoticeFormValues, ReportedIssue } from '@/lib/types';
-
-
-const stats = [
-  {
-    title: 'Total Students',
-    value: mockStudents.length,
-    icon: <Users className="h-6 w-6 text-primary" />,
-    description: 'Currently enrolled',
-    href: '/admin/users'
-  },
-  {
-    title: 'Total Teachers',
-    value: mockTeachers.length,
-    icon: <Users className="h-6 w-6 text-primary" />,
-    description: 'On staff',
-    href: '/admin/users'
-  },
-  {
-    title: "Today's Attendance",
-    value: '94%',
-    icon: <CalendarCheck className="h-6 w-6 text-green-500" />,
-    description: 'Across all classes',
-    href: '/admin/reports/attendance'
-  },
-  {
-    title: 'Upcoming Events',
-    value: mockEvents.filter(e => new Date(e.date) > new Date()).length,
-    icon: <CalendarPlus className="h-6 w-6 text-yellow-500" />,
-    description: 'In the next 30 days',
-    href: '/admin/events'
-  },
-];
-
-const initialQuickLinks = [
-  { title: 'Manage Users', href: '/admin/users', icon: <Users /> },
-  { title: 'Manage Timetable', href: '/admin/timetable', icon: <BookOpen /> },
-  { title: 'View Reports', href: '/admin/reports', icon: <BarChart3 /> },
-];
-
-const allPossibleLinks = [
-    { title: 'Academics', href: '/admin/academics', icon: <BookOpen /> },
-    { title: 'Manage Users', href: '/admin/users', icon: <Users /> },
-    { title: 'Manage Timetable', href: '/admin/timetable', icon: <BookOpen /> },
-    { title: 'Events', href: '/admin/events', icon: <Calendar /> },
-    { title: 'Fees', href: '/admin/fees', icon: <Receipt /> },
-    { title: 'Communication', href: '/admin/communication', icon: <Megaphone /> },
-    { title: 'View Reports', href: '/admin/reports', icon: <BarChart3 /> },
-];
+import type { Notice, SendNoticeFormValues, ReportedIssue, SchoolEvent, Student, Teacher } from '@/lib/types';
 
 
 export default function AdminDashboardPage() {
   const [isNoticeDialogOpen, setIsNoticeDialogOpen] = useState(false);
-  const [notices, setNotices] = useState<Notice[]>(mockNotices);
-  const [issues] = useState<ReportedIssue[]>(mockReportedIssues);
+  
+  const [students, setStudents] = useState<Student[]>([]);
+  const [teachers, setTeachers] = useState<Teacher[]>([]);
+  const [notices, setNotices] = useState<Notice[]>([]);
+  const [events, setEvents] = useState<SchoolEvent[]>([]);
+  const [issues, setIssues] = useState<ReportedIssue[]>([]);
+
   const [clientLoaded, setClientLoaded] = useState(false);
-  const [quickLinks, setQuickLinks] = useState(initialQuickLinks);
+  
+  const [quickLinks, setQuickLinks] = useState<{ title: string; href: string; icon: JSX.Element; }[]>([]);
   const [isManageMode, setIsManageMode] = useState(false);
 
   const { toast } = useToast();
   
   useEffect(() => {
+    const data = getMockData();
+    setStudents(data.students);
+    setTeachers(data.teachers);
+    setNotices(data.notices);
+    setEvents(data.events);
+    setIssues(data.reportedIssues);
+    
+    const savedQuickLinks = localStorage.getItem('adminQuickLinks');
+    if (savedQuickLinks) {
+        try {
+            const parsedLinks = JSON.parse(savedQuickLinks);
+            // We need to map the stored hrefs back to the full link objects with icons
+            const fullLinks = parsedLinks.map((href: string) => allPossibleLinks.find(l => l.href === href)).filter(Boolean);
+            setQuickLinks(fullLinks);
+        } catch {
+            setQuickLinks(initialQuickLinks);
+        }
+    } else {
+        setQuickLinks(initialQuickLinks);
+    }
+    
     setClientLoaded(true);
   }, []);
 
@@ -124,7 +104,9 @@ export default function AdminDashboardPage() {
       date: new Date().toLocaleDateString('en-CA'),
       attachment: attachmentName,
     };
-    setNotices(prev => [newNotice, ...prev]);
+    const updatedNotices = [newNotice, ...notices];
+    setNotices(updatedNotices);
+    saveMockData({ notices: updatedNotices });
 
     const recipients = Object.entries(values.recipients)
       .filter(([, checked]) => checked)
@@ -143,13 +125,30 @@ export default function AdminDashboardPage() {
     'Resolved': 'bg-green-500/80'
   };
   
+  const allPossibleLinks = [
+    { title: 'Academics', href: '/admin/academics', icon: <BookOpen /> },
+    { title: 'Manage Users', href: '/admin/users', icon: <Users /> },
+    { title: 'Manage Timetable', href: '/admin/timetable', icon: <CalendarClock /> },
+    { title: 'Events', href: '/admin/events', icon: <Calendar /> },
+    { title: 'Fees', href: '/admin/fees', icon: <Receipt /> },
+    { title: 'Communication', href: '/admin/communication', icon: <Megaphone /> },
+    { title: 'View Reports', href: '/admin/reports', icon: <BarChart3 /> },
+  ];
+  
+  const initialQuickLinks = allPossibleLinks.slice(0, 3);
+  
   const addableLinks = useMemo(() => {
     const existingHrefs = new Set(quickLinks.map(link => link.href));
     return allPossibleLinks.filter(link => !existingHrefs.has(link.href));
   }, [quickLinks]);
 
+  const updateQuickLinks = (newLinks: { title: string; href: string; icon: JSX.Element; }[]) => {
+    setQuickLinks(newLinks);
+    localStorage.setItem('adminQuickLinks', JSON.stringify(newLinks.map(l => l.href)));
+  }
+
   const handleAddQuickLink = (linkToAdd: { title: string; href: string; icon: JSX.Element; }) => {
-    setQuickLinks(prev => [...prev, linkToAdd]);
+    updateQuickLinks([...quickLinks, linkToAdd]);
     toast({
       title: "Quick Action Added",
       description: `"${linkToAdd.title}" was added to your quick actions.`
@@ -158,7 +157,7 @@ export default function AdminDashboardPage() {
 
   const handleRemoveQuickLink = (hrefToRemove: string) => {
     const linkToRemove = quickLinks.find(link => link.href === hrefToRemove);
-    setQuickLinks(prev => prev.filter(link => link.href !== hrefToRemove));
+    updateQuickLinks(quickLinks.filter(link => link.href !== hrefToRemove));
     if (linkToRemove) {
       toast({
         variant: "destructive",
@@ -167,6 +166,37 @@ export default function AdminDashboardPage() {
       });
     }
   };
+
+  const stats = [
+    {
+      title: 'Total Students',
+      value: students.length,
+      icon: <Users className="h-6 w-6 text-primary" />,
+      description: 'Currently enrolled',
+      href: '/admin/users'
+    },
+    {
+      title: 'Total Teachers',
+      value: teachers.length,
+      icon: <Users className="h-6 w-6 text-primary" />,
+      description: 'On staff',
+      href: '/admin/users'
+    },
+    {
+      title: "Today's Attendance",
+      value: '94%',
+      icon: <CalendarCheck className="h-6 w-6 text-green-500" />,
+      description: 'Across all classes',
+      href: '/admin/reports/attendance'
+    },
+    {
+      title: 'Upcoming Events',
+      value: events.filter(e => new Date(e.date) > new Date()).length,
+      icon: <CalendarPlus className="h-6 w-6 text-yellow-500" />,
+      description: 'In the next 30 days',
+      href: '/admin/events'
+    },
+  ];
 
 
   return (
@@ -354,3 +384,5 @@ export default function AdminDashboardPage() {
     </>
   );
 }
+
+    

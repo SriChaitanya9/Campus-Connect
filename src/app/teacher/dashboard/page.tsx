@@ -1,4 +1,6 @@
 
+
+'use client';
 import Link from 'next/link';
 import {
   Card,
@@ -9,9 +11,12 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, ClipboardCheck, FileText, PenSquare, Users } from 'lucide-react';
-import { mockClasses, mockNotices } from '@/lib/mock-data';
+import { getMockData } from '@/lib/mock-data';
 import { Badge } from '@/components/ui/badge';
 import { TimetableWidget } from './timetable-widget';
+import { useState, useEffect } from 'react';
+import type { SchoolClass, Notice } from '@/lib/types';
+
 
 const quickLinks = [
   { title: 'Mark Attendance', href: '/teacher/attendance', icon: <ClipboardCheck /> },
@@ -20,6 +25,15 @@ const quickLinks = [
 ];
 
 export default function TeacherDashboardPage() {
+  const [mockClasses, setMockClasses] = useState<SchoolClass[]>([]);
+  const [mockNotices, setMockNotices] = useState<Notice[]>([]);
+
+  useEffect(() => {
+    const data = getMockData();
+    setMockClasses(data.classes);
+    setMockNotices(data.notices);
+  }, []);
+
   return (
     <div className="space-y-6">
       <h1 className="font-headline text-3xl font-bold">Teacher Dashboard</h1>
@@ -94,3 +108,5 @@ export default function TeacherDashboardPage() {
     </div>
   );
 }
+
+    

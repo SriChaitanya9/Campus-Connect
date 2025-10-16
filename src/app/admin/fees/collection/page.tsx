@@ -31,7 +31,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Search, Filter, FileDown, Printer, History, ArrowUpDown, ArrowLeft } from 'lucide-react';
-import { mockStudents as defaultStudents, generateFeeRecords } from '@/lib/mock-data';
+import { getMockData, getFeeRecordForStudent, saveMockData } from '@/lib/mock-data';
 import { Badge } from '@/components/ui/badge';
 import type { Student, FeeRecord, Payment, FeeHead } from '@/lib/types';
 import { RecordPaymentDialog } from '../record-payment-dialog';
@@ -58,7 +58,7 @@ const getFeeStatus = (record: Omit<FeeRecord, 'status'>, today: Date): FeeStatus
 
 
 export default function FeeCollectionPage() {
-  const [students] = useState<Student[]>(defaultStudents);
+  const [students, setStudents] = useState<Student[]>([]);
   const [feeRecords, setFeeRecords] = useState<FeeRecord[]>([]);
   
   const [searchQuery, setSearchQuery] = useState('');
@@ -75,6 +75,9 @@ export default function FeeCollectionPage() {
   const { toast } = useToast();
   
   useEffect(() => {
+    const data = getMockData();
+    setStudents(data.students);
+
     const savedSettings = localStorage.getItem('feeSettings');
     if (savedSettings) {
       try {
@@ -90,7 +93,7 @@ export default function FeeCollectionPage() {
   useEffect(() => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const records = generateFeeRecords(students);
+    const records = students.map(s => getFeeRecordForStudent(s));
     setFeeRecords(
       records.map(r => ({ ...r, status: getFeeStatus(r, today) }))
     );
@@ -171,72 +174,42 @@ export default function FeeCollectionPage() {
   }
 
   const handlePaymentRecorded = (studentId: string, payment: Payment) => {
-     setFeeRecords(prevFeeRecords => {
-        const today = new Date();
-        today.setHours(0,0,0,0);
-        return prevFeeRecords.map(record => {
-            if (record.studentId === studentId) {
-                const newPaymentHistory = [...record.paymentHistory, payment];
-                
-                const newBreakdown = record.feeBreakdown.map(head => {
-                    if (head.name === payment.for) {
-                      const newPaid = head.paid + payment.amount;
-                      return { ...head, paid: newPaid, balance: head.total - newPaid };
-                    }
-                    return head;
-                  });
-                
-                const newTotalPaid = newBreakdown.reduce((acc, head) => acc + head.paid, 0);
-                const newTotalBalance = record.totalFees - newTotalPaid;
-
-                const newRecord = {
-                    ...record,
-                    feeBreakdown: newBreakdown,
-                    totalPaid: newTotalPaid,
-                    totalBalance: newTotalBalance,
-                    paymentHistory: newPaymentHistory,
-                };
-                
-                // Update the master mock data
-                const masterStudent = defaultStudents.find(s => s.id === studentId);
-                if (masterStudent) {
-                    masterStudent.payments = newPaymentHistory;
-                }
-
-                return { ...newRecord, status: getFeeStatus(newRecord, today) };
-            }
-            return record;
-        });
-    });
+    let currentStudents = getMockData().students;
+    const studentIndex = currentStudents.findIndex((s: Student) => s.id === studentId);
+    if (studentIndex !== -1) {
+        const updatedStudent = { ...currentStudents[studentIndex] };
+        updatedStudent.payments = [...(updatedStudent.payments || []), payment];
+        currentStudents[studentIndex] = updatedStudent;
+        saveMockData({ students: currentStudents });
+        setStudents(currentStudents); // This will trigger re-calculation of fee records
+    }
   };
   
   const handlePaymentReverted = (studentId: string, payment: Payment) => {
     const student = students.find(s => s.id === studentId);
     if (!student) return;
 
-    const masterStudent = defaultStudents.find(s => s.id === studentId);
-    if (masterStudent) {
-        masterStudent.payments = masterStudent.payments?.filter(p => p.id !== payment.id);
-    }
-    
-    // Re-trigger fee record generation
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const records = generateFeeRecords(students);
-    const updatedFeeRecords = records.map(r => ({ ...r, status: getFeeStatus(r, today) }));
-    setFeeRecords(updatedFeeRecords);
+    let currentStudents = getMockData().students;
+    const studentIndex = currentStudents.findIndex((s: Student) => s.id === studentId);
+    if (studentIndex !== -1) {
+        const updatedStudent = { ...currentStudents[studentIndex] };
+        updatedStudent.payments = updatedStudent.payments?.filter(p => p.id !== payment.id);
+        currentStudents[studentIndex] = updatedStudent;
+        saveMockData({ students: currentStudents });
+        const newStudents = [...currentStudents];
+        setStudents(newStudents);
 
-    // Manually close and update the history dialog if it's open
-    if (selectedStudent?.student.id === studentId) {
-        const newRecord = updatedFeeRecords.find(r => r.studentId === studentId);
-        if (newRecord) {
+        // Manually close and update the history dialog if it's open
+        if (selectedStudent?.student.id === studentId) {
+            const newRecord = getFeeRecordForStudent(updatedStudent);
+            const today = new Date();
+            today.setHours(0,0,0,0);
             setSelectedStudent({
-                student: selectedStudent.student,
-                feeRecord: newRecord
+                student: updatedStudent,
+                feeRecord: {...newRecord, status: getFeeStatus(newRecord, today)}
             })
         }
     }
-
 
     toast({
       title: 'Payment Reverted',
@@ -439,3 +412,5 @@ export default function FeeCollectionPage() {
     </>
   );
 }
+
+    

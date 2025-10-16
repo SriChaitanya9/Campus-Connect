@@ -1,3 +1,4 @@
+'use client';
 import {
   Card,
   CardContent,
@@ -14,11 +15,21 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { mockQuizzes } from '@/lib/mock-data';
+import { getMockData } from '@/lib/mock-data';
 import { Badge } from '@/components/ui/badge';
+import { useState, useEffect } from 'react';
+import type { Quiz } from '@/lib/types';
+
 
 export default function StudentQuizzesPage() {
-  const assignedQuizzes = mockQuizzes.filter(q => q.assigned);
+  const [quizzes, setQuizzes] = useState<Quiz[]>([]);
+  
+  useEffect(() => {
+    const data = getMockData();
+    setQuizzes(data.quizzes);
+  }, []);
+
+  const assignedQuizzes = quizzes.filter(q => q.assigned);
 
   return (
     <div className="space-y-6">

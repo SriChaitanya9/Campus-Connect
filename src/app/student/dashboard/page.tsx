@@ -1,4 +1,5 @@
 
+'use client';
 import {
   Card,
   CardContent,
@@ -23,10 +24,24 @@ import {
   Tooltip,
 } from 'recharts';
 import { Badge } from '@/components/ui/badge';
-import { mockStudentMarks, mockNotices, mockAcademicHistory } from '@/lib/mock-data';
+import { getMockData } from '@/lib/mock-data';
 import { TimetableWidget } from './timetable-widget';
+import { useState, useEffect } from 'react';
+import type { Notice, AcademicRecord, Mark } from '@/lib/types';
+
 
 export default function StudentDashboardPage() {
+  const [notices, setNotices] = useState<Notice[]>([]);
+  const [academicHistory, setAcademicHistory] = useState<AcademicRecord[]>([]);
+  const [studentMarks, setStudentMarks] = useState<Mark[]>([]);
+  
+  useEffect(() => {
+    const data = getMockData();
+    setNotices(data.notices);
+    setAcademicHistory(data.academicHistory);
+    setStudentMarks(data.studentMarks);
+  }, []);
+
   return (
     <div className="space-y-6">
       <h1 className="font-headline text-3xl font-bold">Student Dashboard</h1>
@@ -46,7 +61,7 @@ export default function StudentDashboardPage() {
             <CardDescription>Recent announcements.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {mockNotices.map((notice) => (
+            {notices.map((notice) => (
               <div key={notice.id} className="space-y-1">
                 <p className="font-medium">{notice.title}</p>
                 <p className="text-sm text-muted-foreground">
@@ -69,7 +84,7 @@ export default function StudentDashboardPage() {
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={mockStudentMarks}>
+              <BarChart data={studentMarks}>
                 <XAxis
                   dataKey="subject"
                   stroke="hsl(var(--muted-foreground))"
@@ -114,7 +129,7 @@ export default function StudentDashboardPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {mockAcademicHistory.map((record) => (
+              {academicHistory.map((record) => (
                 <TableRow key={record.year}>
                   <TableCell className="font-medium">{record.year}</TableCell>
                   <TableCell>

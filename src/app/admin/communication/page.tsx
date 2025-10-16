@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Card,
   CardContent,
@@ -27,53 +27,57 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
-import { mockNotices as defaultNotices } from '@/lib/mock-data';
+import { getMockData, saveMockData } from '@/lib/mock-data';
 import type { Notice } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 
 export default function CommunicationPage() {
-  const [notices, setNotices] = useState<Notice[]>(defaultNotices);
+  const [notices, setNotices] = useState<Notice[]>([]);
   const [noticeToEdit, setNoticeToEdit] = useState<Notice | null>(null);
   const { toast } = useToast();
 
+  useEffect(() => {
+    const data = getMockData();
+    setNotices(data.notices);
+  }, []);
+
   const handleFormSubmit = (values: NoticeFormValues) => {
-    // If attachment is a File object, get its name. If it's a string, keep it. Otherwise undefined.
     const attachmentName = values.attachment instanceof File 
         ? values.attachment.name 
         : (typeof values.attachment === 'string' ? values.attachment : undefined);
 
     if (noticeToEdit) {
-      // Edit existing notice
       const updatedNotices = notices.map((notice) =>
         notice.id === noticeToEdit.id
           ? {
               ...notice,
               content: values.noticeDescription,
               attachment: attachmentName,
-              // In a real app, author would come from the logged-in user
               author: notice.author,
               date: new Date().toLocaleDateString('en-CA'),
             }
           : notice
       );
       setNotices(updatedNotices);
+      saveMockData({ notices: updatedNotices });
       toast({
         title: 'Notice Updated!',
         description: 'The notice has been successfully updated.',
       });
-      setNoticeToEdit(null); // Clear editing state
+      setNoticeToEdit(null);
     } else {
-      // Add new notice
       const newNotice: Notice = {
         id: `N${Date.now()}`,
         title: values.noticeDescription.substring(0, 30) + '...', // Simple title generation
         content: values.noticeDescription,
-        author: 'Principal Davis', // Assuming the principal is sending
+        author: 'Principal Davis',
         date: new Date().toLocaleDateString('en-CA'),
         attachment: attachmentName,
       };
-      setNotices([newNotice, ...notices]);
+      const updatedNotices = [newNotice, ...notices];
+      setNotices(updatedNotices);
+      saveMockData({ notices: updatedNotices });
       toast({
         title: 'Notice Sent!',
         description: 'Your notice has been broadcast to the relevant users.',
@@ -83,12 +87,13 @@ export default function CommunicationPage() {
 
   const handleEdit = (notice: Notice) => {
     setNoticeToEdit(notice);
-    // Scroll to top to make the form visible
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleDelete = (noticeId: string) => {
-    setNotices(notices.filter((notice) => notice.id !== noticeId));
+    const updatedNotices = notices.filter((notice) => notice.id !== noticeId);
+    setNotices(updatedNotices);
+    saveMockData({ notices: updatedNotices });
     toast({
       variant: 'destructive',
       title: 'Notice Deleted',

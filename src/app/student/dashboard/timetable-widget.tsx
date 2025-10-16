@@ -2,8 +2,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { mockStudents, mockTeachers, mockTimetables } from '@/lib/mock-data';
-import type { Period, Timetable } from '@/lib/types';
+import { getMockData } from '@/lib/mock-data';
+import type { Period, Timetable, Teacher } from '@/lib/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { Clock, Book, User } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -18,9 +18,14 @@ const getDayOfWeek = () => {
 
 export function TimetableWidget() {
     const [todaySchedule, setTodaySchedule] = useState<Period[]>([]);
-    const [student] = useState(() => mockStudents.find(s => s.id === MOCK_STUDENT_ID));
+    const [student, setStudent] = useState(() => getMockData().students.find((s:any) => s.id === MOCK_STUDENT_ID));
+    const [teachers, setTeachers] = useState<Teacher[]>([]);
 
     useEffect(() => {
+        const data = getMockData();
+        setStudent(data.students.find((s:any) => s.id === MOCK_STUDENT_ID));
+        setTeachers(data.teachers);
+
         if (!student) return;
 
         const dayOfWeek = getDayOfWeek();
@@ -29,13 +34,13 @@ export function TimetableWidget() {
             return;
         }
 
-        const studentTimetable = mockTimetables.find(
+        const studentTimetable = data.timetables.find(
             (t: Timetable) => t.classId === student.class && t.sectionId === student.section
         );
         
         const schedule = studentTimetable?.schedule[dayOfWeek] || [];
         // Sort periods based on the start time in "Period X (HH:MM-HH:MM)"
-        schedule.sort((a, b) => {
+        schedule.sort((a: Period, b: Period) => {
             const timeA = a.period.match(/\((\d{1,2}:\d{2})/);
             const timeB = b.period.match(/\((\d{1,2}:\d{2})/);
             if (timeA && timeB) {
@@ -61,7 +66,7 @@ export function TimetableWidget() {
     return (
         <div className="space-y-4">
             {todaySchedule.map(period => {
-                const teacher = mockTeachers.find(t => t.id === period.teacherId);
+                const teacher = teachers.find(t => t.id === period.teacherId);
                 return (
                     <Card key={period.period} className="bg-muted/30">
                         <CardContent className="p-4 flex items-center justify-between">
@@ -88,3 +93,4 @@ export function TimetableWidget() {
     )
 }
 
+    
