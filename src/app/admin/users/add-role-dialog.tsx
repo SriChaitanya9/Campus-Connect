@@ -27,7 +27,7 @@ import {
 import { Checkbox } from '@/components/ui/checkbox';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { LucideIcon } from 'lucide-react';
-
+import { Separator } from '@/components/ui/separator';
 
 const addRoleSchema = z.object({
   name: z.string().min(3, 'Role name must be at least 3 characters long.'),
@@ -42,6 +42,25 @@ interface AddRoleDialogProps {
   onSubmit: (data: AddRoleFormValues) => void;
   allPermissions: { href: string; label: string; icon: LucideIcon }[];
 }
+
+const rolePresets: Record<string, { name: string; permissions: string[] }> = {
+  teacher: {
+    name: 'Teacher',
+    permissions: ['/admin/dashboard', '/admin/academics', '/admin/timetable', '/admin/events'],
+  },
+  accountant: {
+    name: 'Accountant',
+    permissions: ['/admin/dashboard', '/admin/fees', '/admin/reports', '/admin/billing'],
+  },
+  librarian: {
+    name: 'Librarian',
+    permissions: ['/admin/dashboard', '/admin/academics', '/admin/users'],
+  },
+  ao: {
+    name: 'Administrative Officer',
+    permissions: ['/admin/dashboard', '/admin/users', '/admin/communication', '/admin/reports', '/admin/events'],
+  }
+};
 
 export function AddRoleDialog({
   isOpen,
@@ -67,6 +86,14 @@ export function AddRoleDialog({
     onSubmit(data);
     onOpenChange(false);
   };
+  
+  const handlePresetSelect = (presetKey: string) => {
+    const preset = rolePresets[presetKey];
+    if (preset) {
+      form.setValue('name', preset.name);
+      form.setValue('permissions', preset.permissions);
+    }
+  };
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -74,11 +101,25 @@ export function AddRoleDialog({
         <DialogHeader>
           <DialogTitle>Add New Role</DialogTitle>
           <DialogDescription>
-            Create a new user role and assign its initial permissions.
+            Create a new user role and assign its initial permissions. You can start with a preset.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+
+            <div>
+              <Label className="text-sm font-medium">Presets</Label>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 pt-2">
+                {Object.keys(rolePresets).map(key => (
+                  <Button type="button" variant="outline" size="sm" key={key} onClick={() => handlePresetSelect(key)}>
+                    {rolePresets[key].name}
+                  </Button>
+                ))}
+              </div>
+            </div>
+
+            <Separator />
+            
             <FormField
               control={form.control}
               name="name"
