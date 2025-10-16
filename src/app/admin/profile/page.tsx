@@ -11,12 +11,19 @@ import {
 } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { KeyRound, Mail, User, Bell, Camera } from 'lucide-react';
+import { KeyRound, Mail, User, Bell, Camera, Trash2, Upload, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
 import { useState } from 'react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import Link from 'next/link';
 
 // In a real app, this would come from an auth context
 const MOCK_LOGGED_IN_USER = {
@@ -47,9 +54,25 @@ export default function AdminProfilePage() {
         });
     };
 
+    const handleRemovePhoto = () => {
+        setUser(prevUser => ({...prevUser, avatar: ''}));
+        toast({
+            title: "Photo Removed",
+            description: "Your profile photo has been removed.",
+        });
+    };
+
   return (
     <div className="space-y-6">
-       <h1 className="font-headline text-3xl font-bold">My Profile</h1>
+       <div className="flex items-center justify-between">
+          <h1 className="font-headline text-3xl font-bold">My Profile</h1>
+          <Button variant="outline" asChild>
+            <Link href="/admin/dashboard">
+              <ArrowLeft className="mr-2" />
+              Back to Dashboard
+            </Link>
+          </Button>
+       </div>
        
         <Card>
             <CardHeader className="flex-col items-start gap-4 sm:flex-row sm:items-center">
@@ -58,15 +81,28 @@ export default function AdminProfilePage() {
                         <AvatarImage src={user.avatar} alt={user.name} data-ai-hint="person portrait" />
                         <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
                     </Avatar>
-                    <Button 
-                        variant="outline"
-                        size="icon"
-                        className="absolute bottom-0 right-0 h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 transition-opacity bg-background/70 hover:bg-background"
-                        onClick={handlePhotoChange}
-                    >
-                        <Camera className="h-4 w-4" />
-                        <span className="sr-only">Change Photo</span>
-                    </Button>
+                     <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button 
+                                variant="outline"
+                                size="icon"
+                                className="absolute bottom-0 right-0 h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 transition-opacity bg-background/70 hover:bg-background"
+                            >
+                                <Camera className="h-4 w-4" />
+                                <span className="sr-only">Change Photo</span>
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent>
+                            <DropdownMenuItem onClick={handlePhotoChange}>
+                                <Upload className="mr-2 h-4 w-4" />
+                                <span>Upload new photo</span>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={handleRemovePhoto} className="text-destructive focus:text-destructive">
+                                <Trash2 className="mr-2 h-4 w-4" />
+                                <span>Remove photo</span>
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                     </DropdownMenu>
                 </div>
                 <div className="space-y-1">
                     <CardTitle className="text-3xl">{user.name}</CardTitle>
