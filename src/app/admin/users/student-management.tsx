@@ -33,7 +33,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { MoreHorizontal, PlusCircle, Users, Search, FileDown, Camera, X, ArrowRight, Megaphone } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, Users, Search, FileDown, Camera, X, ArrowRight, Megaphone, ArrowLeft } from 'lucide-react';
 import { getMockData, saveMockData } from '@/lib/mock-data';
 import Image from 'next/image';
 import type { Student, SchoolClass } from '@/lib/types';
@@ -310,7 +310,7 @@ export function StudentManagement() {
   });
 
   const toggleSelectAll = (sectionStudents: Student[]) => {
-    const allSelected = sectionStudents.every(s => selectedStudentIds.includes(s.id));
+    const allSelected = sectionStudents.length > 0 && sectionStudents.every(s => selectedStudentIds.includes(s.id));
     if (allSelected) {
       setSelectedStudentIds(prev => prev.filter(id => !sectionStudents.some(s => s.id === id)));
     } else {
@@ -485,13 +485,19 @@ export function StudentManagement() {
                 <Button asChild>
                     <Link href="/admin/communication">
                         <Megaphone className="mr-2" />
-                        Send Notice to Students
+                        Send Notice
                     </Link>
                 </Button>
                 <Button onClick={() => setIsAddClassDialogOpen(true)}>
                     <PlusCircle className="mr-2" />
                     Add Class
                 </Button>
+                 <Button variant="outline" asChild>
+                  <Link href="/admin/dashboard">
+                    <ArrowLeft className="mr-2" />
+                    Back
+                  </Link>
+              </Button>
             </div>
           </div>
         </CardHeader>
@@ -724,5 +730,3 @@ export function StudentManagement() {
     </>
   );
 }
-
-    
