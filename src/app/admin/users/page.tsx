@@ -56,15 +56,15 @@ import { ManageRoleDialog } from './manage-role-dialog';
 import { adminNavLinks } from '@/lib/nav-links';
 import { AddRoleDialog, AddRoleFormValues } from './add-role-dialog';
 
-// Simulate a logged-in user. In a real app, this would come from an auth context.
-const MOCK_LOGGED_IN_USER_EMAIL = 'admin@example.com';
-const MASTER_ADMIN_EMAIL = 'admin@example.com';
+// In a real app, this would come from an auth context.
+const MASTER_ADMIN_EMAIL = 'super.admin@example.com';
 
 export default function ManageUsersPage() {
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [admins, setAdmins] = useState<Admin[]>([]);
   const [staff, setStaff] = useState<Staff[]>([]);
   const [roles, setRoles] = useState<Role[]>([]);
+  const [isMasterAdmin, setIsMasterAdmin] = useState(false);
 
   useEffect(() => {
     const data = getMockData();
@@ -72,6 +72,16 @@ export default function ManageUsersPage() {
     setAdmins(data.admins);
     setStaff(data.staff);
     setRoles(data.roles);
+
+    const loggedInUserStr = localStorage.getItem('loggedInUser');
+    if (loggedInUserStr) {
+      try {
+        const loggedInUser = JSON.parse(loggedInUserStr);
+        setIsMasterAdmin(loggedInUser.email === MASTER_ADMIN_EMAIL);
+      } catch (e) {
+        console.error("Failed to parse loggedInUser", e);
+      }
+    }
   }, []);
 
   const [teacherSearch, setTeacherSearch] = useState('');
@@ -88,8 +98,6 @@ export default function ManageUsersPage() {
   const [isRoleDialogOpen, setIsRoleDialogOpen] = useState(false);
   const [roleToManage, setRoleToManage] = useState<Role | null>(null);
   const [isAddRoleDialogOpen, setIsAddRoleDialogOpen] = useState(false);
-
-  const isMasterAdmin = MOCK_LOGGED_IN_USER_EMAIL === MASTER_ADMIN_EMAIL;
 
   const filteredTeachers = teachers.filter((teacher) =>
     teacher.name.toLowerCase().includes(teacherSearch.toLowerCase())
@@ -166,6 +174,7 @@ export default function ManageUsersPage() {
       // Add new teacher
       const newTeacher: Teacher = {
         id: `T${Math.random().toString(36).substring(2, 7)}`,
+        schoolId: 'SCH01', // Hardcoded for now
         avatar: `https://picsum.photos/seed/${Math.random()}/100/100`,
         ...processFormData(formData),
       };
@@ -225,6 +234,7 @@ export default function ManageUsersPage() {
       // Add new admin
       const newAdmin: Admin = {
         id: `A${Math.random().toString(36).substring(2, 7)}`,
+        schoolId: 'SCH01', // Hardcoded for now
         avatar: `https://picsum.photos/seed/${Math.random()}/100/100`,
         ...formData,
         role: 'Administrator', // Default role
@@ -260,6 +270,7 @@ export default function ManageUsersPage() {
 
     const newAdmin: Admin = {
       id: teacherToPromote.id,
+      schoolId: teacherToPromote.schoolId,
       name: teacherToPromote.name,
       avatar: teacherToPromote.avatar,
       email: teacherToPromote.email,
@@ -316,6 +327,7 @@ export default function ManageUsersPage() {
     } else {
       const newStaffMember: Staff = {
         id: `STF${Math.random().toString(36).substring(2, 7)}`,
+        schoolId: 'SCH01', // Hardcoded for now
         avatar: `https://picsum.photos/seed/${Math.random()}/100/100`,
         ...processFormData(formData),
       };
@@ -757,7 +769,7 @@ export default function ManageUsersPage() {
                               </DropdownMenuContent>
                             </DropdownMenu>
                           ) : (
-                            <span className="text-xs text-muted-foreground italic">No actions available</span>
+                            admin.email !== MASTER_ADMIN_EMAIL && <span className="text-xs text-muted-foreground italic">No actions available</span>
                           )}
                         </TableCell>
                       </TableRow>

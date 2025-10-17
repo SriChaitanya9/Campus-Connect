@@ -1,7 +1,13 @@
 
 
+export type School = {
+  id: string;
+  name: string;
+};
+
 export type Student = {
   id: string;
+  schoolId: string;
   rollNumber: string;
   name: string;
   firstName: string;
@@ -45,6 +51,7 @@ export type Student = {
 
 export type Teacher = {
   id: string;
+  schoolId: string;
   name: string;
   firstName: string;
   lastName: string;
@@ -62,6 +69,7 @@ export type Teacher = {
 
 export type Admin = {
   id: string;
+  schoolId?: string; // Company admins may not have a schoolId
   name: string;
   avatar: string;
   email: string;
@@ -75,6 +83,7 @@ export type Role = {
 
 export type Staff = {
   id: string;
+  schoolId: string;
   name:string;
   firstName: string;
   lastName: string;
@@ -114,6 +123,7 @@ export type FeeRecord = {
 
 export type Notice = {
   id: string;
+  schoolId: string;
   title: string;
   content: string;
   date: string;
@@ -142,6 +152,7 @@ export type QuizQuestion = {
 
 export type Quiz = {
   id: string;
+  schoolId: string;
   title: string;
   subject: string;
   class: string;
@@ -162,6 +173,7 @@ export type EventType = 'Holiday' | 'Exam' | 'Activity' | 'Other';
 
 export type SchoolEvent = {
   id: string;
+  schoolId: string;
   title: string;
   date: string; // YYYY-DD-MM
   type: EventType;
@@ -176,6 +188,7 @@ export type IssueComment = {
 
 export type ReportedIssue = {
   id: string;
+  schoolId: string;
   title: string;
   description: string;
   reporter: string;
@@ -197,6 +210,7 @@ export type SendNoticeFormValues = {
 
 export type SchoolClass = {
   name: string;
+  schoolId: string;
   sections: { name: string; inchargeId: string | null }[];
 };
 
@@ -212,6 +226,7 @@ export type TimetableEntry = {
 
 export type Timetable = {
   id: string;
+  schoolId: string;
   classId: string;
   sectionId: string;
   schedule: TimetableEntry;

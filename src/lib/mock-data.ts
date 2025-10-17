@@ -1,13 +1,18 @@
 
 
-import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord, Staff, FeeRecord, Payment, FeeHead, DailyAttendance, AttendanceStatus, SchoolEvent, ReportedIssue, Role, Timetable, SchoolClass, IssueComment } from './types';
+import type { Student, Teacher, Admin, Notice, Quiz, AcademicRecord, Staff, FeeRecord, Payment, FeeHead, DailyAttendance, AttendanceStatus, SchoolEvent, ReportedIssue, Role, Timetable, SchoolClass, IssueComment, School } from './types';
 import { eachDayOfInterval, format, getDaysInMonth, isSunday, isWeekend } from 'date-fns';
 import { adminNavLinks } from './nav-links';
+
+const initialMockSchools: School[] = [
+  { id: 'SCH01', name: 'Springfield Elementary' }
+];
 
 // Keep the initial data for reset purposes
 const initialMockStudents: Student[] = [
   { 
     id: 'S001', 
+    schoolId: 'SCH01',
     name: 'Alice Johnson',
     firstName: 'Alice', 
     lastName: 'Johnson', 
@@ -55,6 +60,7 @@ const initialMockStudents: Student[] = [
   },
   { 
     id: 'S002', 
+    schoolId: 'SCH01',
     name: 'Bob Williams',
     firstName: 'Bob', 
     lastName: 'Williams', 
@@ -87,6 +93,7 @@ const initialMockStudents: Student[] = [
   },
   { 
     id: 'S003', 
+    schoolId: 'SCH01',
     name: 'Charlie Brown',
     firstName: 'Charlie', 
     lastName: 'Brown', 
@@ -116,6 +123,7 @@ const initialMockStudents: Student[] = [
   },
   { 
     id: 'S004', 
+    schoolId: 'SCH01',
     name: 'Diana Miller',
     firstName: 'Diana', 
     lastName: 'Miller', 
@@ -150,6 +158,7 @@ const initialMockStudents: Student[] = [
 const initialMockTeachers: Teacher[] = [
   { 
     id: 'T01', 
+    schoolId: 'SCH01',
     name: 'Mr. John Smith',
     firstName: 'John',
     lastName: 'Smith',
@@ -166,6 +175,7 @@ const initialMockTeachers: Teacher[] = [
   },
   { 
     id: 'T02', 
+    schoolId: 'SCH01',
     name: 'Ms. Emily Clark',
     firstName: 'Emily',
     lastName: 'Clark',
@@ -183,8 +193,9 @@ const initialMockTeachers: Teacher[] = [
 ];
 
 const initialMockAdmins: Admin[] = [
-  { id: 'A01', name: 'Principal Davis', avatar: 'https://picsum.photos/seed/a1/100/100', email: 'admin@example.com', role: 'Administrator' },
-  { id: 'A02', name: 'Gita Sharma', avatar: 'https://picsum.photos/seed/a2/100/100', email: 'accountant@example.com', role: 'Accountant' },
+  { id: 'SA01', name: 'Super Admin', avatar: 'https://picsum.photos/seed/sa1/100/100', email: 'super.admin@example.com', role: 'Company Admin' },
+  { id: 'A01', schoolId: 'SCH01', name: 'Principal Davis', avatar: 'https://picsum.photos/seed/a1/100/100', email: 'principal.davis@example.com', role: 'Administrator' },
+  { id: 'A02', schoolId: 'SCH01', name: 'Gita Sharma', avatar: 'https://picsum.photos/seed/a2/100/100', email: 'accountant@example.com', role: 'Accountant' },
 ];
 
 const initialMockRoles: Role[] = [
@@ -213,6 +224,7 @@ const initialMockRoles: Role[] = [
 const initialMockStaff: Staff[] = [
     {
         id: 'STF01',
+        schoolId: 'SCH01',
         name: 'Ram Singh',
         firstName: 'Ram',
         lastName: 'Singh',
@@ -225,6 +237,7 @@ const initialMockStaff: Staff[] = [
     },
     {
         id: 'STF02',
+        schoolId: 'SCH01',
         name: 'Sita Devi',
         firstName: 'Sita',
         lastName: 'Devi',
@@ -237,6 +250,7 @@ const initialMockStaff: Staff[] = [
     },
     {
         id: 'STF03',
+        schoolId: 'SCH01',
         name: 'Kumar Bahadur',
         firstName: 'Kumar',
         lastName: 'Bahadur',
@@ -250,20 +264,21 @@ const initialMockStaff: Staff[] = [
 ];
 
 const initialMockNotices: Notice[] = [
-  { id: 'N01', title: 'Mid-term Exam Schedule', content: 'The mid-term exams will commence from the 15th of next month. The detailed schedule is available on the school website.', date: '2024-05-20', author: 'Principal Davis', attachment: 'exam-schedule.pdf' },
-  { id: 'N02', title: 'Science Fair Announcement', content: 'The annual science fair will be held on June 5th. All students are encouraged to participate. Please submit your project ideas to Mr. Smith.', date: '2024-05-18', author: 'Mr. John Smith' },
+  { id: 'N01', schoolId: 'SCH01', title: 'Mid-term Exam Schedule', content: 'The mid-term exams will commence from the 15th of next month. The detailed schedule is available on the school website.', date: '2024-05-20', author: 'Principal Davis', attachment: 'exam-schedule.pdf' },
+  { id: 'N02', schoolId: 'SCH01', title: 'Science Fair Announcement', content: 'The annual science fair will be held on June 5th. All students are encouraged to participate. Please submit your project ideas to Mr. Smith.', date: '2024-05-18', author: 'Mr. John Smith' },
 ];
 
 const initialMockEvents: SchoolEvent[] = [
-  { id: 'EVT01', title: 'Mid-term Exams Start', date: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 15).toISOString().split('T')[0], type: 'Exam' },
-  { id: 'EVT02', title: 'Annual Sports Day', date: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 25).toISOString().split('T')[0], type: 'Activity' },
-  { id: 'EVT03', title: 'Republic Day', date: `${new Date().getFullYear()}-01-26`, type: 'Holiday' },
-  { id: 'EVT04', title: 'Summer Vacation Starts', date: `${new Date().getFullYear()}-06-01`, type: 'Holiday' },
+  { id: 'EVT01', schoolId: 'SCH01', title: 'Mid-term Exams Start', date: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 15).toISOString().split('T')[0], type: 'Exam' },
+  { id: 'EVT02', schoolId: 'SCH01', title: 'Annual Sports Day', date: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 25).toISOString().split('T')[0], type: 'Activity' },
+  { id: 'EVT03', schoolId: 'SCH01', title: 'Republic Day', date: `${new Date().getFullYear()}-01-26`, type: 'Holiday' },
+  { id: 'EVT04', schoolId: 'SCH01', title: 'Summer Vacation Starts', date: `${new Date().getFullYear()}-06-01`, type: 'Holiday' },
 ];
 
 const initialMockReportedIssues: ReportedIssue[] = [
     { 
-      id: 'ISS01', 
+      id: 'ISS01',
+      schoolId: 'SCH01',
       title: 'Broken faucet in boys washroom', 
       description: 'The faucet in the second-floor boys washroom near Class 9-A is continuously dripping and cannot be turned off. It is wasting a lot of water.',
       reporter: 'Bob Williams (Student)', 
@@ -273,6 +288,7 @@ const initialMockReportedIssues: ReportedIssue[] = [
     },
     { 
       id: 'ISS02', 
+      schoolId: 'SCH01',
       title: 'Projector not working in Class 10-B', 
       description: 'The projector in Class 10-B is not turning on. I have checked the power cable and it seems to be connected properly. I need it for my presentation tomorrow.',
       reporter: 'Mr. John Smith (Teacher)', 
@@ -284,6 +300,7 @@ const initialMockReportedIssues: ReportedIssue[] = [
     },
     { 
       id: 'ISS03', 
+      schoolId: 'SCH01',
       title: 'Suggestion for more library books', 
       description: 'I would like to suggest adding more books from the "Adventures of Tintin" series to the school library. Many students would enjoy them.',
       reporter: 'Alice Johnson (Student)', 
@@ -299,6 +316,7 @@ const initialMockReportedIssues: ReportedIssue[] = [
 const initialMockQuizzes: Quiz[] = [
   {
     id: 'QZ01',
+    schoolId: 'SCH01',
     title: 'Algebra Basics',
     subject: 'Math',
     class: '10-A',
@@ -310,6 +328,7 @@ const initialMockQuizzes: Quiz[] = [
   },
   {
     id: 'QZ02',
+    schoolId: 'SCH01',
     title: 'World War I',
     subject: 'History',
     class: '10-B',
@@ -321,14 +340,15 @@ const initialMockQuizzes: Quiz[] = [
 ];
 
 const initialMockClasses: SchoolClass[] = [
-    { name: 'Class 10', sections: [{name: 'A', inchargeId: 'T01'}, {name: 'B', inchargeId: 'T01'}, {name: 'C', inchargeId: null}] },
-    { name: 'Class 9', sections: [{name: 'A', inchargeId: 'T02'}, {name: 'B', inchargeId: 'T02'}] },
-    { name: 'Class 8', sections: [{name: 'A', inchargeId: null}] },
+    { name: 'Class 10', schoolId: 'SCH01', sections: [{name: 'A', inchargeId: 'T01'}, {name: 'B', inchargeId: 'T01'}, {name: 'C', inchargeId: null}] },
+    { name: 'Class 9', schoolId: 'SCH01', sections: [{name: 'A', inchargeId: 'T02'}, {name: 'B', inchargeId: 'T02'}] },
+    { name: 'Class 8', schoolId: 'SCH01', sections: [{name: 'A', inchargeId: null}] },
 ];
 
 const initialMockTimetables: Timetable[] = [
     {
         id: 'TT-10-A',
+        schoolId: 'SCH01',
         classId: '10',
         sectionId: 'A',
         schedule: {
@@ -351,6 +371,7 @@ const initialMockTimetables: Timetable[] = [
 ];
 
 const initialMockData = {
+    schools: initialMockSchools,
     students: initialMockStudents,
     teachers: initialMockTeachers,
     admins: initialMockAdmins,
@@ -384,9 +405,16 @@ export function getMockData() {
         data = mockData;
     }
 
-    // Forcefully correct admin email to prevent any stale data issues.
+    // Forcefully correct admin emails to prevent any stale data issues.
     if (data.admins && data.admins.length > 0) {
-        data.admins[0].email = 'admin@example.com';
+        const superAdmin = data.admins.find((a: Admin) => a.role === 'Company Admin');
+        if (superAdmin) {
+            superAdmin.email = 'super.admin@example.com';
+        }
+        const principal = data.admins.find((a: Admin) => a.role === 'Administrator');
+        if (principal) {
+            principal.email = 'principal.davis@example.com';
+        }
     }
 
     // Ensure comments array exists
@@ -510,4 +538,4 @@ export function getStudentAttendanceForMonth(studentId: string, month: Date): Da
   return attendance;
 }
 
-export const { students: mockStudents, teachers: mockTeachers, admins: mockAdmins, staff: mockStaff, notices: mockNotices, events: mockEvents, reportedIssues: mockReportedIssues, quizzes: mockQuizzes, classes: mockClasses, timetables: mockTimetables, roles: mockRoles } = getMockData();
+export const { schools: mockSchools, students: mockStudents, teachers: mockTeachers, admins: mockAdmins, staff: mockStaff, notices: mockNotices, events: mockEvents, reportedIssues: mockReportedIssues, quizzes: mockQuizzes, classes: mockClasses, timetables: mockTimetables, roles: mockRoles } = getMockData();

@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ArrowRight, Bot, Lock, Mail, ShieldCheck, School, GraduationCap } from 'lucide-react';
+import { ArrowRight, Bot, Lock, Mail, ShieldCheck, School, GraduationCap, Building } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useState, useEffect } from 'react';
 import { getMockData } from '@/lib/mock-data';
@@ -35,13 +35,27 @@ export function LandingPage() {
         });
         return;
     }
-
-    if (normalizedEmail === 'admin@example.com') {
-      const adminUser = data.admins.find((a: Admin) => a.email === 'admin@example.com') || data.admins[0];
-      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: adminUser.id }));
-      router.push('/admin/dashboard');
-      return;
+    
+    // Check for Super Admin
+    if (normalizedEmail === 'super.admin@example.com') {
+      const superAdmin = data.admins.find((a: Admin) => a.email === normalizedEmail);
+      if (superAdmin) {
+        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: superAdmin.id, email: superAdmin.email }));
+        router.push('/admin/dashboard'); // Or a future multi-school dashboard
+        return;
+      }
     }
+    
+    // Check for School Admin
+    if (normalizedEmail === 'principal.davis@example.com') {
+      const adminUser = data.admins.find((a: Admin) => a.email === normalizedEmail);
+       if (adminUser) {
+        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: adminUser.id, email: adminUser.email }));
+        router.push('/admin/dashboard');
+        return;
+       }
+    }
+
 
     if (normalizedEmail === 'teacher@example.com') {
       const teacherUser = data.teachers[0];
@@ -79,7 +93,8 @@ export function LandingPage() {
   };
   
   const testUsers = [
-      { role: 'Admin', email: 'admin@example.com', icon: <ShieldCheck className="h-5 w-5 text-primary"/> },
+      { role: 'Company Admin', email: 'super.admin@example.com', icon: <Building className="h-5 w-5 text-primary"/> },
+      { role: 'School Admin', email: 'principal.davis@example.com', icon: <ShieldCheck className="h-5 w-5 text-primary"/> },
       { role: 'Teacher', email: 'teacher@example.com', icon: <School className="h-5 w-5 text-primary"/> },
       { role: 'Student', email: 'student@example.com', icon: <GraduationCap className="h-5 w-5 text-primary"/> },
   ];

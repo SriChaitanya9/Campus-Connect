@@ -38,14 +38,26 @@ const planDetails = {
 
 // In a real app, this would come from an auth context.
 const MOCK_LOGGED_IN_USER_EMAIL = 'principal.davis@example.com';
-const MASTER_ADMIN_EMAIL = 'principal.davis@example.com';
+const MASTER_ADMIN_EMAIL = 'super.admin@example.com';
 
 export default function BillingPage() {
   const [isHostelFeeEnabled, setIsHostelFeeEnabled] = useState(true);
   const [isBusFeeEnabled, setIsBusFeeEnabled] = useState(false);
+  const [isMasterAdmin, setIsMasterAdmin] = useState(false);
   const { toast } = useToast();
 
-  const isMasterAdmin = MOCK_LOGGED_IN_USER_EMAIL === MASTER_ADMIN_EMAIL;
+  useEffect(() => {
+    const loggedInUserStr = localStorage.getItem('loggedInUser');
+    if (loggedInUserStr) {
+      try {
+        const loggedInUser = JSON.parse(loggedInUserStr);
+        // This is a mock check. In a real app, you'd check roles/permissions.
+        setIsMasterAdmin(loggedInUser.email === MASTER_ADMIN_EMAIL);
+      } catch (e) {
+        console.error("Failed to parse loggedInUser", e);
+      }
+    }
+  }, []);
 
   const handleSaveSettings = () => {
     // In a real app, this would save to a database.
