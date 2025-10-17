@@ -9,16 +9,18 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ArrowRight, Bot, Lock, Mail } from 'lucide-react';
+import { ArrowRight, Bot, Lock, Mail, Moon, Sun } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { getMockData } from '@/lib/mock-data';
 import type { Admin, Teacher, Student } from '@/lib/types';
+import { useTheme } from 'next-themes';
 
 export function LandingPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState('admin@example.com');
+  const { theme, setTheme } = useTheme();
 
   const handleLogin = (e: FormEvent) => {
     e.preventDefault();
@@ -68,6 +70,10 @@ export function LandingPage() {
       title: 'Login Failed',
       description: 'Please use a valid test email: admin@example.com, teacher@example.com, or student@example.com',
     });
+  };
+  
+  const toggleTheme = () => {
+    setTheme(theme === 'dark' ? 'light' : 'dark');
   };
 
   return (
