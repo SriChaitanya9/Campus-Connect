@@ -38,31 +38,30 @@ export function LandingPage() {
     if (companyAdmin) {
       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: companyAdmin.id, email: companyAdmin.email }));
       router.push('/admin/dashboard');
-      return; // Stop execution
-    }
+      return;
+    } 
     
     const schoolAdmin = data.admins.find((a: Admin) => a.email === normalizedEmail && a.role === 'Administrator');
     if (schoolAdmin) {
        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: schoolAdmin.id, email: schoolAdmin.email }));
        router.push('/admin/dashboard');
-       return; // Stop execution
+       return;
     }
 
     const teacherUser = data.teachers.find((t: Teacher) => t.email === normalizedEmail);
     if (teacherUser) {
       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: teacherUser.id, email: teacherUser.email }));
       router.push('/teacher/dashboard');
-      return; // Stop execution
+      return;
     }
 
     const studentUser = data.students.find((s: Student) => s.email === normalizedEmail);
     if (studentUser) {
       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: studentUser.id, email: studentUser.email }));
       router.push('/student/dashboard');
-      return; // Stop execution
+      return;
     }
 
-    // If no user was found after all checks
     toast({
       variant: 'destructive',
       title: 'Login Failed',
