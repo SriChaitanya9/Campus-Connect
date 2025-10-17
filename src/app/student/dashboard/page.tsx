@@ -15,19 +15,12 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import {
-  Bar,
-  BarChart,
-  ResponsiveContainer,
-  XAxis,
-  YAxis,
-  Tooltip,
-} from 'recharts';
+
 import { Badge } from '@/components/ui/badge';
 import { getMockData, getFeeRecordForStudent } from '@/lib/mock-data';
 import { TimetableWidget } from './timetable-widget';
 import { useState, useEffect } from 'react';
-import type { Notice, AcademicRecord, Mark, Student, FeeRecord } from '@/lib/types';
+import type { Notice, AcademicRecord, Student, FeeRecord } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { IndianRupee } from 'lucide-react';
 import Link from 'next/link';
@@ -36,7 +29,6 @@ import Link from 'next/link';
 export default function StudentDashboardPage() {
   const [notices, setNotices] = useState<Notice[]>([]);
   const [academicHistory, setAcademicHistory] = useState<AcademicRecord[]>([]);
-  const [studentMarks, setStudentMarks] = useState<Mark[]>([]);
   const [currentUser, setCurrentUser] = useState<Student | null>(null);
   const [feeRecord, setFeeRecord] = useState<FeeRecord | null>(null);
   
@@ -59,7 +51,6 @@ export default function StudentDashboardPage() {
 
     setNotices(data.notices);
     setAcademicHistory(data.academicHistory);
-    setStudentMarks(data.studentMarks);
   }, []);
 
   if (!currentUser) {
@@ -127,43 +118,7 @@ export default function StudentDashboardPage() {
             </Card>
          </div>
       </div>
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Current Year Performance</CardTitle>
-            <CardDescription>Your marks in recent assessments.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={studentMarks}>
-                <XAxis
-                  dataKey="subject"
-                  stroke="hsl(var(--muted-foreground))"
-                  fontSize={12}
-                  tickLine={false}
-                  axisLine={false}
-                />
-                <YAxis
-                  stroke="hsl(var(--muted-foreground))"
-                  fontSize={12}
-                  tickLine={false}
-                  axisLine={false}
-                  tickFormatter={(value) => `${value}`}
-                />
-                <Tooltip
-                  cursor={{ fill: 'hsl(var(--accent))', opacity: 0.1 }}
-                  contentStyle={{
-                    background: 'hsl(var(--background))',
-                    borderColor: 'hsl(var(--border))',
-                  }}
-                />
-                <Bar dataKey="score" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-       
-      </div>
+      
       <Card>
         <CardHeader>
           <CardTitle>Academic History</CardTitle>
