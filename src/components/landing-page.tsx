@@ -13,14 +13,12 @@ import { useToast } from '@/hooks/use-toast';
 import { useState, useEffect } from 'react';
 import { getMockData } from '@/lib/mock-data';
 import type { Admin, Teacher, Student } from '@/lib/types';
-import { useTheme } from 'next-themes';
 import { Separator } from '@/components/ui/separator';
 
 export function LandingPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [email, setEmail] = useState('');
-  const { theme, setTheme } = useTheme();
 
   const handleLogin = (e: FormEvent) => {
     e.preventDefault();
@@ -28,38 +26,48 @@ export function LandingPage() {
     const normalizedEmail = email.toLowerCase().trim();
 
     if (!normalizedEmail) {
-        toast({
-            variant: 'destructive',
-            title: 'Login Failed',
-            description: 'Please enter an email address.',
-        });
-        return;
-    }
-    
-    const companyAdmin = data.admins.find((a: Admin) => a.email === normalizedEmail && a.role === 'Company Admin');
-    const schoolAdmin = data.admins.find((a: Admin) => a.email === normalizedEmail && a.role === 'Administrator');
-    const teacherUser = data.teachers.find((t: Teacher) => t.email === normalizedEmail);
-    const studentUser = data.students.find((s: Student) => s.email === normalizedEmail);
-
-    if (companyAdmin) {
-      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: companyAdmin.id, email: companyAdmin.email }));
-      router.push('/admin/dashboard');
-    } else if (schoolAdmin) {
-       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: schoolAdmin.id, email: schoolAdmin.email }));
-       router.push('/admin/dashboard');
-    } else if (teacherUser) {
-      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: teacherUser.id, email: teacherUser.email }));
-      router.push('/teacher/dashboard');
-    } else if (studentUser) {
-      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: studentUser.id, email: studentUser.email }));
-      router.push('/student/dashboard');
-    } else {
       toast({
         variant: 'destructive',
         title: 'Login Failed',
-        description: 'Please use one of the valid test emails listed below.',
+        description: 'Please enter an email address.',
       });
+      return;
     }
+
+    const companyAdmin = data.admins.find((a: Admin) => a.email === normalizedEmail && a.role === 'Company Admin');
+    if (companyAdmin) {
+      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: companyAdmin.id, email: companyAdmin.email }));
+      router.push('/admin/dashboard');
+      return; // Stop execution
+    }
+    
+    const schoolAdmin = data.admins.find((a: Admin) => a.email === normalizedEmail && a.role === 'Administrator');
+    if (schoolAdmin) {
+       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: schoolAdmin.id, email: schoolAdmin.email }));
+       router.push('/admin/dashboard');
+       return; // Stop execution
+    }
+
+    const teacherUser = data.teachers.find((t: Teacher) => t.email === normalizedEmail);
+    if (teacherUser) {
+      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: teacherUser.id, email: teacherUser.email }));
+      router.push('/teacher/dashboard');
+      return; // Stop execution
+    }
+
+    const studentUser = data.students.find((s: Student) => s.email === normalizedEmail);
+    if (studentUser) {
+      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: studentUser.id, email: studentUser.email }));
+      router.push('/student/dashboard');
+      return; // Stop execution
+    }
+
+    // If no user was found after all checks
+    toast({
+      variant: 'destructive',
+      title: 'Login Failed',
+      description: 'Please use one of the valid test emails listed below.',
+    });
   };
   
   const testUsers = [
