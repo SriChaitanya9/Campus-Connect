@@ -21,7 +21,7 @@ export function TimetableWidget() {
     useEffect(() => {
         const data = getMockData();
         const loggedInUser = localStorage.getItem('loggedInUser');
-        let currentStudent = null;
+        let currentStudent: Student | null = null;
 
         if (loggedInUser) {
             const { id } = JSON.parse(loggedInUser);

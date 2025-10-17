@@ -91,7 +91,7 @@ export default function StudentDashboardPage() {
                         Next due date: {new Date(feeRecord.dueDate).toLocaleDateString()}
                     </div>
                      <Button className="w-full" asChild>
-                        <Link href="#">View Details & Pay</Link>
+                        <Link href="/student/fees">View Details & Pay</Link>
                     </Button>
                 </CardContent>
             </Card>
