@@ -167,13 +167,13 @@ export default function StudentDashboardPage() {
       <Card>
         <CardHeader>
           <CardTitle>Academic History</CardTitle>
-          <CardDescription>Your records from previous years.</CardDescription>
+          <CardDescription>Your performance in previous assessments.</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Year</TableHead>
+                <TableHead>Assessment</TableHead>
                 <TableHead>Grade</TableHead>
                 <TableHead>Attendance</TableHead>
                 <TableHead>Overall Score</TableHead>
@@ -181,8 +181,8 @@ export default function StudentDashboardPage() {
             </TableHeader>
             <TableBody>
               {academicHistory.map((record) => (
-                <TableRow key={record.year}>
-                  <TableCell className="font-medium">{record.year}</TableCell>
+                <TableRow key={record.assessment}>
+                  <TableCell className="font-medium">{record.assessment}</TableCell>
                   <TableCell>
                     <Badge variant="outline">{record.grade}</Badge>
                   </TableCell>

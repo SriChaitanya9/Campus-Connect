@@ -3,6 +3,7 @@
 
 
 
+
 export type Student = {
   id: string;
   rollNumber: string;
@@ -127,7 +128,7 @@ export type Mark = {
 };
 
 export type AcademicRecord = {
-  year: number;
+  assessment: string;
   grade: string;
   marks: Mark[];
   attendance: number;

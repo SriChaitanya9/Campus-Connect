@@ -286,12 +286,17 @@ const initialMockStudentMarks = [
 ];
 
 const initialMockAcademicHistory: AcademicRecord[] = [
-    { year: 2023, grade: '9th', attendance: 95, marks: [
+    { assessment: 'Final Exam 2023', grade: '9th', attendance: 95, marks: [
         { subject: 'Math', score: 82 },
         { subject: 'Science', score: 88 },
         { subject: 'English', score: 76 },
     ]},
-    { year: 2022, grade: '8th', attendance: 98, marks: [
+    { assessment: 'Mid-Term Exam 2023', grade: '9th', attendance: 96, marks: [
+        { subject: 'Math', score: 75 },
+        { subject: 'Science', score: 82 },
+        { subject: 'English', score: 71 },
+    ]},
+    { assessment: 'Final Exam 2022', grade: '8th', attendance: 98, marks: [
         { subject: 'Math', score: 78 },
         { subject: 'Science', score: 85 },
         { subject: 'English', score: 80 },
@@ -515,5 +520,3 @@ export function getStudentAttendanceForMonth(studentId: string, month: Date): Da
 }
 
 export const { students: mockStudents, teachers: mockTeachers, admins: mockAdmins, staff: mockStaff, notices: mockNotices, events: mockEvents, reportedIssues: mockReportedIssues, academicHistory: mockAcademicHistory, studentMarks: mockStudentMarks, quizzes: mockQuizzes, classes: mockClasses, timetables: mockTimetables, roles: mockRoles } = getMockData();
-
-    
