@@ -7,7 +7,7 @@ import { useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { Bot, Printer } from 'lucide-react';
+import { Bot, FileDown } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableFooter } from '@/components/ui/table';
 
 function ReceiptContent() {
@@ -90,8 +90,8 @@ function ReceiptContent() {
                 <CardFooter className="flex-col items-center gap-4 text-center">
                     <p className="text-sm text-muted-foreground">Thank you for your payment!</p>
                     <Button onClick={() => window.print()} className="w-full sm:w-auto print:hidden">
-                        <Printer className="mr-2" />
-                        Print Receipt
+                        <FileDown className="mr-2" />
+                        Download PDF
                     </Button>
                 </CardFooter>
             </Card>

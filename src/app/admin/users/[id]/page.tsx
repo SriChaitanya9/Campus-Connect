@@ -15,7 +15,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
-import { Printer, ArrowLeft, Camera, Wallet, Bus, BedDouble, IndianRupee, History, KeyRound } from 'lucide-react';
+import { FileDown, ArrowLeft, Camera, Wallet, Bus, BedDouble, IndianRupee, History, KeyRound } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import type { Student, FeeRecord } from '@/lib/types';
@@ -364,7 +364,7 @@ export default function StudentProfilePage() {
                                             <TableCell className="text-right print:hidden">
                                                 <Button variant="ghost" size="icon" asChild>
                                                     <Link href={receiptUrl} target="_blank">
-                                                        <Printer className="h-4 w-4" />
+                                                        <FileDown className="h-4 w-4" />
                                                     </Link>
                                                 </Button>
                                             </TableCell>
@@ -383,8 +383,8 @@ export default function StudentProfilePage() {
                             View Full Payment History
                         </Button>
                          <Button className="w-full" onClick={() => window.print()}>
-                            <Printer className="mr-2" />
-                            Print Overall Statement
+                            <FileDown className="mr-2" />
+                            Download Statement
                         </Button>
                     </CardFooter>
                  </Card>

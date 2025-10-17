@@ -31,7 +31,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
-import { Printer, Undo2 } from 'lucide-react';
+import { FileDown, Undo2 } from 'lucide-react';
 
 interface PaymentHistoryDialogProps {
   isOpen: boolean;
@@ -65,7 +65,7 @@ export function PaymentHistoryDialog({
         <DialogHeader>
           <DialogTitle>Payment History for {student.name}</DialogTitle>
           <DialogDescription>
-            A detailed record of all payments made. You can print receipts or revert incorrect transactions.
+            A detailed record of all payments made. You can download receipts or revert incorrect transactions.
           </DialogDescription>
         </DialogHeader>
         <div className="py-4">
@@ -123,8 +123,8 @@ export function PaymentHistoryDialog({
 
                                 <Button variant="outline" size="sm" asChild>
                                   <Link href={receiptUrl} target="_blank">
-                                    <Printer className="mr-2 h-4 w-4" />
-                                    Print
+                                    <FileDown className="mr-2 h-4 w-4" />
+                                    PDF
                                   </Link>
                                 </Button>
                                </div>

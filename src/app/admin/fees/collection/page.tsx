@@ -30,7 +30,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Search, Filter, FileDown, Printer, History, ArrowUpDown, ArrowLeft } from 'lucide-react';
+import { Search, Filter, FileDown, History, ArrowUpDown, ArrowLeft } from 'lucide-react';
 import { getMockData, getFeeRecordForStudent, saveMockData } from '@/lib/mock-data';
 import { Badge } from '@/components/ui/badge';
 import type { Student, FeeRecord, Payment, FeeHead } from '@/lib/types';
@@ -358,8 +358,8 @@ export default function FeeCollectionPage() {
                           {feeRecord.status === 'Paid' && lastPayment ? (
                             <Button variant="outline" size="sm" asChild>
                               <Link href={receiptUrl} target="_blank">
-                                <Printer className="mr-2 h-4 w-4" />
-                                Print
+                                <FileDown className="mr-2 h-4 w-4" />
+                                PDF
                               </Link>
                             </Button>
                           ) : (

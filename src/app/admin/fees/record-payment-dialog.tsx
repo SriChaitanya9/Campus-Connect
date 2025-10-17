@@ -14,7 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import type { Student, FeeRecord, Payment, FeeHead } from '@/lib/types';
-import { IndianRupee, CheckCircle, Printer } from 'lucide-react';
+import { IndianRupee, CheckCircle, FileDown } from 'lucide-react';
 import Link from 'next/link';
 import {
   Select,
@@ -219,7 +219,7 @@ export function RecordPaymentDialog({
             </DialogHeader>
              <div className="py-4">
                 <p className="text-sm text-muted-foreground">
-                    You can now print a receipt for this transaction.
+                    You can now download a PDF receipt for this transaction.
                 </p>
              </div>
             <DialogFooter className="sm:justify-between">
@@ -228,8 +228,8 @@ export function RecordPaymentDialog({
                 </Button>
                 <Button asChild>
                     <Link href={receiptUrl} target="_blank">
-                        <Printer className="mr-2" />
-                        Print Receipt
+                        <FileDown className="mr-2" />
+                        Download PDF
                     </Link>
                 </Button>
             </DialogFooter>

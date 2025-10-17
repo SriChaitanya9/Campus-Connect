@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowLeft, IndianRupee, Printer, CheckCircle, Clock } from 'lucide-react';
+import { ArrowLeft, IndianRupee, FileDown, CheckCircle, Clock } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { getMockData, getFeeRecordForStudent } from '@/lib/mock-data';
 import type { Student, FeeRecord, Payment } from '@/lib/types';
@@ -93,8 +93,8 @@ export default function StudentFeesPage() {
                             <TableCell className="text-right">
                                 <Button asChild variant="ghost" size="icon">
                                     <Link href={receiptUrl} target="_blank">
-                                        <Printer className="h-4 w-4" />
-                                        <span className="sr-only">Print Receipt</span>
+                                        <FileDown className="h-4 w-4" />
+                                        <span className="sr-only">Download Receipt</span>
                                     </Link>
                                 </Button>
                             </TableCell>
