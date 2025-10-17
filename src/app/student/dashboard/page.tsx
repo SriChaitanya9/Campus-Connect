@@ -181,7 +181,7 @@ export default function StudentDashboardPage() {
             </TableHeader>
             <TableBody>
               {academicHistory.map((record) => (
-                <TableRow key={record.assessment}>
+                <TableRow key={`${record.assessment}-${record.grade}`}>
                   <TableCell className="font-medium">{record.assessment}</TableCell>
                   <TableCell>
                     <Badge variant="outline">{record.grade}</Badge>
