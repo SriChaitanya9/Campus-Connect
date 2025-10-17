@@ -36,24 +36,33 @@ export function LandingPage() {
         return;
     }
     
-    const companyAdmin = data.admins.find((a: Admin) => a.email === normalizedEmail && a.role === 'Company Admin');
-    const schoolAdmin = data.admins.find((a: Admin) => a.email === normalizedEmail && a.role === 'Administrator');
+    let userFound = false;
+
+    const allAdmins: Admin[] = data.admins;
+    const companyAdmin = allAdmins.find(a => a.email === normalizedEmail && a.role === 'Company Admin');
+    const schoolAdmin = allAdmins.find(a => a.email === normalizedEmail && a.role === 'Administrator');
     const teacherUser = data.teachers.find((t: Teacher) => t.email === normalizedEmail);
     const studentUser = data.students.find((s: Student) => s.email === normalizedEmail);
 
     if (companyAdmin) {
       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: companyAdmin.id, email: companyAdmin.email }));
       router.push('/admin/dashboard');
+      userFound = true;
     } else if (schoolAdmin) {
        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: schoolAdmin.id, email: schoolAdmin.email }));
        router.push('/admin/dashboard');
+       userFound = true;
     } else if (teacherUser) {
       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: teacherUser.id, email: teacherUser.email }));
       router.push('/teacher/dashboard');
+      userFound = true;
     } else if (studentUser) {
       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: studentUser.id, email: studentUser.email }));
       router.push('/student/dashboard');
-    } else {
+      userFound = true;
+    }
+    
+    if (!userFound) {
       toast({
         variant: 'destructive',
         title: 'Login Failed',

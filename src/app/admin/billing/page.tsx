@@ -37,7 +37,6 @@ const planDetails = {
 };
 
 // In a real app, this would come from an auth context.
-const MOCK_LOGGED_IN_USER_EMAIL = 'principal.davis@example.com';
 const MASTER_ADMIN_EMAIL = 'super.admin@example.com';
 
 export default function BillingPage() {

@@ -733,7 +733,7 @@ export default function ManageUsersPage() {
                         </TableCell>
                         <TableCell className="font-medium">{admin.name} {admin.email === MASTER_ADMIN_EMAIL && <Badge className="ml-2">Master</Badge>}</TableCell>
                         <TableCell>{admin.email}</TableCell>
-                        <TableCell><Badge variant={admin.role === 'Administrator' ? 'default' : 'secondary'}>{admin.role}</Badge></TableCell>
+                        <TableCell><Badge variant={admin.role === 'Administrator' || admin.role === 'Company Admin' ? 'default' : 'secondary'}>{admin.role}</Badge></TableCell>
                         <TableCell className="text-right">
                           {isMasterAdmin && admin.email !== MASTER_ADMIN_EMAIL ? (
                             <DropdownMenu>
@@ -808,7 +808,7 @@ export default function ManageUsersPage() {
                     {roles.map(role => (
                       <TableRow key={role.name}>
                         <TableCell className="font-medium flex items-center gap-2">
-                            {role.name === 'Administrator' ? <ShieldCheck className="h-5 w-5 text-primary"/> : <UserCog className="h-5 w-5 text-primary"/>}
+                            {role.name === 'Administrator' || role.name === 'Company Admin' ? <ShieldCheck className="h-5 w-5 text-primary"/> : <UserCog className="h-5 w-5 text-primary"/>}
                             {role.name}
                         </TableCell>
                         <TableCell>
@@ -838,7 +838,7 @@ export default function ManageUsersPage() {
                                   <DropdownMenuItem
                                     onSelect={(e) => e.preventDefault()}
                                     className="text-destructive focus:text-destructive-foreground"
-                                    disabled={role.name === 'Administrator'}
+                                    disabled={role.name === 'Administrator' || role.name === 'Company Admin'}
                                   >
                                     <Trash2 className="mr-2" />
                                     Delete Role
