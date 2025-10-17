@@ -1,25 +1,25 @@
 
-
 'use client';
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { FormEvent } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ArrowRight, Bot, Lock, Mail, Moon, Sun } from 'lucide-react';
+import { ArrowRight, Bot, Lock, Mail, ShieldCheck, School, GraduationCap } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useState, useEffect } from 'react';
 import { getMockData } from '@/lib/mock-data';
 import type { Admin, Teacher, Student } from '@/lib/types';
 import { useTheme } from 'next-themes';
+import { Separator } from '@/components/ui/separator';
 
 export function LandingPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const [email, setEmail] = useState('admin@example.com');
+  const [email, setEmail] = useState('');
   const { theme, setTheme } = useTheme();
 
   const handleLogin = (e: FormEvent) => {
@@ -27,7 +27,15 @@ export function LandingPage() {
     const data = getMockData();
     const normalizedEmail = email.toLowerCase().trim();
 
-    // Simplified, reliable login flow
+    if (!normalizedEmail) {
+        toast({
+            variant: 'destructive',
+            title: 'Login Failed',
+            description: 'Please enter an email address.',
+        });
+        return;
+    }
+
     if (normalizedEmail === 'admin@example.com') {
       const adminUser = data.admins.find((a: Admin) => a.email === 'admin@example.com') || data.admins[0];
       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: adminUser.id }));
@@ -49,7 +57,6 @@ export function LandingPage() {
       return;
     }
 
-    // Fallback for any other valid email
     const specificStudent = data.students.find((s: Student) => s.email === normalizedEmail);
     if (specificStudent) {
         localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: specificStudent.id }));
@@ -64,21 +71,21 @@ export function LandingPage() {
         return;
     }
     
-    // If no match is found after all checks
     toast({
       variant: 'destructive',
       title: 'Login Failed',
-      description: 'Please use a valid test email: admin@example.com, teacher@example.com, or student@example.com',
+      description: 'Please use one of the valid test emails listed below.',
     });
   };
   
-  const toggleTheme = () => {
-    setTheme(theme === 'dark' ? 'light' : 'dark');
-  };
+  const testUsers = [
+      { role: 'Admin', email: 'admin@example.com', icon: <ShieldCheck className="h-5 w-5 text-primary"/> },
+      { role: 'Teacher', email: 'teacher@example.com', icon: <School className="h-5 w-5 text-primary"/> },
+      { role: 'Student', email: 'student@example.com', icon: <GraduationCap className="h-5 w-5 text-primary"/> },
+  ];
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center p-4 overflow-hidden">
-      {/* Background shapes */}
       <div className="absolute top-0 left-0 w-72 h-72 bg-primary/30 rounded-full mix-blend-screen filter blur-3xl animate-blob opacity-70"></div>
       <div className="absolute bottom-0 right-0 w-72 h-72 bg-accent/30 rounded-full mix-blend-screen filter blur-3xl animate-blob animation-delay-2000 opacity-70"></div>
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-secondary/20 rounded-full mix-blend-screen filter blur-3xl animate-blob animation-delay-4000 opacity-50"></div>
@@ -97,9 +104,8 @@ export function LandingPage() {
                   <Label htmlFor="email">Email</Label>
                   <div className="relative">
                       <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                      <Input id="email" type="email" placeholder="admin@example.com" className="pl-10" value={email} onChange={(e) => setEmail(e.target.value)} />
+                      <Input id="email" type="email" placeholder="Enter test email..." className="pl-10" value={email} onChange={(e) => setEmail(e.target.value)} />
                   </div>
-                   <p className="text-xs text-muted-foreground">Try: `admin@example.com`, `teacher@example.com`, etc.</p>
               </div>
                <div className="space-y-2">
                   <Label htmlFor="password">Password</Label>
@@ -114,11 +120,27 @@ export function LandingPage() {
               </Button>
             </form>
           </CardContent>
+          <Separator className="my-4" />
+            <CardFooter>
+                <div className="w-full">
+                    <h3 className="text-center text-sm font-medium text-muted-foreground mb-3">Or click to use a test account:</h3>
+                    <div className="flex flex-col gap-2">
+                        {testUsers.map(user => (
+                            <Button key={user.role} variant="outline" className="w-full justify-start" onClick={() => setEmail(user.email)}>
+                                {user.icon}
+                                <div className="ml-3 text-left">
+                                    <p className="font-semibold">{user.role}</p>
+                                    <p className="text-xs text-muted-foreground">{user.email}</p>
+                                </div>
+                            </Button>
+                        ))}
+                    </div>
+                </div>
+            </CardFooter>
         </Card>
 
-      <footer className="mt-20 text-center text-sm text-muted-foreground z-10">
+      <footer className="mt-8 text-center text-sm text-muted-foreground z-10">
         <p>&copy; {new Date().getFullYear()} CampusConnect. All rights reserved.</p>
-        <p className="text-xs">Valid emails: `admin@example.com`, `teacher@example.com`, `student@example.com`</p>
       </footer>
     </div>
   );
