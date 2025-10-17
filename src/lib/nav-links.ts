@@ -16,10 +16,14 @@ import {
   CreditCard,
   CalendarClock,
   ShieldAlert,
+  ShieldQuestion,
 } from 'lucide-react';
 
 export const studentNavLinks = [
   { href: '/student/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/student/attendance', label: 'Attendance', icon: ClipboardCheck },
+  { href: '/student/fees', label: 'Fees', icon: Receipt },
+  { href: '/student/issues', label: 'Issues', icon: ShieldQuestion },
   { href: '/student/quizzes', label: 'Quizzes', icon: BookOpenCheck },
 ];
 

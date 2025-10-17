@@ -7,55 +7,50 @@ import {
   CardTitle,
   CardDescription,
 } from '@/components/ui/card';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-
-import { Badge } from '@/components/ui/badge';
-import { getMockData, getFeeRecordForStudent } from '@/lib/mock-data';
+import { getMockData } from '@/lib/mock-data';
 import { TimetableWidget } from './timetable-widget';
 import { useState, useEffect } from 'react';
-import type { Notice, AcademicRecord, Student, FeeRecord } from '@/lib/types';
+import type { Notice, Student } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { IndianRupee } from 'lucide-react';
+import { ArrowRight, IndianRupee, ClipboardCheck, ShieldPlus } from 'lucide-react';
 import Link from 'next/link';
-
 
 export default function StudentDashboardPage() {
   const [notices, setNotices] = useState<Notice[]>([]);
-  const [academicHistory, setAcademicHistory] = useState<AcademicRecord[]>([]);
   const [currentUser, setCurrentUser] = useState<Student | null>(null);
-  const [feeRecord, setFeeRecord] = useState<FeeRecord | null>(null);
   
   useEffect(() => {
     const data = getMockData();
     const loggedInUser = localStorage.getItem('loggedInUser');
     let student: Student | undefined;
     if (loggedInUser) {
-      const { id } = JSON.parse(loggedInUser);
-      student = data.students.find(s => s.id === id);
-    } else {
-      // Fallback for direct navigation
+      try {
+        const { id } = JSON.parse(loggedInUser);
+        student = data.students.find(s => s.id === id);
+      } catch (e) {
+        console.error("Failed to parse loggedInUser", e);
+      }
+    }
+    
+    // Fallback for direct navigation or parsing errors
+    if (!student) {
       student = data.students[0];
+      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: student.id }));
     }
     
     setCurrentUser(student || null);
-    if (student) {
-        setFeeRecord(getFeeRecordForStudent(student));
-        setAcademicHistory(student.academicHistory || []);
-    }
-
     setNotices(data.notices);
   }, []);
 
   if (!currentUser) {
     return <div>Loading dashboard...</div>;
   }
+  
+  const quickAccessLinks = [
+      { title: "View Attendance", href: "/student/attendance", icon: <ClipboardCheck className="h-6 w-6 text-primary" /> },
+      { title: "Report an Issue", href: "/student/issues", icon: <ShieldPlus className="h-6 w-6 text-primary" /> },
+      { title: "Pay Fees", href: "/student/fees", icon: <IndianRupee className="h-6 w-6 text-primary" /> }
+  ]
 
   return (
     <div className="space-y-6">
@@ -71,38 +66,30 @@ export default function StudentDashboardPage() {
           </CardContent>
         </Card>
          <div className="space-y-6">
-            {feeRecord && (
             <Card>
                 <CardHeader>
-                    <div className="flex items-center justify-between">
-                        <CardTitle>Fee Status</CardTitle>
-                        <Badge variant={feeRecord.totalBalance > 0 ? (feeRecord.status === 'Overdue' ? 'destructive' : 'secondary') : 'default'} className={feeRecord.totalBalance <=0 ? 'bg-green-600' : ''}>
-                            {feeRecord.totalBalance > 0 ? feeRecord.status : 'Paid'}
-                        </Badge>
-                    </div>
-                    <CardDescription>Your current fee balance and due date.</CardDescription>
+                    <CardTitle>Quick Access</CardTitle>
+                    <CardDescription>Jump to important sections.</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                    <div className="flex items-baseline justify-center gap-2">
-                        <IndianRupee className="h-8 w-8" />
-                        <p className="text-5xl font-bold tracking-tight">{feeRecord.totalBalance.toLocaleString()}</p>
-                    </div>
-                    <div className="text-center text-sm text-muted-foreground">
-                        Next due date: {new Date(feeRecord.dueDate).toLocaleDateString()}
-                    </div>
-                     <Button className="w-full" asChild>
-                        <Link href="/student/fees">View Details & Pay</Link>
-                    </Button>
+                <CardContent className="space-y-3">
+                    {quickAccessLinks.map(link => (
+                        <Button key={link.href} asChild variant="outline" className="w-full justify-start h-14 text-base">
+                            <Link href={link.href}>
+                                {link.icon}
+                                <span className="ml-4">{link.title}</span>
+                                <ArrowRight className="ml-auto h-5 w-5"/>
+                            </Link>
+                        </Button>
+                    ))}
                 </CardContent>
             </Card>
-            )}
              <Card>
               <CardHeader>
                 <CardTitle>Notices</CardTitle>
                 <CardDescription>Recent announcements.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                {notices.map((notice) => (
+                {notices.slice(0,2).map((notice) => (
                   <div key={notice.id} className="space-y-1">
                     <p className="font-medium">{notice.title}</p>
                     <p className="text-sm text-muted-foreground">
@@ -110,7 +97,7 @@ export default function StudentDashboardPage() {
                     </p>
                     <div className="flex items-center justify-between text-xs text-muted-foreground">
                       <span>{notice.author}</span>
-                      <span>{notice.date}</span>
+                      <span>{new Date(notice.date).toLocaleDateString()}</span>
                     </div>
                   </div>
                 ))}
@@ -118,43 +105,6 @@ export default function StudentDashboardPage() {
             </Card>
          </div>
       </div>
-      
-      <Card>
-        <CardHeader>
-          <CardTitle>Academic History</CardTitle>
-          <CardDescription>Your performance in previous assessments.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Assessment</TableHead>
-                <TableHead>Grade</TableHead>
-                <TableHead>Attendance</TableHead>
-                <TableHead>Overall Score</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {academicHistory.map((record) => (
-                <TableRow key={`${record.assessment}-${record.grade}`}>
-                  <TableCell className="font-medium">{record.assessment}</TableCell>
-                  <TableCell>
-                    <Badge variant="outline">{record.grade}</Badge>
-                  </TableCell>
-                  <TableCell>{record.attendance}%</TableCell>
-                  <TableCell>
-                    {(
-                      record.marks.reduce((acc, m) => acc + m.score, 0) /
-                      record.marks.length
-                    ).toFixed(2)}
-                    %
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
     </div>
   );
 }
