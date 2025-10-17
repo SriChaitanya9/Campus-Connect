@@ -53,14 +53,6 @@ export function LandingPage() {
     } else if (studentUser) {
       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: studentUser.id, email: studentUser.email }));
       router.push('/student/dashboard');
-    } else if (normalizedEmail === 'teacher@example.com') { // Fallback for generic
-      const defaultTeacher = data.teachers[0];
-      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: defaultTeacher.id, email: defaultTeacher.email }));
-      router.push('/teacher/dashboard');
-    } else if (normalizedEmail === 'student@example.com') { // Fallback for generic
-      const defaultStudent = data.students[0];
-      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: defaultStudent.id, email: defaultStudent.email }));
-      router.push('/student/dashboard');
     } else {
       toast({
         variant: 'destructive',
@@ -73,8 +65,8 @@ export function LandingPage() {
   const testUsers = [
       { role: 'Company Admin', email: 'super.admin@example.com', icon: <Building className="h-5 w-5 text-primary"/> },
       { role: 'School Admin', email: 'principal.davis@example.com', icon: <ShieldCheck className="h-5 w-5 text-primary"/> },
-      { role: 'Teacher', email: 'teacher@example.com', icon: <School className="h-5 w-5 text-primary"/> },
-      { role: 'Student', email: 'student@example.com', icon: <GraduationCap className="h-5 w-5 text-primary"/> },
+      { role: 'Teacher', email: 'john.smith@example.com', icon: <School className="h-5 w-5 text-primary"/> },
+      { role: 'Student', email: 'alice.j@example.com', icon: <GraduationCap className="h-5 w-5 text-primary"/> },
   ];
 
   return (
