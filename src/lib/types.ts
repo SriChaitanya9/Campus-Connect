@@ -1,9 +1,5 @@
 
 
-
-
-
-
 export type Student = {
   id: string;
   rollNumber: string;
@@ -42,6 +38,9 @@ export type Student = {
 
   // Payments made by the student
   payments?: Payment[];
+
+  // Academic History
+  academicHistory?: AcademicRecord[];
 };
 
 export type Teacher = {
@@ -106,7 +105,7 @@ export type FeeRecord = {
     studentId: string;
     totalFees: number;
     totalPaid: number;
-totalBalance: number;
+    totalBalance: number;
     feeBreakdown: FeeHead[];
     status: 'Paid' | 'Pending' | 'Overdue';
     dueDate: string;
@@ -164,7 +163,7 @@ export type EventType = 'Holiday' | 'Exam' | 'Activity' | 'Other';
 export type SchoolEvent = {
   id: string;
   title: string;
-  date: string; // YYYY-MM-DD
+  date: string; // YYYY-DD-MM
   type: EventType;
 };
 

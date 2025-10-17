@@ -47,10 +47,10 @@ export default function StudentDashboardPage() {
     setCurrentUser(student || null);
     if (student) {
         setFeeRecord(getFeeRecordForStudent(student));
+        setAcademicHistory(student.academicHistory || []);
     }
 
     setNotices(data.notices);
-    setAcademicHistory(data.academicHistory);
   }, []);
 
   if (!currentUser) {

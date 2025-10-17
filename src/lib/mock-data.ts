@@ -34,6 +34,23 @@ const initialMockStudents: Student[] = [
     },
     payments: [
       { id: 'TRXS001T', amount: 20000, date: new Date(new Date().setMonth(new Date().getMonth() - 1)).toISOString(), method: 'Online', for: 'Tuition' }
+    ],
+    academicHistory: [
+      { assessment: 'Final Exam 2023', grade: '9th', attendance: 95, marks: [
+          { subject: 'Math', score: 82 },
+          { subject: 'Science', score: 88 },
+          { subject: 'English', score: 76 },
+      ]},
+      { assessment: 'Mid-Term Exam 2023', grade: '9th', attendance: 96, marks: [
+          { subject: 'Math', score: 75 },
+          { subject: 'Science', score: 82 },
+          { subject: 'English', score: 71 },
+      ]},
+      { assessment: 'Final Exam 2022', grade: '8th', attendance: 98, marks: [
+        { subject: 'Math', score: 78 },
+        { subject: 'Science', score: 85 },
+        { subject: 'English', score: 80 },
+    ]},
     ]
   },
   { 
@@ -65,7 +82,8 @@ const initialMockStudents: Student[] = [
     payments: [
       { id: 'TRXS002T', amount: 40000, date: new Date(new Date().setMonth(new Date().getMonth() - 2)).toISOString(), method: 'Card', for: 'Tuition' },
       { id: 'TRXS002B', amount: 5000, date: new Date(new Date().setMonth(new Date().getMonth() - 2)).toISOString(), method: 'Card', for: 'Bus Fee' }
-    ]
+    ],
+    academicHistory: []
   },
   { 
     id: 'S003', 
@@ -93,7 +111,8 @@ const initialMockStudents: Student[] = [
       hostel: 15000,
       bus: 5000,
     },
-    payments: []
+    payments: [],
+    academicHistory: []
   },
   { 
     id: 'S004', 
@@ -123,7 +142,8 @@ const initialMockStudents: Student[] = [
     },
     payments: [
         { id: 'TRXS004T', amount: 40000, date: new Date(new Date().setMonth(new Date().getMonth() - 1)).toISOString(), method: 'Cash', for: 'Tuition' }
-    ]
+    ],
+    academicHistory: []
   },
 ];
 
@@ -230,7 +250,7 @@ const initialMockStaff: Staff[] = [
 ];
 
 const initialMockNotices: Notice[] = [
-  { id: 'N01', title: 'Mid-term Exam Schedule', content: 'The mid-term exams will commence from the 15th of next month. The detailed schedule is available on the school website.', date: '2024-05-20', author: 'Principal Davis' },
+  { id: 'N01', title: 'Mid-term Exam Schedule', content: 'The mid-term exams will commence from the 15th of next month. The detailed schedule is available on the school website.', date: '2024-05-20', author: 'Principal Davis', attachment: 'exam-schedule.pdf' },
   { id: 'N02', title: 'Science Fair Announcement', content: 'The annual science fair will be held on June 5th. All students are encouraged to participate. Please submit your project ideas to Mr. Smith.', date: '2024-05-18', author: 'Mr. John Smith' },
 ];
 
@@ -274,33 +294,6 @@ const initialMockReportedIssues: ReportedIssue[] = [
         { id: 'C03', author: 'Principal Davis', date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(), content: 'Update: The new books have been ordered and should arrive next week.' }
       ]
     },
-];
-
-
-const initialMockStudentMarks = [
-  { subject: 'Math', score: 85 },
-  { subject: 'Science', score: 92 },
-  { subject: 'English', score: 78 },
-  { subject: 'History', score: 88 },
-  { subject: 'Art', score: 95 },
-];
-
-const initialMockAcademicHistory: AcademicRecord[] = [
-    { assessment: 'Final Exam 2023', grade: '9th', attendance: 95, marks: [
-        { subject: 'Math', score: 82 },
-        { subject: 'Science', score: 88 },
-        { subject: 'English', score: 76 },
-    ]},
-    { assessment: 'Mid-Term Exam 2023', grade: '9th', attendance: 96, marks: [
-        { subject: 'Math', score: 75 },
-        { subject: 'Science', score: 82 },
-        { subject: 'English', score: 71 },
-    ]},
-    { assessment: 'Final Exam 2022', grade: '8th', attendance: 98, marks: [
-        { subject: 'Math', score: 78 },
-        { subject: 'Science', score: 85 },
-        { subject: 'English', score: 80 },
-    ]},
 ];
 
 const initialMockQuizzes: Quiz[] = [
@@ -366,8 +359,6 @@ const initialMockData = {
     notices: initialMockNotices,
     events: initialMockEvents,
     reportedIssues: initialMockReportedIssues,
-    academicHistory: initialMockAcademicHistory,
-    studentMarks: initialMockStudentMarks,
     quizzes: initialMockQuizzes,
     classes: initialMockClasses,
     timetables: initialMockTimetables,
@@ -519,4 +510,4 @@ export function getStudentAttendanceForMonth(studentId: string, month: Date): Da
   return attendance;
 }
 
-export const { students: mockStudents, teachers: mockTeachers, admins: mockAdmins, staff: mockStaff, notices: mockNotices, events: mockEvents, reportedIssues: mockReportedIssues, academicHistory: mockAcademicHistory, studentMarks: mockStudentMarks, quizzes: mockQuizzes, classes: mockClasses, timetables: mockTimetables, roles: mockRoles } = getMockData();
+export const { students: mockStudents, teachers: mockTeachers, admins: mockAdmins, staff: mockStaff, notices: mockNotices, events: mockEvents, reportedIssues: mockReportedIssues, quizzes: mockQuizzes, classes: mockClasses, timetables: mockTimetables, roles: mockRoles } = getMockData();
