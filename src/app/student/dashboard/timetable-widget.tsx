@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -10,7 +9,13 @@ import { Badge } from '@/components/ui/badge';
 
 const getDayOfWeek = () => {
     const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-    return days[new Date().getDay()];
+    // Use a fixed day for consistent testing, e.g., Monday (index 1)
+    // In a real scenario, you would use new Date().getDay()
+    const todayIndex = new Date().getDay();
+    if (todayIndex === 0 || todayIndex === 6) { // Sunday or Saturday
+      return 'Monday'; // Default to Monday for demo purposes if it's a weekend
+    }
+    return days[todayIndex];
 }
 
 export function TimetableWidget() {
@@ -20,35 +25,37 @@ export function TimetableWidget() {
 
     useEffect(() => {
         const data = getMockData();
-        const loggedInUser = localStorage.getItem('loggedInUser');
+        const loggedInUserStr = localStorage.getItem('loggedInUser');
         let currentStudent: Student | null = null;
 
-        if (loggedInUser) {
-            const { id } = JSON.parse(loggedInUser);
-            currentStudent = data.students.find((s: Student) => s.id === id);
+        if (loggedInUserStr) {
+            try {
+                const { id } = JSON.parse(loggedInUserStr);
+                currentStudent = data.students.find((s: Student) => s.id === id) || null;
+            } catch (e) {
+                console.error("Failed to parse loggedInUser from localStorage", e);
+                currentStudent = data.students[0];
+            }
         } else {
             // Fallback for direct navigation or if localStorage is not set
             currentStudent = data.students[0];
         }
 
-        setStudent(currentStudent || null);
+        setStudent(currentStudent);
         setTeachers(data.teachers);
 
         if (!currentStudent) return;
 
         const dayOfWeek = getDayOfWeek();
-        if (dayOfWeek === 'Saturday' || dayOfWeek === 'Sunday') {
-            setTodaySchedule([]);
-            return;
-        }
-
+        
         const studentTimetable = data.timetables.find(
             (t: Timetable) => t.classId === currentStudent.class && t.sectionId === currentStudent.section
         );
         
-        const schedule = studentTimetable?.schedule[dayOfWeek] || [];
+        const scheduleForToday = studentTimetable?.schedule[dayOfWeek] || [];
+        
         // Sort periods based on the start time in "Period X (HH:MM-HH:MM)"
-        schedule.sort((a: Period, b: Period) => {
+        scheduleForToday.sort((a: Period, b: Period) => {
             const timeA = a.period.match(/\((\d{1,2}:\d{2})/);
             const timeB = b.period.match(/\((\d{1,2}:\d{2})/);
             if (timeA && timeB) {
@@ -57,7 +64,7 @@ export function TimetableWidget() {
             return a.period.localeCompare(b.period); // Fallback for periods without time
         });
 
-        setTodaySchedule(schedule);
+        setTodaySchedule(scheduleForToday);
     }, []);
 
 
@@ -81,7 +88,7 @@ export function TimetableWidget() {
                             <div className="space-y-1">
                                 <div className="flex items-center gap-2 font-semibold">
                                     <Clock className="h-4 w-4 text-primary" />
-                                    <span>{period.period.split('(')[1].replace(')','')}</span>
+                                    <span>{period.period.split('(')[1]?.replace(')','')}</span>
                                 </div>
                                 <div className="flex items-center gap-2">
                                      <Book className="h-4 w-4" />
