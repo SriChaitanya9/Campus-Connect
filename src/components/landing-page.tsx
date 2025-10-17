@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ArrowRight, Bot, Lock, Mail, ShieldCheck, School, GraduationCap, Building } from 'lucide-react';
+import { ArrowRight, Lock, Mail, ShieldCheck, School, GraduationCap, Building } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useState, useEffect } from 'react';
 import { getMockData } from '@/lib/mock-data';
@@ -36,53 +36,51 @@ export function LandingPage() {
         return;
     }
     
-    // Check for Super Admin
-    if (normalizedEmail === 'super.admin@example.com') {
-      const superAdmin = data.admins.find((a: Admin) => a.email === normalizedEmail);
-      if (superAdmin) {
-        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: superAdmin.id, email: superAdmin.email }));
-        router.push('/admin/dashboard');
-        return;
-      }
+    // Check for Company Admin (Super Admin)
+    const companyAdmin = data.admins.find((a: Admin) => a.email === normalizedEmail && a.role === 'Company Admin');
+    if (companyAdmin) {
+      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: companyAdmin.id, email: companyAdmin.email }));
+      router.push('/admin/dashboard');
+      return;
     }
     
     // Check for School Admin
-    if (normalizedEmail === 'principal.davis@example.com') {
-      const adminUser = data.admins.find((a: Admin) => a.email === normalizedEmail);
-       if (adminUser) {
-        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: adminUser.id, email: adminUser.email }));
-        router.push('/admin/dashboard');
-        return;
-       }
+    const schoolAdmin = data.admins.find((a: Admin) => a.email === normalizedEmail && a.role === 'Administrator');
+    if (schoolAdmin) {
+       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin', id: schoolAdmin.id, email: schoolAdmin.email }));
+       router.push('/admin/dashboard');
+       return;
     }
 
-
-    if (normalizedEmail === 'teacher@example.com') {
-      const teacherUser = data.teachers[0];
+    // Check for Teacher
+    const teacherUser = data.teachers.find((t: Teacher) => t.email === normalizedEmail);
+    if (teacherUser) {
       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: teacherUser.id, email: teacherUser.email }));
       router.push('/teacher/dashboard');
       return;
     }
     
-    if (normalizedEmail === 'student@example.com') {
-      const studentUser = data.students[0];
+    // Check for Student
+    const studentUser = data.students.find((s: Student) => s.email === normalizedEmail);
+    if (studentUser) {
       localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: studentUser.id, email: studentUser.email }));
       router.push('/student/dashboard');
       return;
     }
 
-    const specificStudent = data.students.find((s: Student) => s.email === normalizedEmail);
-    if (specificStudent) {
-        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: specificStudent.id, email: specificStudent.email }));
-        router.push('/student/dashboard');
-        return;
+    // Fallback for generic test emails if specific ones aren't typed
+    if (normalizedEmail === 'teacher@example.com') {
+      const defaultTeacher = data.teachers[0];
+      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: defaultTeacher.id, email: defaultTeacher.email }));
+      router.push('/teacher/dashboard');
+      return;
     }
-
-    const specificTeacher = data.teachers.find((t: Teacher) => t.email === normalizedEmail);
-    if (specificTeacher) {
-        localStorage.setItem('loggedInUser', JSON.stringify({ role: 'teacher', id: specificTeacher.id, email: specificTeacher.email }));
-        router.push('/teacher/dashboard');
-        return;
+    
+    if (normalizedEmail === 'student@example.com') {
+      const defaultStudent = data.students[0];
+      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'student', id: defaultStudent.id, email: defaultStudent.email }));
+      router.push('/student/dashboard');
+      return;
     }
     
     toast({
