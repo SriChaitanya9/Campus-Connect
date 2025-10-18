@@ -35,7 +35,7 @@ export function LandingPage() {
     }
 
     const companyAdmin = data.admins.find((a: Admin) => a.email === normalizedEmail && a.role === 'Company Admin');
-    const schoolAdmin = data.admins.find((a: Admin) => a.email === normalizedEmail && a.role === 'Administrator');
+    const schoolAdmin = data.admins.find((a: Admin) => a.email === normalizedEmail && a.role !== 'Company Admin');
     const teacherUser = data.teachers.find((t: Teacher) => t.email === normalizedEmail);
     const studentUser = data.students.find((s: Student) => s.email === normalizedEmail);
 
